@@ -7,8 +7,8 @@ echo "💬: My name is Stéphane"
 echo "🤖: "
 
 curl  -N http://localhost:8080/chatbot/memory \
-      -X POST -d '{"question":"My name is Stéphane"}' \
-      -H 'Content-Type: application/json'
+      -X POST -d 'My name is Stéphane' \
+      -H 'Content-Type: text/plain'
 
 echo ""
 echo ""
@@ -20,5 +20,5 @@ echo "💬: Do you remember my name?"
 echo "🤖: "
 
 curl  -N http://localhost:8080/chatbot/memory \
-      -X POST -d '{"question":"Do you remember my name?"}' \
-      -H 'Content-Type: application/json'
+      -X POST -d 'Do you remember my name?' \
+      -H 'Content-Type: text/plain'
