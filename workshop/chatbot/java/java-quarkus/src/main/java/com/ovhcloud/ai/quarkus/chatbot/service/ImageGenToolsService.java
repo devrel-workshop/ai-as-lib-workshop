@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 public class ImageGenToolsService {
     private static final Logger _LOG = LoggerFactory.getLogger(ImageGenToolsService.class);
 
-    // quarkus-21
+    // quarkus-30
 
-    // quarkus-22
+    // quarkus-31
 }

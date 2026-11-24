@@ -1789,7 +1789,111 @@
     "prefix": "java-26",
     "scope": "java"
   },
-  "quarkus-17-dep-mcp": {
+  "quarkus-17-prop-embedding": {
+    "body": [
+      "quarkus.langchain4j.openai.embedding-model.model-name=\\${OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-17",
+    "scope": ""
+  },
+  "quarkus-18-rag-supplier": {
+    "body": [
+      "@ApplicationScoped",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-18",
+    "scope": "java"
+  },
+  "quarkus-19-rag-ingest": {
+    "body": [
+      "Document document = ClassPathDocumentLoader.loadDocument(\"rag/conference-information-talk-01.md\", new TextDocumentParser());",
+      "InMemoryEmbeddingStore\u003cTextSegment\u003e embeddingStore = new InMemoryEmbeddingStore\u003c\u003e();",
+      "EmbeddingStoreIngestor.builder()",
+      "    .documentSplitter(DocumentSplitters.recursive(8000, 50))",
+      "    .embeddingModel(embeddingModel)",
+      "    .embeddingStore(embeddingStore)",
+      "    .build()",
+      "    .ingest(document);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-19",
+    "scope": "java"
+  },
+  "quarkus-20-rag-retriever": {
+    "body": [
+      "augmentor = DefaultRetrievalAugmentor.builder()",
+      "    .contentRetriever(EmbeddingStoreContentRetriever.builder()",
+      "        .embeddingStore(embeddingStore)",
+      "        .embeddingModel(embeddingModel)",
+      "        .maxResults(3)",
+      "        .minScore(0.1)",
+      "        .build())",
+      "    .build();",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-20",
+    "scope": "java"
+  },
+  "quarkus-21-rag-service": {
+    "body": [
+      "@RegisterAiService(retrievalAugmentor = RagAugmentorSupplier.class)",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-21",
+    "scope": "java"
+  },
+  "quarkus-22-rag-method": {
+    "body": [
+      "@SystemMessage(\"You are a virtual assistant and your name is Nestor.\")",
+      "@UserMessage(\"Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.\")",
+      "Multi\u003cString\u003e askAQuestion(String question);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-22",
+    "scope": "java"
+  },
+  "quarkus-23-rag-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-23",
+    "scope": "java"
+  },
+  "quarkus-24-rag-inject": {
+    "body": [
+      "@Inject",
+      "AIRagService aiRagService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-24",
+    "scope": "java"
+  },
+  "quarkus-25-rag-ask": {
+    "body": [
+      "@Path(\"rag\")",
+      "@POST",
+      "@Blocking",
+      "public Multi\u003cString\u003e ask(String question) {",
+      "  // Call the askAQuestion method of the AIRagService service and stream the answer",
+      "  return aiRagService.askAQuestion(question);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-25",
+    "scope": "java"
+  },
+  "quarkus-26-dep-mcp": {
     "body": [
       "\u003cdependency\u003e",
       "  \u003cgroupId\u003eio.quarkiverse.mcp\u003c/groupId\u003e",
@@ -1799,30 +1903,30 @@
       ""
     ],
     "description": "",
-    "prefix": "quarkus-17",
+    "prefix": "quarkus-26",
     "scope": "xml"
   },
-  "quarkus-18-prop-mcp": {
+  "quarkus-27-prop-mcp": {
     "body": [
       "# MCP configuration",
       "quarkus.rest-client.\"com.ovhcloud.ai.quarkus.chatbot.service.StableDiffusionService\".url=\\${OVH_AI_ENDPOINTS_SD_URL}",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-18",
+    "prefix": "quarkus-27",
     "scope": ""
   },
-  "quarkus-19-svc-sdxl": {
+  "quarkus-28-svc-sdxl": {
     "body": [
       "@RegisterRestClient",
       "@ClientHeaderParam(name = \"Content-Type\", value = \"application/json\")",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-19",
+    "prefix": "quarkus-28",
     "scope": "java"
   },
-  "quarkus-20-call-sdxl": {
+  "quarkus-29-call-sdxl": {
     "body": [
       "@POST",
       "@ClientHeaderParam(name = \"Authorization\", value = \"Bearer ${quarkus.langchain4j.openai.api-key}\")",
@@ -1830,20 +1934,20 @@
       ""
     ],
     "description": "",
-    "prefix": "quarkus-20",
+    "prefix": "quarkus-29",
     "scope": "java"
   },
-  "quarkus-21-inject-sdxl": {
+  "quarkus-30-inject-sdxl": {
     "body": [
       "@RestClient",
       "StableDiffusionService stableDiffusionService;",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-21",
+    "prefix": "quarkus-30",
     "scope": "java"
   },
-  "quarkus-22-tool": {
+  "quarkus-31-tool": {
     "body": [
       "// Define the tool using the @Tool annotation",
       "@Tool(description = \"Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.\")",
@@ -1851,16 +1955,16 @@
       "    _LOG.info(\"Prompt: {}\", prompt);",
       "    _LOG.info(\"Negative prompt: {}\", negativePrompt);",
       "",
-      "    // quarkus-23",
+      "    // quarkus-32",
       "    return \"Image generated\";",
       "}",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-22",
+    "prefix": "quarkus-31",
     "scope": "java"
   },
-  "quarkus-23-gen-img": {
+  "quarkus-32-gen-img": {
     "body": [
       "byte[] image = stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt));",
       "",
@@ -1870,7 +1974,7 @@
       ""
     ],
     "description": "",
-    "prefix": "quarkus-23",
+    "prefix": "quarkus-32",
     "scope": "java"
   }
 }

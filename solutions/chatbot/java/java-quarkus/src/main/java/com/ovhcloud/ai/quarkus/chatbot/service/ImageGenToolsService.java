@@ -23,18 +23,18 @@ import io.quarkiverse.mcp.server.ToolArg;
 public class ImageGenToolsService {
     private static final Logger _LOG = LoggerFactory.getLogger(ImageGenToolsService.class);
 
-    // quarkus-21
+    // quarkus-30
     @RestClient
     StableDiffusionService stableDiffusionService;
 
-    // quarkus-22
+    // quarkus-31
     // Define the tool using the @Tool annotation
     @Tool(description = "Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")
     String generateImage(@ToolArg(description = "Prompt that explains the image") String prompt, @ToolArg(description = "Negative prompt that explains what the image must not contains") String negativePrompt) throws IOException {
         _LOG.info("Prompt: {}", prompt);
         _LOG.info("Negative prompt: {}", negativePrompt);
 
-        // quarkus-23
+        // quarkus-32
         byte[] image = stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt));
 
         Files.write(Path.of("generated-image.jpeg"), image);

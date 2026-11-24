@@ -15,7 +15,7 @@ In the other case you need:
 >  - [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html)
 
 ### 🤖 Models to use 🤖
- - the script [set-env-variables.sh](../../../../bin/set-env-variables.sh) se the default model name in the `OVH_AI_ENDPOINTS_MODEL_NAME` environment variable
+ - the script [set-env-variables.sh](../../../../bin/set-env-variables.sh) sets the default model name in the `OVH_AI_ENDPOINTS_MODEL_NAME` environment variable, and the embedding model used by the RAG chatbot in `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME`
  - you can try another model from the [OVHcloud AI Endpoints catalog](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/)
 
 ### 📚 What you'll learn 📚
@@ -25,7 +25,8 @@ In this workshop, you'll build a complete chatbot application using **Quarkus** 
 1. 🤖 **Simple Chatbot** - Basic synchronous chatbot
 2. 🌊 **Streaming Chatbot** - Real-time streaming responses
 3. 🧠 **Memory Chatbot** - Conversational memory across requests
-4. 🎨 **MCP Server** - Model Context Protocol server with image generation tools
+4. 📚 **RAG Chatbot** - Answers based on the content of a document
+5. 🎨 **MCP Server** - Model Context Protocol server with image generation tools
 
 ---
 
@@ -103,7 +104,7 @@ This workshop provides **VS Code code snippets** as progressive hints to help yo
 > The learning experience is much better when you write the code yourself! 💪
 
 > 📦 **Missing import?** Put the cursor on the unresolved class and press `Ctrl+.` (`Cmd+.` on macOS), then pick *Import '…'*. Picking a class from the autocomplete list also adds its import.
-> The exercise files start with no imports (some classes only exist once you add their dependency), so expect to add them as you write the code.
+> The exercise files only import what they already contain (some classes only exist once you add their dependency), so expect to add imports as you write the code.
 
 ---
 
@@ -540,7 +541,237 @@ curl -X POST http://localhost:8080/chatbot/memory \
 
 ---
 
-## 🎉 Bonus!!! Module 4: MCP Server with Image Generation 🎨
+## 📚 Module 4: RAG Chatbot 📚
+
+**Goal**: Create a chatbot that answers questions using the content of a document (Retrieval Augmented Generation).
+
+![](../../../../assets/quarkus-rag-chatbot.png)
+
+### 🎯 Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant RagResource
+    participant AIRagService
+    participant RagAugmentorSupplier
+    participant Embedding Store
+    participant AI Endpoints
+
+    Note over User,AI Endpoints: 📥 Ingestion Phase (first question only)
+    User->>RagResource: POST /chatbot/rag "What is J-Fall 2026 program?"
+    RagResource->>AIRagService: askAQuestion(question)
+    AIRagService->>RagAugmentorSupplier: get()
+    RagAugmentorSupplier->>RagAugmentorSupplier: Load document, split into segments
+    RagAugmentorSupplier->>AI Endpoints: Embed segments (embedding model)
+    RagAugmentorSupplier->>Embedding Store: Store segments with embeddings
+    RagAugmentorSupplier-->>AIRagService: RetrievalAugmentor
+
+    Note over User,AI Endpoints: 🔍 Retrieval & Generation Phase (every question)
+    AIRagService->>AI Endpoints: Embed the question (embedding model)
+    AIRagService->>Embedding Store: Semantic search
+    Embedding Store-->>AIRagService: Top 3 relevant segments
+    AIRagService->>AI Endpoints: question + segments (LLM)
+    AI Endpoints-->>AIRagService: Response tokens
+    AIRagService-->>RagResource: Stream of tokens (Multi)
+    RagResource-->>User: Streamed answer based on the document
+
+    Note over AIRagService,AI Endpoints: Context from the document<br/>reduces hallucinations
+```
+
+### 🎯 Why RAG?
+
+RAG allows:
+- 📄 Answers based on your own documents, not only on what the model learned
+- 🎯 Up-to-date and precise facts (here: the program of a conference)
+- 🔍 Only the relevant parts of the document are sent to the model
+
+The document to index is already in the project: [src/main/resources/rag/conference-information-talk-01.md](src/main/resources/rag/conference-information-talk-01.md).
+
+### 📝 Step 4.1: Configure the Embedding Model
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+To search a document by meaning, each part of it is turned into a vector by an **embedding model**. OVHcloud AI Endpoints exposes embedding models with the same OpenAI-compatible API as the chat model, so the `quarkus-langchain4j-openai` extension already provides an `EmbeddingModel` bean: you only need to tell it which model to use. It shares the base URL and the API key you configured in Module 1.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j OpenAI Embedding Models](https://docs.quarkiverse.io/quarkus-langchain4j/dev/openai-embedding-model.html)
+- [LangChain4j Embedding Models](https://docs.langchain4j.dev/tutorials/rag#embedding-model)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `quarkus.langchain4j.openai.embedding-model.model-name`: the embedding model to use
+- Use the `${OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME}` environment variable for the value (`bge-m3` by default)
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-17` in your editor and press **Tab** to insert the embedding model configuration.
+
+</details>
+
+---
+
+### 📝 Step 4.2: Create the Retrieval Augmentor
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/RagAugmentorSupplier.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/RagAugmentorSupplier.java)
+
+Index the document and create the component that adds its relevant parts to each question.
+
+💡 **Key Concepts**:
+- **Ingestion**: load the document, split it into segments, store the embedding of each segment
+- **Retrieval**: find the segments closest to the question and add them to the prompt
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+An AI service gets document content through a **retrieval augmentor**. You provide it with a class implementing `Supplier<RetrievalAugmentor>` (already declared in the file): Quarkus calls it when it creates the AI service. In the `get()` method, you build it once:
+1. **Ingest** the document: load it from the classpath, split it into segments, and store the embedding of each segment in an in-memory embedding store.
+2. **Retrieve**: create a content retriever on this store, and wrap it in a retrieval augmentor.
+
+Building it in `get()` rather than at startup means the application starts without calling any model: the document is indexed on the first question.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag.html)
+- [LangChain4j RAG](https://docs.langchain4j.dev/tutorials/rag)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@ApplicationScoped` on the class: Quarkus needs it as a bean to inject the `EmbeddingModel`
+- The class already implements `Supplier<RetrievalAugmentor>`, injects the embedding model of Step 4.1, and its `get()` method builds the augmentor once (`synchronized`, kept in the `augmentor` field): you write the two parts of `get()`
+- `ClassPathDocumentLoader.loadDocument("rag/conference-information-talk-01.md", new TextDocumentParser())`: loads the document
+- `EmbeddingStoreIngestor.builder()` with `.documentSplitter(DocumentSplitters.recursive(8000, 50))`, `.embeddingModel(...)`, `.embeddingStore(new InMemoryEmbeddingStore<>())`, then `.build().ingest(document)`
+- `EmbeddingStoreContentRetriever.builder()` with the same store and model, `.maxResults(3)` and `.minScore(0.1)`
+- `DefaultRetrievalAugmentor.builder().contentRetriever(...).build()`: assign it to the `augmentor` field
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-18` in your editor and press **Tab** to insert the class annotation, then, in `get()`, `quarkus-19` for the ingestion and `quarkus-20` for the retrieval augmentor.
+
+</details>
+
+---
+
+### 📝 Step 4.3: Create the RAG AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIRagService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIRagService.java)
+
+Create an AI service that uses your retrieval augmentor.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is the streaming AI service of Module 2, with one more attribute on `@RegisterAiService`: the retrieval augmentor supplier to use. Only this service uses it: the chatbots of the previous modules keep answering without the document.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j AI Services](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)
+- [Quarkus LangChain4j RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RegisterAiService(retrievalAugmentor = RagAugmentorSupplier.class)` on the interface
+- Same `@SystemMessage` and `@UserMessage` as in Module 2
+- Method signature: `Multi<String> askAQuestion(String question)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-21` in your editor and press **Tab** to insert the class annotation, then `quarkus-22` for the streaming method.
+
+</details>
+
+---
+
+### 📝 Step 4.4: Create the RAG REST Resource
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/RagResource.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/RagResource.java)
+
+Create the endpoint of the RAG chatbot.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is the streaming resource of Module 2, with one difference: a method returning `Multi` runs on the **event loop**, where blocking calls are forbidden. The first question indexes the document, which is a blocking call to the embedding model, so the method must run on a **worker thread**.
+
+📖 **Documentation**:
+- [Quarkus REST Guide](https://quarkus.io/guides/rest)
+- [Quarkus REST execution model](https://quarkus.io/guides/rest#execution-model-blocking-non-blocking)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Path("/chatbot")` on the class: same base path
+- `@Inject AIRagService aiRagService`: injects the RAG AI service
+- `@Path("rag")` + `@POST` on the method: defines a `POST /chatbot/rag` endpoint
+- `@Blocking` (from `io.smallrye.common.annotation`) on the method: runs it on a worker thread
+- Method signature: `public Multi<String> ask(String question)`, which calls `aiRagService.askAQuestion(question)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-23` in your editor and press **Tab** to insert the class-level `@Path` annotation, then `quarkus-24` for the service injection, and `quarkus-25` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 4.5: Test Your RAG Chatbot
+
+Run the test script:
+
+```bash
+./curl-rag-chatbot.sh
+```
+You should see:
+```bash
+💬: What is J-Fall 2026 program?
+🤖: 
+Hello! I’m Nestor, your virtual assistant. Here’s a quick rundown of the J‑Fall 2026 program:
+...
+🎓 Hands‑On Lab – 115 minutes
+- When: Tuesday, November 12 – 10:35 AM
+- Where: Room Hands‑on labs
+...
+```
+
+Or manually:
+
+```bash
+curl -N -X POST http://localhost:8080/chatbot/rag \
+  -H "Content-Type: text/plain" \
+  -d "Who are the speakers of the hands-on lab at J-Fall 2026?"
+```
+
+✅ **Expected**: The answer quotes facts from the document (room, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
+
+❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-quarkus.sh`).
+
+---
+
+## 🎉 Bonus!!! Module 5: MCP Server with Image Generation 🎨
 
 **Goal**: Create a Model Context Protocol (MCP) server that exposes image generation tools using Stable Diffusion XL.
 
@@ -555,7 +786,7 @@ The Model Context Protocol allows AI models to:
 
 In this module, you'll expose an image generation tool via MCP that can be called by AI agents!
 
-### 📝 Step 4.1: Add MCP Extension
+### 📝 Step 5.1: Add MCP Extension
 
 **File to edit**: [pom.xml](pom.xml)
 
@@ -587,13 +818,13 @@ To expose tools via the **Model Context Protocol**, you need to add the Quarkus 
 <details>
 <summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
 
-Type `quarkus-17` in your editor and press **Tab** to insert the Maven dependency block.
+Type `quarkus-26` in your editor and press **Tab** to insert the Maven dependency block.
 
 </details>
 
 ---
 
-### 📝 Step 4.2: Configure Stable Diffusion REST Client
+### 📝 Step 5.2: Configure Stable Diffusion REST Client
 
 **File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
 
@@ -620,13 +851,13 @@ In Quarkus, REST clients are configured via **application.properties**. You need
 <details>
 <summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
 
-Type `quarkus-18` in your editor and press **Tab** to insert the REST client URL configuration.
+Type `quarkus-27` in your editor and press **Tab** to insert the REST client URL configuration.
 
 </details>
 
 ---
 
-### 📝 Step 4.3: Create the Stable Diffusion Service
+### 📝 Step 5.3: Create the Stable Diffusion Service
 
 **File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/StableDiffusionService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/StableDiffusionService.java)
 
@@ -659,13 +890,13 @@ You need to create a **MicroProfile REST Client** interface that calls the Stabl
 <details>
 <summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
 
-Type `quarkus-19` in your editor and press **Tab** to insert the interface declaration with `@RegisterRestClient`, then `quarkus-20` for the POST method with authorization header.
+Type `quarkus-28` in your editor and press **Tab** to insert the interface declaration with `@RegisterRestClient`, then `quarkus-29` for the POST method with authorization header.
 
 </details>
 
 ---
 
-### 📝 Step 4.4: Create the Image Generation Tool
+### 📝 Step 5.4: Create the Image Generation Tool
 
 **File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/ImageGenToolsService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/ImageGenToolsService.java)
 
@@ -702,13 +933,13 @@ You need to create a service class that exposes an image generation **tool** via
 <details>
 <summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
 
-Type `quarkus-21` in your editor and press **Tab** to insert the REST client injection, then `quarkus-22` for the `@Tool` method signature, and `quarkus-23` for the method body that calls Stable Diffusion and writes the image file.
+Type `quarkus-30` in your editor and press **Tab** to insert the REST client injection, then `quarkus-31` for the `@Tool` method signature, and `quarkus-32` for the method body that calls Stable Diffusion and writes the image file.
 
 </details>
 
 ---
 
-### 🧪 Step 4.5: Test Your MCP Server
+### 🧪 Step 5.5: Test Your MCP Server
 
 1. **Start the Quarkus application** (if not already running):
    ```bash
@@ -751,13 +982,14 @@ Congratulations! You've built a complete AI-powered application with:
 - ✅ Simple synchronous chatbot
 - ✅ Streaming real-time responses
 - ✅ Conversational memory
+- ✅ RAG chatbot answering from a document
 - ✅ MCP server with image generation tools
 
 ### 🚀 Next Steps
 
 Want to go further? Try:
 - 🔐 Add user authentication and use real user IDs for memory
-- 📊 Add RAG (Retrieval Augmented Generation) with document embeddings
+- 📊 Index several documents and store the embeddings in a persistent store (pgvector, Redis…)
 - 🎨 Create additional tools (weather, database queries, etc.)
 - 🌐 Deploy to production with container images
 

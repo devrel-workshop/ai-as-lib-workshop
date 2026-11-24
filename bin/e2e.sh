@@ -393,7 +393,7 @@ stop_quarkus() {
 if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
   echo "${C_B}Quarkus${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
   if [ "$DRY_RUN" -eq 1 ]; then
-    for e in simple advanced memory; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+    for e in simple advanced memory rag; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
     announce "MCP tools/list + tool call"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     echo
   elif start_quarkus; then
@@ -409,6 +409,26 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
         elif [ "$(wc -c <"$body" | tr -d ' ')" -lt 20 ]; then fail "POST /chatbot/$e" "empty answer (check max-completion-tokens for a reasoning model)" "$body"
         else pass "HTTP 200, $(wc -c <"$body" | tr -d ' ') bytes"; fi
       done
+
+      # RAG: the same uninventable-fact assertion as RAGChatbot, read from the
+      # document the Quarkus module indexes. The robot marker is prepended
+      # because rag_facts_in_answer only searches what follows it.
+      announce "POST /chatbot/rag"
+      body="$LOG_DIR/ep-rag.txt"
+      code=$(with_timeout 240 curl -s -o "$body.raw" -w '%{http_code}' -X POST \
+               "http://localhost:8080/chatbot/rag" \
+               -H 'Content-Type: text/plain' \
+               -d 'What is J-Fall 2026 program?')
+      { echo "🤖"; cat "$body.raw" 2>/dev/null; } > "$body"
+      if [ "$code" != "200" ]; then fail "POST /chatbot/rag" "HTTP $code" "$body"
+      else
+        fact="$(rag_facts_in_answer "$QK_DIR/src/main/resources/rag/conference-information-talk-01.md" "$body")"
+        case $? in
+          0) pass "answered from the indexed document (\"$fact\")" ;;
+          2) fail "POST /chatbot/rag" "no subject or speaker found in the Quarkus RAG document — check its headings" ;;
+          *) fail "POST /chatbot/rag" "no fact from the RAG file in the answer — retrieval may be broken" "$body" ;;
+        esac
+      fi
     fi
 
     if [ "$ONLY" = "all" ] || [ "$ONLY" = "mcp" ]; then
