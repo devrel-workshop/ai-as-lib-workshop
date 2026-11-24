@@ -1057,7 +1057,7 @@
   "MCP: transport": {
     "body": [
       "McpTransport transport = StreamableHttpMcpTransport.builder()",
-      "        // https://xxxx/mcp/sse",
+      "        // https://xxxx/mcp/",
       "        .url(System.getenv(\"MCP_SERVER_URL\"))",
       "        .logRequests(true)",
       "        .logResponses(true)",

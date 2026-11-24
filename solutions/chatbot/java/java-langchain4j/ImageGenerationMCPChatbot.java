@@ -84,7 +84,7 @@ public class ImageGenerationMCPChatbot {
                 // java-35
                 // Configure the MCP server to use
                 McpTransport transport = StreamableHttpMcpTransport.builder()
-                                // https://xxxx/mcp/sse
+                                // https://xxxx/mcp/
                                 .url(System.getenv("MCP_SERVER_URL"))
                                 .logRequests(true)
                                 .logResponses(true)
