@@ -116,9 +116,11 @@ answer_chars() {
 # The facts are extracted from the markdown at run time, so the check follows
 # the document when it is rewritten for another event or language: the talk
 # subject (section "Subject" / "Sujet"), each speaker's full name, surname and
-# company (section "Speakers" / "Intervenants"), and the room ("room X" /
-# "salle X"). A model cannot invent those, so one of them in the answer proves
-# retrieval happened. Only the answer (after the robot marker) is searched, and
+# company (section "Speakers" / "Intervenants", one per line or several on a
+# line separated by " - ", "," or ";"). A model cannot invent those, so one of
+# them in the answer proves retrieval happened. The room is deliberately not a
+# fact: a room name can be a common phrase ("Hands-on labs") that the model
+# writes without the document, which made the check pass with retrieval off. Only the answer (after the robot marker) is searched, and
 # both sides are compared case-insensitively with punctuation and emoji folded
 # to spaces, so "Subject: Title" and "**Subject – Title**" both match.
 #
@@ -135,16 +137,17 @@ rag_facts_in_answer() {
       chomp $line;
       if ($line =~ /^#+\s*(.+?)\s*$/) { $section = fc($1); next }
       next unless $line =~ /\S/;
-      push @facts, $1 while $line =~ /\b(?:room|salle)\s+([\p{L}\p{N}-]{3,})/gi;
       next unless defined $section;
       if ($section =~ /^(subject|sujet)\b/) {
         (my $subject = $line) =~ s/^[^\p{L}\p{N}]+|[^\p{L}\p{N}?!.]+$//g;
         push @facts, $subject if length $subject >= 10;
       } elsif ($section =~ /^(speakers?|intervenant|orateur|speakeur)/) {
-        my ($name, $company) = $line =~ /^\s*[-*]?\s*([^(]+?)\s*(?:\(([^)]+)\))?\s*$/ or next;
-        push @facts, $name;
-        push @facts, (split /\s+/, $name)[-1] if $name =~ /\s/;
-        push @facts, $company if defined $company;
+        for my $speaker (split /\s+[-–]\s+|\s*[,;]\s*/, $line) {
+          my ($name, $company) = $speaker =~ /^\s*[-*]?\s*([^(]+?)\s*(?:\(([^)]+)\))?\s*$/ or next;
+          push @facts, $name;
+          push @facts, (split /\s+/, $name)[-1] if $name =~ /\s/;
+          push @facts, $company if defined $company;
+        }
       }
     }
     exit 2 unless @facts;
@@ -295,14 +298,14 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "chatbot" ]; then
   esac
 
   # The expected facts are read from the indexed document itself (subject,
-  # speakers, room), so the check survives a rewrite of that document.
+  # speakers), so the check survives a rewrite of that document.
   RAG_DOC="$L4J_DIR/resources/rag-files/conference-information-talk-01.md"
   run_script "RAGChatbot" 240 "" "RAGChatbot.java"
   case $? in
     0) fact="$(rag_facts_in_answer "$RAG_DOC" "$LAST_LOG")"
        case $? in
          0) pass "answered from the indexed document (\"$fact\")" ;;
-         2) fail "RAGChatbot" "no subject, speaker or room found in $RAG_DOC — check its headings" ;;
+         2) fail "RAGChatbot" "no subject or speaker found in $RAG_DOC — check its headings" ;;
          *) fail "RAGChatbot" "no fact from the RAG file in the answer — retrieval may be broken" "$LAST_LOG" ;;
        esac ;;
     3) ;;
