@@ -280,7 +280,7 @@ curl -X POST http://localhost:8080/chatbot/simple \
 ```
 
 ✅ **Expected**: You should receive a complete answer from the AI assistant named Nestor.
-❌ **Common Issues**: If you see noting, check the parameters (model name or max tokens for example 😇)
+❌ **Common Issues**: If you see nothing, check the parameters (model name or max tokens for example 😇)
 
 ---
 

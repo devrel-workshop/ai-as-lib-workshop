@@ -17,7 +17,7 @@ public class MemoryResource {
 
   // Declare a POST method with the "memory" path and activate the streaming
   // mode
-  // Call the askAQuestion method of the AISimpleService service and stream the
+  // Call the askAQuestion method of the AIMemoryService service and stream the
   // answer, see https://quarkus.io/guides/getting-started-reactive
   // quarkus-16
 }

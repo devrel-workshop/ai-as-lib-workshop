@@ -986,7 +986,7 @@ snippet quarkus-11:
     @Path("advanced")
     @POST
     public Multi<String> ask(String question) {
-      // Call the askAQuestion method of the AISimpleService service and stream the
+      // Call the askAQuestion method of the AIAdvancedService service and stream the
       // answer, see https://quarkus.io/guides/getting-started-reactive
       return advancedService.askAQuestion(question);
     }
@@ -1031,7 +1031,7 @@ snippet quarkus-16:
     @Path("memory")
     @POST
     public Multi<String> ask(String question) {
-      // Call the askAQuestion method of the AISimpleService service and stream the
+      // Call the askAQuestion method of the AIMemoryService service and stream the
       // answer, see https://quarkus.io/guides/getting-started-reactive
       return aiMemoryService.askAQuestion(question, "user-one");
     }
