@@ -47,7 +47,7 @@
         </dependency>
         <!-- Add quarkus MCP extension, see: https://docs.quarkiverse.io/quarkus-mcp-server/dev/
              Use the Streamable HTTP version (quarkus-mcp-server-http). -->
-        <!-- quarkus-26 -->
+        <!-- quarkus-38 -->
         <dependency>
             <groupId>io.quarkiverse.mcp</groupId>
             <artifactId>quarkus-mcp-server-http</artifactId>

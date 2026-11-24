@@ -393,7 +393,7 @@ stop_quarkus() {
 if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
   echo "${C_B}Quarkus${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
   if [ "$DRY_RUN" -eq 1 ]; then
-    for e in simple advanced memory rag; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+    for e in simple advanced memory rag image; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
     announce "MCP tools/list + tool call"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     echo
   elif start_quarkus; then
@@ -429,6 +429,20 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
           *) fail "POST /chatbot/rag" "no fact from the RAG file in the answer — retrieval may be broken" "$body" ;;
         esac
       fi
+
+      # Function calling: the image on disk is the proof the model called the
+      # local @Tool (the Quarkus app runs from $QK_DIR, where the tool writes).
+      announce "POST /chatbot/image"
+      img="$QK_DIR/generated-image.jpeg"
+      rm -f "$img"
+      body="$LOG_DIR/ep-image.txt"
+      code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
+               "http://localhost:8080/chatbot/image" \
+               -H 'Content-Type: text/plain' \
+               -d 'a red bicycle on a beach')
+      if [ "$code" != "200" ]; then fail "POST /chatbot/image" "HTTP $code" "$body"
+      elif is_image "$img"; then pass "tool call produced an image"
+      else fail "POST /chatbot/image" "no image — the model did not call the tool" "$body"; fi
     fi
 
     if [ "$ONLY" = "all" ] || [ "$ONLY" = "mcp" ]; then

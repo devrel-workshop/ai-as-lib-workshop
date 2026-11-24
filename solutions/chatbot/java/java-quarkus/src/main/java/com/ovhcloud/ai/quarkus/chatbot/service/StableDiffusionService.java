@@ -13,11 +13,11 @@ import jakarta.ws.rs.POST;
  * Use RestClient Quarkus extension.
  * Use the {@link com.ovhcloud.ai.quarkus.chatbot.repository.SDPayload} as return type.
  */
-// quarkus-28
+// quarkus-27
 @RegisterRestClient
 @ClientHeaderParam(name = "Content-Type", value = "application/json")
 public interface StableDiffusionService {
-    // quarkus-29
+    // quarkus-28
     @POST
     @ClientHeaderParam(name = "Authorization", value = "Bearer ${quarkus.langchain4j.openai.api-key}")
     byte[] generateImage(SDPayload payload);

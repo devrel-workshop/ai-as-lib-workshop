@@ -6,7 +6,7 @@ package com.ovhcloud.ai.quarkus.chatbot.service;
  * Use RestClient Quarkus extension.
  * Use the {@link com.ovhcloud.ai.quarkus.chatbot.repository.SDPayload} as return type.
  */
-// quarkus-28
+// quarkus-27
 public interface StableDiffusionService {
-    // quarkus-29
+    // quarkus-28
 }

@@ -26,7 +26,8 @@ In this workshop, you'll build a complete chatbot application using **Quarkus** 
 2. 🌊 **Streaming Chatbot** - Real-time streaming responses
 3. 🧠 **Memory Chatbot** - Conversational memory across requests
 4. 📚 **RAG Chatbot** - Answers based on the content of a document
-5. 🎨 **MCP Server** - Model Context Protocol server with image generation tools
+5. 🎨 **Function Calling** - A tool the model calls to generate images
+6. 🔌 **MCP Server** - Expose the image generation tool to any MCP client
 
 ---
 
@@ -771,60 +772,50 @@ curl -N -X POST http://localhost:8080/chatbot/rag \
 
 ---
 
-## 🎉 Bonus!!! Module 5: MCP Server with Image Generation 🎨
+## 🎨 Module 5: Function Calling with Image Generation 🎨
 
-**Goal**: Create a Model Context Protocol (MCP) server that exposes image generation tools using Stable Diffusion XL.
+**Goal**: Create a tool that the AI can call to perform an action - here, generating an image with Stable Diffusion XL.
 
-![](../../../../assets/quarkus-mcp-chatbot.png)
+![](../../../../assets/quarkus-function-calling-chatbot.png)
 
-### 🎯 What is MCP?
+### 🎯 Architecture Overview
 
-The Model Context Protocol allows AI models to:
-- 🔧 Use external tools
-- 🌐 Access real-time data
-- 🤝 Interact with services
+```mermaid
+sequenceDiagram
+    participant User
+    participant ImageResource
+    participant AIImageService
+    participant AI Endpoints LLM
+    participant ImageGenTools
+    participant SDXL API
 
-In this module, you'll expose an image generation tool via MCP that can be called by AI agents!
+    User->>ImageResource: POST /chatbot/image "A cat wizard"
+    ImageResource->>AIImageService: generate(description)
+    AIImageService->>AI Endpoints LLM: Prompt + tools list
+    AI Endpoints LLM-->>AIImageService: Tool call: generateImage(prompt, negativePrompt)
+    AIImageService->>ImageGenTools: generateImage(prompt, negativePrompt)
+    ImageGenTools->>SDXL API: REST client call with prompts
+    SDXL API-->>ImageGenTools: Image bytes
+    ImageGenTools->>ImageGenTools: Write generated-image.jpeg
+    ImageGenTools-->>AIImageService: "Image generated"
+    AIImageService->>AI Endpoints LLM: Prompt + tool result
+    AI Endpoints LLM-->>AIImageService: Final answer
+    AIImageService-->>ImageResource: Answer
+    ImageResource-->>User: Answer
 
-### 📝 Step 5.1: Add MCP Extension
+    Note over AI Endpoints LLM,ImageGenTools: The model decides autonomously<br/>when to call the tool
+```
 
-**File to edit**: [pom.xml](pom.xml)
+### 🎯 What is Function Calling?
 
-💡 **Hint**: 
-- Add this in the `<dependencies>` section.
-- You can use also the `quarkus` CLI `quarkus ext add io.quarkiverse.mcp:quarkus-mcp-server-http`
+Function calling (Tools) allows the AI to:
+- 🔧 Execute real-world actions
+- 🌐 Access external APIs
+- 🤖 Decide when and how to use tools
 
-<details>
-<summary>🔎 Hint 1 — What concept to use</summary>
+In this module, you'll call Stable Diffusion XL with a REST client, and expose it as a tool the model can call.
 
-To expose tools via the **Model Context Protocol**, you need to add the Quarkus MCP Server extension to your project. This extension turns your Quarkus application into an MCP server that AI agents can connect to over Streamable HTTP.
-
-📖 **Documentation**:
-- [Quarkus MCP Server Guide](https://docs.quarkiverse.io/quarkus-mcp-server/dev/)
-- [Model Context Protocol Specification](https://modelcontextprotocol.io/)
-
-</details>
-
-<details>
-<summary>🧩 Hint 2 — Key dependency</summary>
-
-- Add a Maven dependency in the `<dependencies>` section of `pom.xml`:
-  - Group ID: `io.quarkiverse.mcp`
-  - Artifact ID: `quarkus-mcp-server-http`
-- Alternatively, use the CLI: `quarkus ext add io.quarkiverse.mcp:quarkus-mcp-server-http`
-
-</details>
-
-<details>
-<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
-
-Type `quarkus-26` in your editor and press **Tab** to insert the Maven dependency block.
-
-</details>
-
----
-
-### 📝 Step 5.2: Configure Stable Diffusion REST Client
+### 📝 Step 5.1: Configure Stable Diffusion REST Client
 
 **File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
 
@@ -851,13 +842,13 @@ In Quarkus, REST clients are configured via **application.properties**. You need
 <details>
 <summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
 
-Type `quarkus-27` in your editor and press **Tab** to insert the REST client URL configuration.
+Type `quarkus-26` in your editor and press **Tab** to insert the REST client URL configuration.
 
 </details>
 
 ---
 
-### 📝 Step 5.3: Create the Stable Diffusion Service
+### 📝 Step 5.2: Create the Stable Diffusion Service
 
 **File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/StableDiffusionService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/StableDiffusionService.java)
 
@@ -890,31 +881,29 @@ You need to create a **MicroProfile REST Client** interface that calls the Stabl
 <details>
 <summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
 
-Type `quarkus-28` in your editor and press **Tab** to insert the interface declaration with `@RegisterRestClient`, then `quarkus-29` for the POST method with authorization header.
+Type `quarkus-27` in your editor and press **Tab** to insert the interface declaration with `@RegisterRestClient`, then `quarkus-28` for the POST method with authorization header.
 
 </details>
 
 ---
 
-### 📝 Step 5.4: Create the Image Generation Tool
+### 📝 Step 5.3: Create the Image Generation Tool
 
-**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/ImageGenToolsService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/ImageGenToolsService.java)
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/ImageGenTools.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/ImageGenTools.java)
 
-Create a tool that can be called by AI agents.
+Create a tool that the AI service can call.
 
 💡 **Key Concepts**:
-- `@Tool`: Exposes this method as a callable tool via MCP
-- `@ToolArg`: Describes parameters for the AI agent
-- The tool will be automatically discovered by MCP clients!
+- `@Tool`: Describes a method the model can ask to call
+- `@P`: Describes each parameter, so the model knows what to send
 
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-You need to create a service class that exposes an image generation **tool** via MCP. The `@Tool` annotation (from `io.quarkiverse.mcp.server`) marks a method as callable by AI agents. You inject the `StableDiffusionService` REST client using `@RestClient`, and use `@ToolArg` (also from `io.quarkiverse.mcp.server`) to describe the tool's parameters: its `description` is published in the tool's input schema, which the AI agent reads to fill the arguments.
+A **tool** is a method of a CDI bean annotated with LangChain4j's `@Tool`. Its description and the descriptions of its parameters (`@P`) are sent to the model with the prompt; when the model decides to call the tool, Quarkus LangChain4j invokes the method with the arguments the model chose and sends the result back to the model. Here the method calls Stable Diffusion XL with the REST client of Step 5.2 and writes the image to a file.
 
 📖 **Documentation**:
-- [Quarkus MCP Server Tools](https://docs.quarkiverse.io/quarkus-mcp-server/dev/)
-- [Quarkus LangChain4j Function Calling](https://docs.quarkiverse.io/quarkus-langchain4j/dev/quickstart-function-calling.html)
+- [Quarkus LangChain4j Function Calling](https://docs.quarkiverse.io/quarkus-langchain4j/dev/function-calling.html)
 - [LangChain4j Tools](https://docs.langchain4j.dev/tutorials/tools)
 
 </details>
@@ -922,24 +911,181 @@ You need to create a service class that exposes an image generation **tool** via
 <details>
 <summary>🧩 Hint 2 — Key annotations & methods</summary>
 
-- `@RestClient StableDiffusionService stableDiffusionService`: injects the REST client for Stable Diffusion
-- `@Tool(description = "Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")` on the method: exposes it as an MCP tool (note: this `@Tool` is from `io.quarkiverse.mcp.server`, not from LangChain4j)
-- `@ToolArg(description = "Prompt that explains the image") String prompt`: describes the prompt parameter for the AI agent
-- `@ToolArg(description = "Negative prompt that explains what the image must not contains") String negativePrompt`: describes the negative prompt parameter
-- Inside the method: call `stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt))` to get the image bytes, then write them to a file with `Files.write(Path.of("generated-image.jpeg"), image)`
+- `@ApplicationScoped` on the class: the tool must be a CDI bean
+- `@RestClient StableDiffusionService stableDiffusionService`: injects the REST client of Step 5.2
+- `@Tool("Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")` (`dev.langchain4j.agent.tool.Tool`) on a public `generateImage` method
+- `@P("Prompt that explains the image") String prompt` and `@P("Negative prompt that explains what the image must not contains") String negativePrompt`: the parameters
+- Inside the method: call `stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt))`, write the bytes with `Files.write(Path.of("generated-image.jpeg"), image)`, and return a short text for the model, such as `"Image generated"`
 
 </details>
 
 <details>
 <summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
 
-Type `quarkus-30` in your editor and press **Tab** to insert the REST client injection, then `quarkus-31` for the `@Tool` method signature, and `quarkus-32` for the method body that calls Stable Diffusion and writes the image file.
+Type `quarkus-29` in your editor and press **Tab** to insert the class annotation, then `quarkus-30` for the REST client injection, `quarkus-31` for the `@Tool` method, and `quarkus-32` for the method body that calls Stable Diffusion and writes the image file.
 
 </details>
 
 ---
 
-### 🧪 Step 5.5: Test Your MCP Server
+### 📝 Step 5.4: Create the Image AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIImageService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIImageService.java)
+
+Create an AI service that can use the tool.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+An AI service gets tools through the `tools` attribute of `@RegisterAiService`: only this service can call them. The system message explains the job to the model: optimize the user's description into a Stable Diffusion XL prompt, create a negative prompt, and call the tool with both.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j AI Services](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)
+- [Quarkus LangChain4j Function Calling](https://docs.quarkiverse.io/quarkus-langchain4j/dev/function-calling.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RegisterAiService(tools = ImageGenTools.class)` on the interface
+- `@SystemMessage`: you are an expert of Stable Diffusion XL, use the `generateImage` function with an optimized prompt and a negative prompt
+- `@UserMessage("Create an image with stable diffusion XL following this description: {description}")`
+- Method signature: `String generate(String description)`: a synchronous answer, sent once the tool has run
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-33` in your editor and press **Tab** to insert the class annotation, then `quarkus-34` for the method with its prompts.
+
+</details>
+
+---
+
+### 📝 Step 5.5: Create the Image REST Resource
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/ImageResource.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/ImageResource.java)
+
+Create the endpoint that asks for an image.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is the synchronous resource of Module 1: a method returning a `String` runs on a worker thread, which is what a tool doing blocking HTTP calls needs.
+
+📖 **Documentation**:
+- [Quarkus REST Guide](https://quarkus.io/guides/rest)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Path("/chatbot")` on the class: same base path
+- `@Inject AIImageService aiImageService`: injects the image AI service
+- `@Path("image")` + `@POST` on the method: defines a `POST /chatbot/image` endpoint
+- Method signature: `public String ask(String description)`, which calls `aiImageService.generate(description)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-35` in your editor and press **Tab** to insert the class-level `@Path` annotation, then `quarkus-36` for the service injection, and `quarkus-37` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 5.6: Test Your Image Generation Chatbot
+
+Run the test script:
+
+```bash
+./curl-image-chatbot.sh
+```
+You should see:
+```bash
+💬: A cat wearing a wizard hat, in a library
+🤖: 
+Here is the generated image of a cat wearing a wizard hat, sitting among towering bookshelves in a cozy library.
+🖼️  See the generated-image.jpeg file
+```
+
+Or manually:
+
+```bash
+curl -X POST http://localhost:8080/chatbot/image \
+  -H "Content-Type: text/plain" \
+  -d "A red bicycle on a beach at sunset"
+```
+
+✅ **Expected**:
+- The application logs show the prompt and the negative prompt the model created
+- The file `generated-image.jpeg` is created (or replaced) in the project folder
+
+❌ **Common Issues**: No image but an answer anyway? The model answered without calling the tool: check the `tools` attribute of `@RegisterAiService`, and make the description more explicit.
+
+---
+
+## 🎉 Bonus!!! Module 6: MCP Server with Image Generation 🎨
+
+**Goal**: Turn the application into a Model Context Protocol (MCP) server that exposes the image generation tool of Module 5.
+
+![](../../../../assets/quarkus-mcp-chatbot.png)
+
+### 🎯 What is MCP?
+
+The Model Context Protocol allows AI models to:
+- 🔧 Use external tools
+- 🌐 Access real-time data
+- 🤝 Interact with services
+
+In this module, you'll expose the image generation tool of Module 5 via MCP, so that any MCP client can call it!
+
+💡 **Key Concept**: the Quarkus MCP server publishes the methods annotated with LangChain4j's `@Tool` as MCP tools. The `generateImage` tool of Module 5 becomes an MCP tool as soon as the extension is added: there is no code to write.
+
+### 📝 Step 6.1: Add MCP Extension
+
+**File to edit**: [pom.xml](pom.xml)
+
+💡 **Hint**: 
+- Add this in the `<dependencies>` section.
+- You can use also the `quarkus` CLI `quarkus ext add io.quarkiverse.mcp:quarkus-mcp-server-http`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+To expose tools via the **Model Context Protocol**, you need to add the Quarkus MCP Server extension to your project. This extension turns your Quarkus application into an MCP server that AI agents can connect to over Streamable HTTP.
+
+📖 **Documentation**:
+- [Quarkus MCP Server Guide](https://docs.quarkiverse.io/quarkus-mcp-server/dev/)
+- [Model Context Protocol Specification](https://modelcontextprotocol.io/)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key dependency</summary>
+
+- Add a Maven dependency in the `<dependencies>` section of `pom.xml`:
+  - Group ID: `io.quarkiverse.mcp`
+  - Artifact ID: `quarkus-mcp-server-http`
+- Alternatively, use the CLI: `quarkus ext add io.quarkiverse.mcp:quarkus-mcp-server-http`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-38` in your editor and press **Tab** to insert the Maven dependency block.
+
+</details>
+
+---
+
+### 🧪 Step 6.2: Test Your MCP Server
 
 1. **Start the Quarkus application** (if not already running):
    ```bash
@@ -947,7 +1093,7 @@ Type `quarkus-30` in your editor and press **Tab** to insert the REST client inj
    ```
 
 2. **Test the MCP** (the MCP server is automatically exposed):
-    - go to the URL displayed when running the `./run-quarkus.sh` in the section `Extensions` and check the available tools in the `MCP Server - HTTP/SSE section`   
+    - go to the URL displayed when running the `./run-quarkus.sh` in the section `Extensions` and check the available tools in the `MCP Server - HTTP/SSE section`: you should see `generateImage`, the tool of Module 5
       - for more information regarding Dev UI, check [official documentation](https://quarkus.io/guides/dev-ui)
 3. **Connect an MCP client** to use the tool:
    
@@ -957,8 +1103,7 @@ Type `quarkus-30` in your editor and press **Tab** to insert the REST client inj
 
 
    ```bash
-   cd ../java-langchain4j \
-   ./run-jbang.sh ImageGenerationMCPChatbot.java
+   cd ../java-langchain4j && ./run-jbang.sh ImageGenerationMCPChatbot.java
    ```
 
 4. **Try it out**:
@@ -967,7 +1112,7 @@ Type `quarkus-30` in your editor and press **Tab** to insert the REST client inj
    ```
 
 ✅ **Expected**: 
-- The AI agent will call your MCP tool
+- The AI agent will call your tool through MCP
 - An image will be generated
 - The file `generated-image.jpeg` will be created
 
@@ -983,7 +1128,8 @@ Congratulations! You've built a complete AI-powered application with:
 - ✅ Streaming real-time responses
 - ✅ Conversational memory
 - ✅ RAG chatbot answering from a document
-- ✅ MCP server with image generation tools
+- ✅ Function calling with an image generation tool
+- ✅ MCP server exposing the image generation tool
 
 ### 🚀 Next Steps
 

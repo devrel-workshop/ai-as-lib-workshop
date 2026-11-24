@@ -1122,42 +1122,37 @@ snippet quarkus-25:
     }
 
 snippet quarkus-26:
-  name: "quarkus-26-dep-mcp"
+  name: "quarkus-26-prop-sdxl"
   prefix: "quarkus-26"
-  scope: "xml"
   body: |
-    <dependency>
-      <groupId>io.quarkiverse.mcp</groupId>
-      <artifactId>quarkus-mcp-server-http</artifactId>
-      <version>2.1.0</version>
-    </dependency>
-
-snippet quarkus-27:
-  name: "quarkus-27-prop-mcp"
-  prefix: "quarkus-27"
-  body: |
-    # MCP configuration
     quarkus.rest-client."com.ovhcloud.ai.quarkus.chatbot.service.StableDiffusionService".url=\${OVH_AI_ENDPOINTS_SD_URL}
 
-snippet quarkus-28:
-  name: "quarkus-28-svc-sdxl"
-  prefix: "quarkus-28"
+snippet quarkus-27:
+  name: "quarkus-27-svc-sdxl"
+  prefix: "quarkus-27"
   scope: "java"
   body: |
     @RegisterRestClient
     @ClientHeaderParam(name = "Content-Type", value = "application/json")
 
-snippet quarkus-29:
-  name: "quarkus-29-call-sdxl"
-  prefix: "quarkus-29"
+snippet quarkus-28:
+  name: "quarkus-28-call-sdxl"
+  prefix: "quarkus-28"
   scope: "java"
   body: |
     @POST
     @ClientHeaderParam(name = "Authorization", value = "Bearer ${quarkus.langchain4j.openai.api-key}")
     byte[] generateImage(SDPayload payload);
 
+snippet quarkus-29:
+  name: "quarkus-29-tools-bean"
+  prefix: "quarkus-29"
+  scope: "java"
+  body: |
+    @ApplicationScoped
+
 snippet quarkus-30:
-  name: "quarkus-30-inject-sdxl"
+  name: "quarkus-30-tools-inject-sdxl"
   prefix: "quarkus-30"
   scope: "java"
   body: |
@@ -1165,13 +1160,12 @@ snippet quarkus-30:
     StableDiffusionService stableDiffusionService;
 
 snippet quarkus-31:
-  name: "quarkus-31-tool"
+  name: "quarkus-31-tools-tool"
   prefix: "quarkus-31"
   scope: "java"
   body: |
-    // Define the tool using the @Tool annotation
-    @Tool(description = "Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")
-    String generateImage(@ToolArg(description = "Prompt that explains the image") String prompt, @ToolArg(description = "Negative prompt that explains what the image must not contains") String negativePrompt) throws IOException {
+    @Tool("Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")
+    public String generateImage(@P("Prompt that explains the image") String prompt, @P("Negative prompt that explains what the image must not contains") String negativePrompt) throws IOException {
         _LOG.info("Prompt: {}", prompt);
         _LOG.info("Negative prompt: {}", negativePrompt);
 
@@ -1180,15 +1174,72 @@ snippet quarkus-31:
     }
 
 snippet quarkus-32:
-  name: "quarkus-32-gen-img"
+  name: "quarkus-32-tools-gen-img"
   prefix: "quarkus-32"
   scope: "java"
   body: |
     byte[] image = stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt));
 
     Files.write(Path.of("generated-image.jpeg"), image);
-
     _LOG.info(String.format("🖼️  Image generated: %s", Path.of("generated-image.jpeg")));
+
+snippet quarkus-33:
+  name: "quarkus-33-image-service"
+  prefix: "quarkus-33"
+  scope: "java"
+  body: |
+    @RegisterAiService(tools = ImageGenTools.class)
+
+snippet quarkus-34:
+  name: "quarkus-34-image-method"
+  prefix: "quarkus-34"
+  scope: "java"
+  body: |
+    @SystemMessage("""
+        Your are an expert of using the Stable Diffusion XL model.
+        You can use the generateImage function that takes as parameter the prompt
+        (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).
+        """)
+    @UserMessage("Create an image with stable diffusion XL following this description: {description}")
+    String generate(String description);
+
+snippet quarkus-35:
+  name: "quarkus-35-image-path"
+  prefix: "quarkus-35"
+  scope: "java"
+  body: |
+    @Path("/chatbot")
+
+snippet quarkus-36:
+  name: "quarkus-36-image-inject"
+  prefix: "quarkus-36"
+  scope: "java"
+  body: |
+    @Inject
+    AIImageService aiImageService;
+
+snippet quarkus-37:
+  name: "quarkus-37-image-ask"
+  prefix: "quarkus-37"
+  scope: "java"
+  body: |
+    @Path("image")
+    @POST
+    public String ask(String description) {
+      // Call the generate method of the AIImageService service
+      return aiImageService.generate(description);
+    }
+
+snippet quarkus-38:
+  name: "quarkus-38-dep-mcp"
+  prefix: "quarkus-38"
+  scope: "xml"
+  body: |
+    <dependency>
+      <groupId>io.quarkiverse.mcp</groupId>
+      <artifactId>quarkus-mcp-server-http</artifactId>
+      <version>2.1.0</version>
+    </dependency>
 
 ##### Python section
 snippet py-33:

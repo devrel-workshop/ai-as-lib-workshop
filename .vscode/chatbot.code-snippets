@@ -1893,40 +1893,26 @@
     "prefix": "quarkus-25",
     "scope": "java"
   },
-  "quarkus-26-dep-mcp": {
+  "quarkus-26-prop-sdxl": {
     "body": [
-      "\u003cdependency\u003e",
-      "  \u003cgroupId\u003eio.quarkiverse.mcp\u003c/groupId\u003e",
-      "  \u003cartifactId\u003equarkus-mcp-server-http\u003c/artifactId\u003e",
-      "  \u003cversion\u003e2.1.0\u003c/version\u003e",
-      "\u003c/dependency\u003e",
-      ""
-    ],
-    "description": "",
-    "prefix": "quarkus-26",
-    "scope": "xml"
-  },
-  "quarkus-27-prop-mcp": {
-    "body": [
-      "# MCP configuration",
       "quarkus.rest-client.\"com.ovhcloud.ai.quarkus.chatbot.service.StableDiffusionService\".url=\\${OVH_AI_ENDPOINTS_SD_URL}",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-27",
+    "prefix": "quarkus-26",
     "scope": ""
   },
-  "quarkus-28-svc-sdxl": {
+  "quarkus-27-svc-sdxl": {
     "body": [
       "@RegisterRestClient",
       "@ClientHeaderParam(name = \"Content-Type\", value = \"application/json\")",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-28",
+    "prefix": "quarkus-27",
     "scope": "java"
   },
-  "quarkus-29-call-sdxl": {
+  "quarkus-28-call-sdxl": {
     "body": [
       "@POST",
       "@ClientHeaderParam(name = \"Authorization\", value = \"Bearer ${quarkus.langchain4j.openai.api-key}\")",
@@ -1934,10 +1920,19 @@
       ""
     ],
     "description": "",
+    "prefix": "quarkus-28",
+    "scope": "java"
+  },
+  "quarkus-29-tools-bean": {
+    "body": [
+      "@ApplicationScoped",
+      ""
+    ],
+    "description": "",
     "prefix": "quarkus-29",
     "scope": "java"
   },
-  "quarkus-30-inject-sdxl": {
+  "quarkus-30-tools-inject-sdxl": {
     "body": [
       "@RestClient",
       "StableDiffusionService stableDiffusionService;",
@@ -1947,11 +1942,10 @@
     "prefix": "quarkus-30",
     "scope": "java"
   },
-  "quarkus-31-tool": {
+  "quarkus-31-tools-tool": {
     "body": [
-      "// Define the tool using the @Tool annotation",
-      "@Tool(description = \"Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.\")",
-      "String generateImage(@ToolArg(description = \"Prompt that explains the image\") String prompt, @ToolArg(description = \"Negative prompt that explains what the image must not contains\") String negativePrompt) throws IOException {",
+      "@Tool(\"Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.\")",
+      "public String generateImage(@P(\"Prompt that explains the image\") String prompt, @P(\"Negative prompt that explains what the image must not contains\") String negativePrompt) throws IOException {",
       "    _LOG.info(\"Prompt: {}\", prompt);",
       "    _LOG.info(\"Negative prompt: {}\", negativePrompt);",
       "",
@@ -1964,17 +1958,86 @@
     "prefix": "quarkus-31",
     "scope": "java"
   },
-  "quarkus-32-gen-img": {
+  "quarkus-32-tools-gen-img": {
     "body": [
       "byte[] image = stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt));",
       "",
       "Files.write(Path.of(\"generated-image.jpeg\"), image);",
-      "",
       "_LOG.info(String.format(\"🖼️  Image generated: %s\", Path.of(\"generated-image.jpeg\")));",
       ""
     ],
     "description": "",
     "prefix": "quarkus-32",
     "scope": "java"
+  },
+  "quarkus-33-image-service": {
+    "body": [
+      "@RegisterAiService(tools = ImageGenTools.class)",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-33",
+    "scope": "java"
+  },
+  "quarkus-34-image-method": {
+    "body": [
+      "@SystemMessage(\"\"\"",
+      "    Your are an expert of using the Stable Diffusion XL model.",
+      "    You can use the generateImage function that takes as parameter the prompt",
+      "    (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).",
+      "    \"\"\")",
+      "@UserMessage(\"Create an image with stable diffusion XL following this description: {description}\")",
+      "String generate(String description);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-34",
+    "scope": "java"
+  },
+  "quarkus-35-image-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-35",
+    "scope": "java"
+  },
+  "quarkus-36-image-inject": {
+    "body": [
+      "@Inject",
+      "AIImageService aiImageService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-36",
+    "scope": "java"
+  },
+  "quarkus-37-image-ask": {
+    "body": [
+      "@Path(\"image\")",
+      "@POST",
+      "public String ask(String description) {",
+      "  // Call the generate method of the AIImageService service",
+      "  return aiImageService.generate(description);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-37",
+    "scope": "java"
+  },
+  "quarkus-38-dep-mcp": {
+    "body": [
+      "\u003cdependency\u003e",
+      "  \u003cgroupId\u003eio.quarkiverse.mcp\u003c/groupId\u003e",
+      "  \u003cartifactId\u003equarkus-mcp-server-http\u003c/artifactId\u003e",
+      "  \u003cversion\u003e2.1.0\u003c/version\u003e",
+      "\u003c/dependency\u003e",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-38",
+    "scope": "xml"
   }
 }
