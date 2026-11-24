@@ -9,7 +9,7 @@ Every exercise exists **twice**, and the two copies must stay in lockstep:
 
 | | |
 |---|---|
-| `workshop/…` | the **skeleton** the attendee fills in: same file, same imports, bodies replaced by a `// java-NN` / `// quarkus-NN` marker and a TODO comment |
+| `workshop/…` | the **skeleton** the attendee fills in: same file, bodies replaced by a `// java-NN` / `// quarkus-NN` marker and a TODO comment. JBang skeletons keep the solution's imports; Quarkus skeletons carry none (only the logger imports where a logger field is declared), because some classes come from a dependency the attendee adds during the exercise and an import of them would not compile — the IDE adds imports as the attendee writes |
 | `solutions/…` | the **complete, working** code |
 
 ```
