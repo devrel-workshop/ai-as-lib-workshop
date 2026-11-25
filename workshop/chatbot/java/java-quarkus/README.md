@@ -914,7 +914,7 @@ A **tool** is a method of a CDI bean annotated with LangChain4j's `@Tool`. Its d
 - `@ApplicationScoped` on the class: the tool must be a CDI bean
 - `@RestClient StableDiffusionService stableDiffusionService`: injects the REST client of Step 5.2
 - `@Tool("Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")` (`dev.langchain4j.agent.tool.Tool`) on a public `generateImage` method
-- `@P("Prompt that explains the image") String prompt` and `@P("Negative prompt that explains what the image must not contains") String negativePrompt`: the parameters
+- `@P(description = "Prompt that explains the image") String prompt` and `@P(description = "Negative prompt that explains what the image must not contains") String negativePrompt`: the parameters. Use the `description` attribute rather than the `@P("...")` shorthand: in Module 6, the MCP server reads the shorthand as the parameter *name*
 - Inside the method: call `stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt))`, write the bytes with `Files.write(Path.of("generated-image.jpeg"), image)`, and return a short text for the model, such as `"Image generated"`
 
 </details>

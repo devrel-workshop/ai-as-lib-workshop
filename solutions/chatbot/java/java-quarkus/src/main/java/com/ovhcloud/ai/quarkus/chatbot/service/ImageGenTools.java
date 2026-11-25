@@ -36,7 +36,7 @@ public class ImageGenTools {
     // quarkus-31
     // Define the tool using the @Tool annotation
     @Tool("Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")
-    public String generateImage(@P("Prompt that explains the image") String prompt, @P("Negative prompt that explains what the image must not contains") String negativePrompt) throws IOException {
+    public String generateImage(@P(description = "Prompt that explains the image") String prompt, @P(description = "Negative prompt that explains what the image must not contains") String negativePrompt) throws IOException {
         _LOG.info("Prompt: {}", prompt);
         _LOG.info("Negative prompt: {}", negativePrompt);
 
