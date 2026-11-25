@@ -27,7 +27,7 @@ In this workshop, you'll build a complete chatbot application using **Quarkus** 
 3. 🧠 **Memory Chatbot** - Conversational memory across requests
 4. 📚 **RAG Chatbot** - Answers based on the content of a document
 5. 🎨 **Function Calling** - A tool the model calls to generate images
-6. 🔌 **MCP Server** - Expose the image generation tool to any MCP client
+6. 🔌 **MCP Server and Client** - Expose the image generation tool over MCP, and call it back through an MCP client
 
 ---
 
@@ -1030,9 +1030,9 @@ curl -X POST http://localhost:8080/chatbot/image \
 
 ---
 
-## 🎉 Bonus!!! Module 6: MCP Server with Image Generation 🎨
+## 🔌 Module 6: MCP Server and Client with Image Generation 🔌
 
-**Goal**: Turn the application into a Model Context Protocol (MCP) server that exposes the image generation tool of Module 5.
+**Goal**: Turn the application into a Model Context Protocol (MCP) server that exposes the image generation tool of Module 5, then call that tool back through an MCP client.
 
 ![](../../../../assets/quarkus-mcp-chatbot.png)
 
@@ -1043,7 +1043,7 @@ The Model Context Protocol allows AI models to:
 - 🌐 Access real-time data
 - 🤝 Interact with services
 
-In this module, you'll expose the image generation tool of Module 5 via MCP, so that any MCP client can call it!
+In this module, you'll expose the image generation tool of Module 5 via MCP, so that any MCP client can call it! Then you'll write such a client in the same application: an AI service that gets its tools from the MCP server instead of a Java class.
 
 💡 **Key Concept**: the Quarkus MCP server publishes the methods annotated with LangChain4j's `@Tool` as MCP tools. The `generateImage` tool of Module 5 becomes an MCP tool as soon as the extension is added: there is no code to write.
 
@@ -1121,6 +1121,212 @@ Type `quarkus-38` in your editor and press **Tab** to insert the Maven dependenc
 
 ---
 
+### 🔌 MCP Client: call the tool through the protocol
+
+The Quarkus application becomes its own MCP client: a new AI service gets the `generateImage` tool from the MCP server, and no longer from the `ImageGenTools` class like in Module 5. The MCP server is the one of Step 6.1, in the same application, so nothing else needs to run; the same client could reach any other MCP server by changing its URL.
+
+![](../../../../assets/quarkus-mcp-client-chatbot.png)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant McpResource
+    participant AIMcpService
+    participant MCP Client
+    participant AI Endpoints LLM
+    participant MCP Server
+    participant ImageGenTools
+    participant SDXL API
+
+    User->>McpResource: POST /chatbot/mcp "A fox reading a map"
+    McpResource->>AIMcpService: generate(description)
+    AIMcpService->>MCP Client: List the tools
+    MCP Client->>MCP Server: tools/list (Streamable HTTP, /mcp/)
+    MCP Server-->>MCP Client: generateImage
+    AIMcpService->>AI Endpoints LLM: Prompt + tools list
+    AI Endpoints LLM-->>AIMcpService: Tool call: generateImage(prompt, negativePrompt)
+    AIMcpService->>MCP Client: Execute the tool
+    MCP Client->>MCP Server: tools/call generateImage
+    MCP Server->>ImageGenTools: generateImage(prompt, negativePrompt)
+    ImageGenTools->>SDXL API: REST client call with prompts
+    SDXL API-->>ImageGenTools: Image bytes
+    ImageGenTools->>ImageGenTools: Write generated-image.jpeg
+    ImageGenTools-->>MCP Server: "Image generated"
+    MCP Server-->>MCP Client: Tool result
+    MCP Client-->>AIMcpService: Tool result
+    AIMcpService->>AI Endpoints LLM: Prompt + tool result
+    AI Endpoints LLM-->>AIMcpService: Final answer
+    AIMcpService-->>McpResource: Answer
+    McpResource-->>User: Answer
+
+    Note over MCP Client,MCP Server: The AI service only knows the MCP client:<br/>the tool could live in any other application
+```
+
+### 📝 Step 6.3: Add MCP Client Extension
+
+**File to edit**: [pom.xml](pom.xml)
+
+💡 **Hint**: 
+- Add this in the `<dependencies>` section.
+- You can use also the `quarkus` CLI `quarkus ext add io.quarkiverse.langchain4j:quarkus-langchain4j-mcp`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The MCP client is another Quarkus LangChain4j extension. It creates the MCP clients declared in the configuration and gives their tools to the AI services that ask for them.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j MCP](https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key dependency</summary>
+
+- Add a Maven dependency in the `<dependencies>` section of `pom.xml`:
+  - Group ID: `io.quarkiverse.langchain4j`
+  - Artifact ID: `quarkus-langchain4j-mcp`
+- No version: the Quarkus platform BOM manages it, like `quarkus-langchain4j-openai`
+- Alternatively, use the CLI: `quarkus ext add io.quarkiverse.langchain4j:quarkus-langchain4j-mcp`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-39` in your editor and press **Tab** to insert the Maven dependency block.
+
+</details>
+
+---
+
+### 📝 Step 6.4: Configure the MCP Client
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Each MCP client is declared in `application.properties` under a name of your choice, here `image`: its transport and the URL of the MCP server. The MCP server of Step 6.1 speaks Streamable HTTP on the `/mcp/` path of this same application. The client connects on the first question that needs its tools, not at startup.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j MCP — configuration](https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `quarkus.langchain4j.mcp.image.transport-type=streamable-http`
+- `quarkus.langchain4j.mcp.image.url=http://localhost:${quarkus.http.port}/mcp/`: the application's own HTTP port, so it also works when you change it
+- `quarkus.langchain4j.mcp.image.log-requests=true` and `log-responses=true`: show the MCP exchanges (`tools/list`, `tools/call`) in the console. They only carry local JSON-RPC, no credential
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-40` in your editor and press **Tab** to insert the MCP client configuration.
+
+</details>
+
+---
+
+### 📝 Step 6.5: Create the MCP AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIMcpService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIMcpService.java)
+
+Create an AI service that gets its tools from the MCP client.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is the AI service of Step 5.4, with one difference: instead of `tools = ImageGenTools.class`, the method asks for the tools of an MCP client with `@McpToolBox`. An AI service without `@McpToolBox` gets no MCP tool, so the other chatbots of the application are unchanged.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j MCP](https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html)
+- [Quarkus LangChain4j AI Services](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RegisterAiService` on the interface, with no `tools` attribute
+- `@SystemMessage` and `@UserMessage`: the same prompts as in Step 5.4
+- `@McpToolBox("image")` (`io.quarkiverse.langchain4j.mcp.runtime.McpToolBox`) on the method: the name of the MCP client of Step 6.4
+- Method signature: `String generate(String description)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-41` in your editor and press **Tab** to insert the class annotation, then `quarkus-42` for the method with its prompts and `@McpToolBox`.
+
+</details>
+
+---
+
+### 📝 Step 6.6: Create the MCP REST Resource
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/McpResource.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/McpResource.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The same synchronous resource as in Step 5.5, on another path.
+
+📖 **Documentation**:
+- [Quarkus REST Guide](https://quarkus.io/guides/rest)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Path("/chatbot")` on the class: same base path
+- `@Inject AIMcpService aiMcpService`: injects the MCP AI service
+- `@Path("mcp")` + `@POST` on the method: defines a `POST /chatbot/mcp` endpoint
+- Method signature: `public String ask(String description)`, which calls `aiMcpService.generate(description)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-43` in your editor and press **Tab** to insert the class-level `@Path` annotation, then `quarkus-44` for the service injection, and `quarkus-45` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 6.7: Test Your MCP Client
+
+Run the test script:
+
+```bash
+./curl-mcp-chatbot.sh
+```
+You should see:
+```bash
+💬: A fox reading a map, in a misty forest
+🤖: 
+The image of a fox reading a map in a misty forest has been generated.
+🖼️  See the generated-image.jpeg file
+```
+
+✅ **Expected**:
+- The console shows the MCP exchanges: a `tools/list` request answered with `generateImage`, then a `tools/call` request with the prompt and the negative prompt the model created
+- The file `generated-image.jpeg` is created (or replaced) in the project folder
+
+❌ **Common Issues**: No image but an answer anyway? The model answered without calling the tool: check `@McpToolBox("image")` and that its name matches the `quarkus.langchain4j.mcp.image.*` properties.
+
+📖 **Documentation**: 
+- [Quarkus LangChain4j MCP](https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html)
+
+---
+
 ## 🎓 Workshop Complete! 🎓
 
 Congratulations! You've built a complete AI-powered application with:
@@ -1130,6 +1336,7 @@ Congratulations! You've built a complete AI-powered application with:
 - ✅ RAG chatbot answering from a document
 - ✅ Function calling with an image generation tool
 - ✅ MCP server exposing the image generation tool
+- ✅ MCP client calling that tool through the protocol
 
 ### 🚀 Next Steps
 

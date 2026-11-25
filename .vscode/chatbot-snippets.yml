@@ -1241,6 +1241,73 @@ snippet quarkus-38:
       <version>2.1.0</version>
     </dependency>
 
+snippet quarkus-39:
+  name: "quarkus-39-dep-mcp-client"
+  prefix: "quarkus-39"
+  scope: "xml"
+  body: |
+    <dependency>
+      <groupId>io.quarkiverse.langchain4j</groupId>
+      <artifactId>quarkus-langchain4j-mcp</artifactId>
+    </dependency>
+
+snippet quarkus-40:
+  name: "quarkus-40-prop-mcp-client"
+  prefix: "quarkus-40"
+  body: |
+    quarkus.langchain4j.mcp.image.transport-type=streamable-http
+    quarkus.langchain4j.mcp.image.url=http://localhost:\${quarkus.http.port}/mcp/
+    quarkus.langchain4j.mcp.image.log-requests=true
+    quarkus.langchain4j.mcp.image.log-responses=true
+
+snippet quarkus-41:
+  name: "quarkus-41-mcp-service"
+  prefix: "quarkus-41"
+  scope: "java"
+  body: |
+    @RegisterAiService
+
+snippet quarkus-42:
+  name: "quarkus-42-mcp-method"
+  prefix: "quarkus-42"
+  scope: "java"
+  body: |
+    @SystemMessage("""
+        You are an expert of using the Stable Diffusion XL model.
+        You can use the generateImage function that takes as parameter the prompt
+        (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).
+        """)
+    @UserMessage("Create an image with stable diffusion XL following this description: {description}")
+    @McpToolBox("image")
+    String generate(String description);
+
+snippet quarkus-43:
+  name: "quarkus-43-mcp-path"
+  prefix: "quarkus-43"
+  scope: "java"
+  body: |
+    @Path("/chatbot")
+
+snippet quarkus-44:
+  name: "quarkus-44-mcp-inject"
+  prefix: "quarkus-44"
+  scope: "java"
+  body: |
+    @Inject
+    AIMcpService aiMcpService;
+
+snippet quarkus-45:
+  name: "quarkus-45-mcp-ask"
+  prefix: "quarkus-45"
+  scope: "java"
+  body: |
+    @Path("mcp")
+    @POST
+    public String ask(String description) {
+      // Call the generate method of the AIMcpService service
+      return aiMcpService.generate(description);
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

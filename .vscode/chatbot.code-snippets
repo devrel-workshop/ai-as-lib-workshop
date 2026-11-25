@@ -2039,5 +2039,87 @@
     "description": "",
     "prefix": "quarkus-38",
     "scope": "xml"
+  },
+  "quarkus-39-dep-mcp-client": {
+    "body": [
+      "\u003cdependency\u003e",
+      "  \u003cgroupId\u003eio.quarkiverse.langchain4j\u003c/groupId\u003e",
+      "  \u003cartifactId\u003equarkus-langchain4j-mcp\u003c/artifactId\u003e",
+      "\u003c/dependency\u003e",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-39",
+    "scope": "xml"
+  },
+  "quarkus-40-prop-mcp-client": {
+    "body": [
+      "quarkus.langchain4j.mcp.image.transport-type=streamable-http",
+      "quarkus.langchain4j.mcp.image.url=http://localhost:\\${quarkus.http.port}/mcp/",
+      "quarkus.langchain4j.mcp.image.log-requests=true",
+      "quarkus.langchain4j.mcp.image.log-responses=true",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-40",
+    "scope": ""
+  },
+  "quarkus-41-mcp-service": {
+    "body": [
+      "@RegisterAiService",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-41",
+    "scope": "java"
+  },
+  "quarkus-42-mcp-method": {
+    "body": [
+      "@SystemMessage(\"\"\"",
+      "    You are an expert of using the Stable Diffusion XL model.",
+      "    You can use the generateImage function that takes as parameter the prompt",
+      "    (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).",
+      "    \"\"\")",
+      "@UserMessage(\"Create an image with stable diffusion XL following this description: {description}\")",
+      "@McpToolBox(\"image\")",
+      "String generate(String description);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-42",
+    "scope": "java"
+  },
+  "quarkus-43-mcp-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-43",
+    "scope": "java"
+  },
+  "quarkus-44-mcp-inject": {
+    "body": [
+      "@Inject",
+      "AIMcpService aiMcpService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-44",
+    "scope": "java"
+  },
+  "quarkus-45-mcp-ask": {
+    "body": [
+      "@Path(\"mcp\")",
+      "@POST",
+      "public String ask(String description) {",
+      "  // Call the generate method of the AIMcpService service",
+      "  return aiMcpService.generate(description);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-45",
+    "scope": "java"
   }
 }

@@ -53,6 +53,13 @@
             <artifactId>quarkus-mcp-server-http</artifactId>
             <version>2.1.0</version>
         </dependency>
+        <!-- Add the Quarkus LangChain4j MCP client extension, see: https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html
+             Its version is managed by the Quarkus platform BOM. -->
+        <!-- quarkus-39 -->
+        <dependency>
+            <groupId>io.quarkiverse.langchain4j</groupId>
+            <artifactId>quarkus-langchain4j-mcp</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>

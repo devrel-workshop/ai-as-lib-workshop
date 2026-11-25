@@ -26,8 +26,8 @@
 #   bin/e2e.sh                     # chatbot + image + quarkus + mcp
 #   bin/e2e.sh --only chatbot      # simple, streaming, memory, rag
 #   bin/e2e.sh --only image        # image generation via tool calling
-#   bin/e2e.sh --only quarkus      # the three REST endpoints
-#   bin/e2e.sh --only mcp          # Quarkus MCP server + JBang MCP client
+#   bin/e2e.sh --only quarkus      # the REST endpoints
+#   bin/e2e.sh --only mcp          # Quarkus MCP server + Quarkus and JBang MCP clients
 #   bin/e2e.sh --with-agentic      # also the agent loop and supervisor (slow, costly)
 #   bin/e2e.sh --dry-run           # list what would run, call nothing
 #   bin/e2e.sh --verbose           # show each script's output
@@ -393,7 +393,7 @@ stop_quarkus() {
 if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
   echo "${C_B}Quarkus${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
   if [ "$DRY_RUN" -eq 1 ]; then
-    for e in simple advanced memory rag image; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+    for e in simple advanced memory rag image mcp; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
     announce "MCP tools/list + tool call"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     echo
   elif start_quarkus; then
@@ -446,6 +446,21 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
     fi
 
     if [ "$ONLY" = "all" ] || [ "$ONLY" = "mcp" ]; then
+      # Quarkus MCP client: the AI service gets generateImage from the MCP
+      # server of the same application (@McpToolBox), not from ImageGenTools.
+      # The image on disk is the proof the call went through the protocol.
+      announce "POST /chatbot/mcp"
+      img="$QK_DIR/generated-image.jpeg"
+      rm -f "$img"
+      body="$LOG_DIR/ep-mcp.txt"
+      code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
+               "http://localhost:8080/chatbot/mcp" \
+               -H 'Content-Type: text/plain' \
+               -d 'a red bicycle on a beach')
+      if [ "$code" != "200" ]; then fail "POST /chatbot/mcp" "HTTP $code" "$body"
+      elif is_image "$img"; then pass "MCP client tool call produced an image"
+      else fail "POST /chatbot/mcp" "no image via the Quarkus MCP client — check @McpToolBox and the client URL" "$body"; fi
+
       # Exercises the full chain: JBang MCP client -> Quarkus MCP server -> tool
       # -> Stable Diffusion. The image on disk is the proof it went through.
       export MCP_SERVER_URL="${MCP_SERVER_URL:-http://localhost:8080/mcp/}"
