@@ -56,6 +56,7 @@ export OVH_AI_ENDPOINTS_MODEL_URL="https://example.invalid/v1"
 export OVH_AI_ENDPOINTS_ACCESS_TOKEN="preflight-dummy-token"
 export OVH_AI_ENDPOINTS_MODEL_NAME="preflight-dummy-model"
 export OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME="preflight-dummy-embedding-model"
+export OVH_AI_ENDPOINTS_VLLM_MODEL="preflight-dummy-vision-model"
 export OVH_AI_ENDPOINTS_SD_URL="https://example.invalid/api/text2image"
 
 # Extending it:

@@ -60,6 +60,13 @@
             <groupId>io.quarkiverse.langchain4j</groupId>
             <artifactId>quarkus-langchain4j-mcp</artifactId>
         </dependency>
+        <!-- Add the Quarkus LangChain4j agentic extension (preview), see: https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html
+             Its version is managed by the Quarkus platform BOM. -->
+        <!-- quarkus-46 -->
+        <dependency>
+            <groupId>io.quarkiverse.langchain4j</groupId>
+            <artifactId>quarkus-langchain4j-agentic</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>

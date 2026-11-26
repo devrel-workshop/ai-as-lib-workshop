@@ -1308,6 +1308,143 @@ snippet quarkus-45:
       return aiMcpService.generate(description);
     }
 
+snippet quarkus-46:
+  name: "quarkus-46-dep-agentic"
+  prefix: "quarkus-46"
+  scope: "xml"
+  body: |
+    <dependency>
+      <groupId>io.quarkiverse.langchain4j</groupId>
+      <artifactId>quarkus-langchain4j-agentic</artifactId>
+    </dependency>
+
+snippet quarkus-47:
+  name: "quarkus-47-prop-vision-model"
+  prefix: "quarkus-47"
+  body: |
+    quarkus.langchain4j.vision.chat-model.provider=openai
+    quarkus.langchain4j.openai.vision.base-url=\${OVH_AI_ENDPOINTS_MODEL_URL}
+    quarkus.langchain4j.openai.vision.api-key=\${OVH_AI_ENDPOINTS_ACCESS_TOKEN}
+    quarkus.langchain4j.openai.vision.timeout=300
+    quarkus.langchain4j.openai.vision.chat-model.model-name=\${OVH_AI_ENDPOINTS_VLLM_MODEL}
+    quarkus.langchain4j.openai.vision.chat-model.temperature=0.0
+    quarkus.langchain4j.openai.vision.log-requests=false
+    quarkus.langchain4j.openai.vision.log-responses=false
+
+snippet quarkus-48:
+  name: "quarkus-48-agent-prompt-refiner"
+  prefix: "quarkus-48"
+  scope: "java"
+  body: |
+    @SystemMessage("""
+        You are an expert prompt engineer for Stable Diffusion XL.
+        Your job is to create or refine a detailed prompt and negative prompt for image generation.
+        When given feedback from a critic, incorporate that feedback to improve the prompts.
+        Respond with ONLY a JSON object (no markdown, no code fences) in this exact format:
+        {"prompt": "detailed SDXL prompt here", "negativePrompt": "negative prompt here"}
+        The prompt should be highly detailed with style, lighting, quality keywords.
+        The negative prompt should exclude common artifacts and unwanted elements.
+        """)
+    @UserMessage("""
+        User request: "{{userRequest}}"
+        Previous critic feedback: "{{feedback}}"
+        Create optimized Stable Diffusion XL prompts for this request.
+        """)
+    @Agent(description = "Creates or refines Stable Diffusion XL prompts from a user request and optional critic feedback", outputKey = "sdxlPrompts")
+    SdxlPrompts refinePrompt(@V("userRequest") String userRequest, @V("feedback") String feedback);
+
+snippet quarkus-49:
+  name: "quarkus-49-agent-image-generator"
+  prefix: "quarkus-49"
+  scope: "java"
+  body: |
+    @Agent(description = "Creates an image with Stable Diffusion XL given a prompt and a negative prompt", outputKey = "imageBase64")
+    public static ImageContent generateImage(@V("sdxlPrompts") SdxlPrompts sdxlPrompts) throws IOException {
+      _LOG.info("🏞️ Generating image with prompt: {}", sdxlPrompts.prompt());
+      StableDiffusionService stableDiffusionService = CDI.current().select(StableDiffusionService.class, RestClient.LITERAL).get();
+      byte[] image = stableDiffusionService.generateImage(new SDPayload(sdxlPrompts.prompt(), sdxlPrompts.negativePrompt()));
+      Files.write(Path.of("generated-image.jpeg"), image);
+      _LOG.info("🖼️  Image generated: generated-image.jpeg");
+      return ImageContent.from(Base64.getEncoder().encodeToString(image), "image/jpeg");
+    }
+
+snippet quarkus-50:
+  name: "quarkus-50-agent-vision-critic"
+  prefix: "quarkus-50"
+  scope: "java"
+  body: |
+    @SystemMessage("""
+        You are an expert image critic with deep knowledge of visual composition, aesthetics, and prompt adherence.
+        You will receive a base64-encoded image and the original user request.
+        Analyze how well the generated image matches the user's request.
+        Respond with ONLY a JSON object (no markdown, no code fences) in this exact format (value are examples, not fixed):
+        {"score": "", "feedback": ""}
+        The score must be between 0.0 (terrible match) and 1.0 (perfect match).
+        Be constructive in your feedback - explain what should be improved for the next iteration.
+        """)
+    @UserMessage("""
+        Original user request: "{{userRequest}}"
+        Please critique this image and provide a score and feedback.
+        """)
+    @Agent(description = "Critiques a generated image against the original user request and provides a score and feedback", outputKey = "critique")
+    @ModelName("vision")
+    Critique critique(@V("userRequest") String userRequest, @V("imageBase64") ImageContent imageBase64);
+
+snippet quarkus-51:
+  name: "quarkus-51-agent-loop"
+  prefix: "quarkus-51"
+  scope: "java"
+  body: |
+    @LoopAgent(description = "Generates an image and refines it until the critic is satisfied", outputKey = "critique", maxIterations = 3,
+        subAgents = { PromptRefiner.class, ImageGenerator.class, VisionCritic.class })
+    Critique generate(@V("userRequest") String userRequest, @V("feedback") String feedback);
+
+snippet quarkus-52:
+  name: "quarkus-52-agent-loop-exit"
+  prefix: "quarkus-52"
+  scope: "java"
+  body: |
+    @ExitCondition(testExitAtLoopEnd = true)
+    static boolean exit(AgenticScope scope) {
+      Critique critique = (Critique) scope.readState("critique");
+      if (critique == null) {
+        return false;
+      }
+      Logger log = LoggerFactory.getLogger(ImageLoopAgent.class);
+      log.info("🧑‍⚖️ Critic score: {}", critique.score());
+      log.info("📊 Feedback: {}", critique.feedback());
+      scope.writeState("feedback", critique.feedback());
+      return critique.score() >= 0.8;
+    }
+
+snippet quarkus-53:
+  name: "quarkus-53-agent-path"
+  prefix: "quarkus-53"
+  scope: "java"
+  body: |
+    @Path("/chatbot")
+
+snippet quarkus-54:
+  name: "quarkus-54-agent-inject"
+  prefix: "quarkus-54"
+  scope: "java"
+  body: |
+    @Inject
+    ImageLoopAgent imageLoopAgent;
+
+snippet quarkus-55:
+  name: "quarkus-55-agent-ask"
+  prefix: "quarkus-55"
+  scope: "java"
+  body: |
+    @Path("agent")
+    @POST
+    public String ask(String userRequest) {
+      // Call the generate method of the ImageLoopAgent agent, with no feedback for the first iteration
+      Critique critique = imageLoopAgent.generate(userRequest, "No previous feedback - this is the first iteration.");
+      return "Final score: %s - %s".formatted(critique.score(), critique.feedback());
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

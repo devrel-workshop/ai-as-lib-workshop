@@ -394,6 +394,9 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
   echo "${C_B}Quarkus${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
   if [ "$DRY_RUN" -eq 1 ]; then
     for e in simple advanced memory rag image mcp; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+    if [ "$WITH_AGENTIC" -eq 1 ]; then
+      announce "POST /chatbot/agent"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+    fi
     announce "MCP tools/list + tool call"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     echo
   elif start_quarkus; then
@@ -443,6 +446,26 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
       if [ "$code" != "200" ]; then fail "POST /chatbot/image" "HTTP $code" "$body"
       elif is_image "$img"; then pass "tool call produced an image"
       else fail "POST /chatbot/image" "no image — the model did not call the tool" "$body"; fi
+
+      # Agent loop: the image on disk proves the ImageGenerator agent ran, and a
+      # numeric score in the answer proves the VisionCritic answered with a
+      # Critique the exit condition could read.
+      if [ "$WITH_AGENTIC" -eq 1 ]; then
+        announce "POST /chatbot/agent"
+        img="$QK_DIR/generated-image.jpeg"
+        rm -f "$img"
+        body="$LOG_DIR/ep-agent.txt"
+        code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
+                 "http://localhost:8080/chatbot/agent" \
+                 -H 'Content-Type: text/plain' \
+                 -d 'a red bicycle on a beach')
+        if [ "$code" != "200" ]; then fail "POST /chatbot/agent" "HTTP $code" "$body"
+        elif ! is_image "$img"; then fail "POST /chatbot/agent" "no image — the ImageGenerator agent did not run" "$body"
+        elif score=$(grep -oE 'Final score: [0-9.]+' "$body"); then pass "agent loop produced an image (${score#Final })"
+        else fail "POST /chatbot/agent" "no critic score in the answer — the VisionCritic did not answer" "$body"; fi
+      else
+        announce "POST /chatbot/agent"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+      fi
     fi
 
     if [ "$ONLY" = "all" ] || [ "$ONLY" = "mcp" ]; then

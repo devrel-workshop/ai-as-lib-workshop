@@ -54,6 +54,10 @@
              Its version is managed by the Quarkus platform BOM. -->
         <!-- quarkus-39 -->
 
+        <!-- Add the Quarkus LangChain4j agentic extension (preview), see: https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html
+             Its version is managed by the Quarkus platform BOM. -->
+        <!-- quarkus-46 -->
+
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>

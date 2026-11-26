@@ -28,6 +28,7 @@ In this workshop, you'll build a complete chatbot application using **Quarkus** 
 4. 📚 **RAG Chatbot** - Answers based on the content of a document
 5. 🎨 **Function Calling** - A tool the model calls to generate images
 6. 🔌 **MCP Server and Client** - Expose the image generation tool over MCP, and call it back through an MCP client
+7. 🔄 **Agent Loop** - Agents that refine, generate and critique an image until it matches the request
 
 ---
 
@@ -1327,6 +1328,358 @@ The image of a fox reading a map in a misty forest has been generated.
 
 ---
 
+## 🔄 Module 7: Agent Loop with Image Generation 🔄
+
+**Goal**: Build an image generator made of three agents that cooperate in a loop: one writes the Stable Diffusion XL prompts, one generates the image, and one looks at the image and scores it. The loop stops when the critic is satisfied.
+
+![](../../../../assets/quarkus-image-generator-agent.png)
+
+### 🎯 Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant AgentResource
+    participant ImageLoopAgent
+    participant PromptRefiner
+    participant ImageGenerator
+    participant VisionCritic
+    participant AI Endpoints LLM
+    participant Vision Model
+    participant SDXL API
+
+    User->>AgentResource: POST /chatbot/agent "A lighthouse in a storm"
+    AgentResource->>ImageLoopAgent: generate(userRequest, feedback)
+
+    Note over ImageLoopAgent: Iteration 1
+
+    ImageLoopAgent->>PromptRefiner: refinePrompt(userRequest, feedback)
+    PromptRefiner->>AI Endpoints LLM: Generate optimized SDXL prompts
+    AI Endpoints LLM-->>PromptRefiner: SdxlPrompts (prompt + negativePrompt)
+    PromptRefiner-->>ImageLoopAgent: scope["sdxlPrompts"]
+
+    ImageLoopAgent->>ImageGenerator: generateImage(sdxlPrompts)
+    ImageGenerator->>SDXL API: REST client call with prompts
+    SDXL API-->>ImageGenerator: Image bytes
+    ImageGenerator-->>ImageLoopAgent: scope["imageBase64"] (ImageContent)
+
+    ImageLoopAgent->>VisionCritic: critique(userRequest, imageBase64)
+    VisionCritic->>Vision Model: Evaluate image vs request
+    Vision Model-->>VisionCritic: Critique (score + feedback)
+    VisionCritic-->>ImageLoopAgent: scope["critique"]
+
+    ImageLoopAgent->>ImageLoopAgent: @ExitCondition: score >= 0.8?
+
+    alt score < 0.8 and iterations < maxIterations
+        Note over ImageLoopAgent: Loop again with the critic's feedback
+        ImageLoopAgent->>PromptRefiner: refinePrompt(userRequest, critique.feedback)
+        ImageLoopAgent->>ImageGenerator: generateImage(sdxlPrompts)
+        ImageLoopAgent->>VisionCritic: critique(userRequest, imageBase64)
+    end
+
+    ImageLoopAgent-->>AgentResource: Critique (last score + feedback)
+    AgentResource-->>User: "Final score: ..."
+
+    Note over PromptRefiner,VisionCritic: Refine → Generate → Critique → Repeat
+```
+
+### 🎯 What is an Agent Loop?
+
+An **agent** is an AI service method annotated with `@Agent`: the annotation gives it a description and an `outputKey`, the name under which its result is written in the **AgenticScope**, the state shared by the agents. The `@V` annotations of an agent's parameters read their values from that state, so the agents never call each other: they read what the previous one wrote.
+
+A **loop agent** runs its sub-agents in order, again and again, until an exit condition is met or a maximum number of iterations is reached:
+
+1. 🧠 **PromptRefiner** (AI agent, default model): creates the Stable Diffusion XL prompts from the user request and the critic's feedback
+2. 🎨 **ImageGenerator** (non-AI agent, plain Java): calls Stable Diffusion XL with the REST client of Module 5
+3. 👁️ **VisionCritic** (AI agent, vision model): looks at the image and returns a score and a feedback
+
+The agents exchange two records, already written for you in the `repository` package next to `SDPayload`: [SdxlPrompts](src/main/java/com/ovhcloud/ai/quarkus/chatbot/repository/SdxlPrompts.java) (`prompt`, `negativePrompt`) and [Critique](src/main/java/com/ovhcloud/ai/quarkus/chatbot/repository/Critique.java) (`score`, `feedback`). An agent that returns a record gets the JSON answer of the model mapped onto it, which is why the system messages ask for that exact JSON shape.
+
+This is the agent of Module 7 of the [Java LangChain4j module](../java-langchain4j/README.md), written the Quarkus way: with Quarkus LangChain4j, the agents and the loop are **declared with annotations** (`@LoopAgent`, `@ExitCondition`) instead of being assembled with `AgenticServices` builders, and Quarkus makes the loop an injectable bean.
+
+> **Note**: the `quarkus-langchain4j-agentic` extension is in **preview**: its API may still change.
+
+### 📝 Step 7.1: Add the Agentic Extension
+
+**File to edit**: [pom.xml](pom.xml)
+
+💡 **Hint**: 
+- Add this in the `<dependencies>` section.
+- You can use also the `quarkus` CLI `quarkus ext add io.quarkiverse.langchain4j:quarkus-langchain4j-agentic`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The agents come from the LangChain4j agentic module; the Quarkus LangChain4j agentic extension builds them at build time from their annotations and exposes them as CDI beans.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j Agentic](https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html)
+- [LangChain4j Agents](https://docs.langchain4j.dev/tutorials/agents)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key dependency</summary>
+
+- Add a Maven dependency in the `<dependencies>` section of `pom.xml`:
+  - Group ID: `io.quarkiverse.langchain4j`
+  - Artifact ID: `quarkus-langchain4j-agentic`
+- No version: the Quarkus platform BOM manages it
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-46` in your editor and press **Tab** to insert the Maven dependency block.
+
+</details>
+
+---
+
+### 📝 Step 7.2: Configure the Vision Model
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The critic must see the image, so it needs a vision model, whereas the other agents use the default model of Step 1.1. Quarkus LangChain4j supports several **named models**: each one is configured under its own name, here `vision`, and an AI service selects it with `@ModelName`. The vision model is served by AI Endpoints with the same OpenAI-compatible API, the same URL and the same token; only the model name changes, read from the `OVH_AI_ENDPOINTS_VLLM_MODEL` environment variable.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j — configuring several models](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html#_configuring_the_chat_model)
+- [Quarkus LangChain4j OpenAI](https://docs.quarkiverse.io/quarkus-langchain4j/dev/openai-chat-model.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `quarkus.langchain4j.vision.chat-model.provider=openai`: the `vision` model uses the OpenAI provider
+- `quarkus.langchain4j.openai.vision.base-url` and `quarkus.langchain4j.openai.vision.api-key`: the same values as the default model
+- `quarkus.langchain4j.openai.vision.chat-model.model-name=${OVH_AI_ENDPOINTS_VLLM_MODEL}`
+- `quarkus.langchain4j.openai.vision.timeout=300` and `quarkus.langchain4j.openai.vision.chat-model.temperature=0.0`
+- `quarkus.langchain4j.openai.vision.log-requests=false` and `log-responses=false`: the requests carry the whole image, encoded in base64
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-47` in your editor and press **Tab** to insert the vision model configuration.
+
+</details>
+
+---
+
+### 📝 Step 7.3: Create the PromptRefiner Agent
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/PromptRefiner.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/PromptRefiner.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+An AI agent is written like an AI service: an interface method with `@SystemMessage` and `@UserMessage`. The `@Agent` annotation adds its description and its `outputKey`: the returned `SdxlPrompts` is written in the AgenticScope under `sdxlPrompts`. The `{{userRequest}}` and `{{feedback}}` placeholders, and the `@V` parameters, are read from the AgenticScope. The system message asks for a JSON answer in the exact shape of the record.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j Agentic](https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html)
+- [LangChain4j Agents](https://docs.langchain4j.dev/tutorials/agents#agents-in-langchain4j)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@SystemMessage`: you are an expert prompt engineer for Stable Diffusion XL; answer with ONLY a JSON object `{"prompt": "...", "negativePrompt": "..."}`; take the critic's feedback into account
+- `@UserMessage`: the user request (`{{userRequest}}`) and the previous critic feedback (`{{feedback}}`)
+- `@Agent(description = "...", outputKey = "sdxlPrompts")` (`dev.langchain4j.agentic.Agent`)
+- Method signature: `SdxlPrompts refinePrompt(@V("userRequest") String userRequest, @V("feedback") String feedback)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-48` in your editor and press **Tab** to insert the agent method.
+
+</details>
+
+---
+
+### 📝 Step 7.4: Create the ImageGenerator Agent
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/ImageGenerator.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/ImageGenerator.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Not every agent needs a model: a **non-AI agent** is plain Java code that reads and writes the AgenticScope like the others. When it is a sub-agent of a declarative agent, it is a **static** method annotated with `@Agent`. LangChain4j calls it without creating a CDI bean, so `@Inject` is not available: get the Stable Diffusion XL REST client of Module 5 with `CDI.current()`. The image is returned as an `ImageContent`, the type the vision model reads.
+
+> ℹ️ The `static` method is required by quarkus-langchain4j 1.13, the version this workshop uses. The Quarkus LangChain4j documentation below describes the 2.0 line, where a non-AI agent can also be a CDI bean with an instance `@Agent` method and injected fields: that does not work in 1.13.
+
+📖 **Documentation**:
+- [LangChain4j Agents — non-AI agents](https://docs.langchain4j.dev/tutorials/agents)
+- [Quarkus LangChain4j Agentic — non-AI agents (2.0 line)](https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html)
+- [Quarkus CDI](https://quarkus.io/guides/cdi-reference)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Agent(description = "...", outputKey = "imageBase64")` on a `public static ImageContent generateImage(@V("sdxlPrompts") SdxlPrompts sdxlPrompts) throws IOException` method
+- `CDI.current().select(StableDiffusionService.class, RestClient.LITERAL).get()`: the REST client, with its `@RestClient` qualifier
+- `stableDiffusionService.generateImage(new SDPayload(sdxlPrompts.prompt(), sdxlPrompts.negativePrompt()))`, then `Files.write(Path.of("generated-image.jpeg"), image)`
+- `ImageContent.from(Base64.getEncoder().encodeToString(image), "image/jpeg")`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-49` in your editor and press **Tab** to insert the agent method.
+
+</details>
+
+---
+
+### 📝 Step 7.5: Create the VisionCritic Agent
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/VisionCritic.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/VisionCritic.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The critic is an AI agent like the PromptRefiner, with two differences: it receives the image (an `ImageContent` parameter, read from the AgenticScope under `imageBase64`), and it uses the `vision` model of Step 7.2, selected with `@ModelName`.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j Agentic](https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html)
+- [Quarkus LangChain4j AI Services](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@SystemMessage`: you are an expert image critic; answer with ONLY a JSON object `{"score": "", "feedback": ""}`, the score between 0.0 and 1.0
+- `@UserMessage`: the original user request (`{{userRequest}}`)
+- `@Agent(description = "...", outputKey = "critique")`
+- `@ModelName("vision")` (`io.quarkiverse.langchain4j.ModelName`)
+- Method signature: `Critique critique(@V("userRequest") String userRequest, @V("imageBase64") ImageContent imageBase64)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `quarkus-50` in your editor and press **Tab** to insert the agent method.
+
+</details>
+
+---
+
+### 📝 Step 7.6: Create the Agent Loop
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/ImageLoopAgent.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/ImageLoopAgent.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The loop is an interface method annotated with `@LoopAgent`: it lists its sub-agents, in order, and its maximum number of iterations. Its parameters are written in the AgenticScope before the first sub-agent runs. A static method annotated with `@ExitCondition` decides, from the AgenticScope, whether to stop; with `testExitAtLoopEnd = true`, it is tested after each full iteration rather than after each sub-agent. It also copies the critic's feedback into `feedback`, which the PromptRefiner reads at the next iteration.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j Agentic](https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html)
+- [LangChain4j Agents — loop](https://docs.langchain4j.dev/tutorials/agents)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@LoopAgent(description = "...", outputKey = "critique", maxIterations = 3, subAgents = { PromptRefiner.class, ImageGenerator.class, VisionCritic.class })`
+- Method signature: `Critique generate(@V("userRequest") String userRequest, @V("feedback") String feedback)`
+- `@ExitCondition(testExitAtLoopEnd = true)` on `static boolean exit(AgenticScope scope)`
+- In the exit condition: `scope.readState("critique")`, `scope.writeState("feedback", critique.feedback())`, and `return critique.score() >= 0.8`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-51` in your editor and press **Tab** to insert the loop declaration, then `quarkus-52` for the exit condition.
+
+</details>
+
+---
+
+### 📝 Step 7.7: Create the Agent REST Resource
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/AgentResource.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/AgentResource.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Quarkus makes the loop agent a CDI bean: inject it and call it like any AI service. The first iteration has no feedback yet, so the resource passes a sentence saying so.
+
+📖 **Documentation**:
+- [Quarkus REST Guide](https://quarkus.io/guides/rest)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Path("/chatbot")` on the class: same base path
+- `@Inject ImageLoopAgent imageLoopAgent`: injects the loop agent
+- `@Path("agent")` + `@POST` on a `public String ask(String userRequest)` method
+- Call `imageLoopAgent.generate(userRequest, "No previous feedback - this is the first iteration.")` and return the final score and feedback
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-53` in your editor and press **Tab** to insert the class-level `@Path` annotation, then `quarkus-54` for the agent injection, and `quarkus-55` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 7.8: Test Your Agent Loop
+
+Run the test script:
+
+```bash
+./curl-agent-chatbot.sh
+```
+
+The loop can take a few minutes: each iteration calls the model, Stable Diffusion XL and the vision model. Follow it in the application logs:
+
+```bash
+🏞️ Generating image with prompt: ...
+🖼️  Image generated: generated-image.jpeg
+🧑‍⚖️ Critic score: 0.75
+📊 Feedback: ...
+🏞️ Generating image with prompt: ...
+🖼️  Image generated: generated-image.jpeg
+🧑‍⚖️ Critic score: 0.85
+📊 Feedback: ...
+```
+
+The answer is the last score and feedback of the critic, and `generated-image.jpeg` holds the last image.
+
+✅ **Expected**:
+- One to three iterations, each one with a new prompt built from the previous feedback
+- The loop stops as soon as the score reaches 0.8, or after 3 iterations
+
+❌ **Common Issues**:
+- `No agent provides an output key named 'imageBase64'` when the application starts: Quarkus checks at build time that every `@V` parameter is written by an agent of the loop. Check the `subAgents` list of the `@LoopAgent` and the `outputKey` of each agent
+- `Quarkus was not able to determine class '...ImageGenerator' as an AiService at build time. Consider annotating the class with '@CreatedAware'` on the first request: the `@Agent` method of `ImageGenerator` is not `static`. Without a static `@Agent` method, LangChain4j does not recognise the class as a non-AI agent and tries to build it as an AI agent; making the class a CDI bean does not help in quarkus-langchain4j 1.13 (see Step 7.4)
+- An error about the `vision` model: check the `quarkus.langchain4j.openai.vision.*` properties and the `OVH_AI_ENDPOINTS_VLLM_MODEL` environment variable
+- A JSON parsing error on `SdxlPrompts` or `Critique`: the model did not answer with the JSON shape asked in the system message; run it again
+
+---
+
 ## 🎓 Workshop Complete! 🎓
 
 Congratulations! You've built a complete AI-powered application with:
@@ -1337,6 +1690,7 @@ Congratulations! You've built a complete AI-powered application with:
 - ✅ Function calling with an image generation tool
 - ✅ MCP server exposing the image generation tool
 - ✅ MCP client calling that tool through the protocol
+- ✅ Agent loop refining an image with a vision critic
 
 ### 🚀 Next Steps
 
