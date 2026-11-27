@@ -1469,6 +1469,58 @@ snippet quarkus-57:
       return "Final score: %s - %s".formatted(critique.score(), critique.feedback());
     }
 
+snippet quarkus-58:
+  name: "quarkus-58-supervisor-context"
+  prefix: "quarkus-58"
+  scope: "java"
+  body: |
+    String WORKFLOW = """
+        You are an image generation supervisor. Your goal is to produce the best possible image matching the user's request.
+        Follow this workflow:
+        1. First, call refinePrompt to create optimized SDXL prompts from the user's request. Use "No previous feedback - this is the first iteration." as initial feedback.
+        2. Then, call generateImage (no argument needed) to generate the image.
+        3. Then, call critique to evaluate how well the image matches the user's request.
+        4. If the critic's score is below 0.8, call refinePrompt again incorporating the critic's feedback, then call generateImage again, then critique again.
+        5. Repeat until the critic's score is >= 0.8 or you have completed 3 full iterations (refine + generate + critique).
+        6. When satisfied or after 3 iterations, stop and provide a summary of the process including the final score.
+        """;
+
+snippet quarkus-59:
+  name: "quarkus-59-supervisor"
+  prefix: "quarkus-59"
+  scope: "java"
+  body: |
+    @SupervisorAgent(outputKey = "summary", responseStrategy = SupervisorResponseStrategy.SUMMARY, maxAgentsInvocations = 10,
+        subAgents = { PromptRefiner.class, ImageGenerator.class, CritiqueSequence.class })
+    String invoke(@V("request") String request, @V("supervisorContext") String supervisorContext);
+
+snippet quarkus-60:
+  name: "quarkus-60-supervisor-path"
+  prefix: "quarkus-60"
+  scope: "java"
+  body: |
+    @Path("/chatbot")
+
+snippet quarkus-61:
+  name: "quarkus-61-supervisor-inject"
+  prefix: "quarkus-61"
+  scope: "java"
+  body: |
+    @Inject
+    ImageSupervisor imageSupervisor;
+
+snippet quarkus-62:
+  name: "quarkus-62-supervisor-ask"
+  prefix: "quarkus-62"
+  scope: "java"
+  body: |
+    @Path("supervisor")
+    @POST
+    public String ask(String request) {
+      // Call the invoke method of the ImageSupervisor agent, with the workflow as supervisor context
+      return imageSupervisor.invoke(request, ImageSupervisor.WORKFLOW);
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

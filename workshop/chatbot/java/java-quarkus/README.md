@@ -29,6 +29,7 @@ In this workshop, you'll build a complete chatbot application using **Quarkus** 
 5. 🎨 **Function Calling** - A tool the model calls to generate images
 6. 🔌 **MCP Server and Client** - Expose the image generation tool over MCP, and call it back through an MCP client
 7. 🔄 **Agent Loop** - Agents that refine, generate and critique an image until it matches the request
+8. 🧑‍💼 **Supervisor** - A model decides which of those agents to call, and when to stop
 
 ---
 
@@ -1757,6 +1758,170 @@ The answer is the last score and feedback of the critic, and `generated-image.jp
 
 ---
 
+## 🧑‍💼 Module 8: Supervisor Agent with Image Generation 🧑‍💼
+
+**Goal**: Reuse the agents of Module 7, but let a model decide which one to call next, and when the image is good enough, instead of a loop with a fixed order and a coded exit condition.
+
+![](../../../../assets/quarkus-supervisor-image-generator-agent.png)
+
+### 🎯 Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant SupervisorResource
+    participant ImageSupervisor
+    participant Supervisor LLM
+    participant PromptRefiner
+    participant ImageGenerator
+    participant CritiqueSequence as critique (sequence)
+
+    User->>SupervisorResource: POST /chatbot/supervisor "A red bicycle on a beach at sunset"
+    SupervisorResource->>ImageSupervisor: invoke(request, WORKFLOW)
+
+    loop Until the supervisor is satisfied (max 10 agent calls)
+        ImageSupervisor->>Supervisor LLM: request + WORKFLOW + previous results
+        Supervisor LLM-->>ImageSupervisor: next agent and its arguments
+
+        alt refinePrompt
+            ImageSupervisor->>PromptRefiner: refinePrompt(userRequest, feedback)
+            PromptRefiner-->>ImageSupervisor: scope["sdxlPrompts"]
+        else generateImage
+            ImageSupervisor->>ImageGenerator: generateImage(sdxlPrompts)
+            ImageGenerator-->>ImageSupervisor: scope["imagePath"] ("generated-image.jpeg")
+        else critique
+            ImageSupervisor->>CritiqueSequence: critique()
+            Note over CritiqueSequence: ImageLoader, then VisionCritic (Module 7)
+            CritiqueSequence-->>ImageSupervisor: scope["critique"] (score + feedback)
+        else done
+            Supervisor LLM-->>ImageSupervisor: done + summary of the process
+        end
+    end
+
+    ImageSupervisor-->>SupervisorResource: summary (SUMMARY strategy)
+    SupervisorResource-->>User: summary with the final score
+```
+
+### 🎯 What is a Supervisor Agent?
+
+The loop of Module 7 is a **workflow**: the order of the agents and the exit condition are written in the code. A **supervisor** is an agent whose plan is made by a model: at each step, the supervisor shows its model the request, a **supervisor context** (the instructions to follow), the result of the previous call, and the list of its sub-agents with their name, description and arguments. The model answers with the next agent to call and its arguments, or `done`.
+
+| | Module 7: `@LoopAgent` | Module 8: `@SupervisorAgent` |
+|---|---|---|
+| Order of the agents | Fixed, the `subAgents` order | Chosen by the model at each step |
+| Stop | `@ExitCondition` or `maxIterations` | The model says `done`, or `maxAgentsInvocations` |
+| Arguments of the agents | Read from the AgenticScope | Written by the model, or read from the AgenticScope |
+| Answer | The `outputKey` value (`Critique`) | Here the summary the model writes when it answers `done` (`SUMMARY`) |
+
+The supervisor reuses the agents of Module 7 unchanged: the PromptRefiner, the ImageGenerator and the `critique` sequence. This is where the design of Module 7 pays off: the supervisor sends what the last agent returned to its model, as text. The ImageGenerator returns a path and the `critique` sequence returns the critique, so the image itself stays in the AgenticScope, where the VisionCritic reads it. An agent returning the image would send it, encoded in base64, in the supervisor's prompt.
+
+This is the agent of Module 8 of the [Java LangChain4j module](../java-langchain4j/README.md), written the Quarkus way: the supervisor is **declared with annotations** (`@SupervisorAgent`) instead of being assembled with `AgenticServices.supervisorBuilder()`, and Quarkus makes it an injectable bean.
+
+> **Note**: a supervisor makes one model call per step on top of the agents' own calls: it is slower and costs more tokens than the loop of Module 7, and its path can change from one run to the next.
+
+### 📝 Step 8.1: Create the Supervisor
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/ImageSupervisor.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/agent/ImageSupervisor.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The supervisor is an interface method annotated with `@SupervisorAgent`: it lists the agents it may call, the maximum number of calls, and its **response strategy**. With `SUMMARY`, the answer is the summary of the whole process that the model writes when it decides it is done. The supervisor reads its request from the `request` key of the AgenticScope and its instructions from the `supervisorContext` key: name the method parameters after them with `@V`. The supervisor's own model is the default model.
+
+The instructions are a text constant of the interface: the workflow to follow, step by step, with the stop rule (a score of at least 0.8, or 3 iterations). They are an instruction to a model, not code: the supervisor may still decide otherwise.
+
+📖 **Documentation**:
+- [Quarkus LangChain4j Agentic](https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html)
+- [LangChain4j Agents — supervisor](https://docs.langchain4j.dev/tutorials/agents#supervisor-design-and-customization)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `String WORKFLOW = """..."""`: call `refinePrompt` (with "No previous feedback - this is the first iteration." as feedback), then `generateImage`, then `critique`; start again with the critic's feedback while the score is below 0.8, at most 3 times; then summarize the process with the final score
+- `@SupervisorAgent(outputKey = "summary", responseStrategy = SupervisorResponseStrategy.SUMMARY, maxAgentsInvocations = 10, subAgents = { PromptRefiner.class, ImageGenerator.class, CritiqueSequence.class })`
+- Method signature: `String invoke(@V("request") String request, @V("supervisorContext") String supervisorContext)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-58` in your editor and press **Tab** to insert the supervisor context, then `quarkus-59` for the supervisor declaration.
+
+</details>
+
+---
+
+### 📝 Step 8.2: Create the Supervisor REST Resource
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/SupervisorResource.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/SupervisorResource.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Like the loop of Module 7, the supervisor is a CDI bean: inject it and call it with the request and the workflow.
+
+📖 **Documentation**:
+- [Quarkus REST Guide](https://quarkus.io/guides/rest)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Path("/chatbot")` on the class: same base path
+- `@Inject ImageSupervisor imageSupervisor`: injects the supervisor
+- `@Path("supervisor")` + `@POST` on a `public String ask(String request)` method
+- Return `imageSupervisor.invoke(request, ImageSupervisor.WORKFLOW)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `quarkus-60` in your editor and press **Tab** to insert the class-level `@Path` annotation, then `quarkus-61` for the supervisor injection, and `quarkus-62` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 8.3: Test Your Supervisor
+
+Run the test script:
+
+```bash
+./curl-supervisor-chatbot.sh
+```
+
+The supervisor can take a few minutes. Follow its decisions in the application logs: each `Agent Invocation` line is a choice of its model, with the arguments it wrote.
+
+```bash
+Agent Invocation: AgentInvocation{agentName='refinePrompt$0', arguments={userRequest=..., feedback=No previous feedback - this is the first iteration.}}
+Agent Invocation: AgentInvocation{agentName='generateImage$1', arguments={...}}
+🏞️ Generating image with prompt: ...
+🖼️  Image generated: generated-image.jpeg
+Agent Invocation: AgentInvocation{agentName='critique$2', arguments={}}
+📂 Loading image: generated-image.jpeg
+Agent Invocation: AgentInvocation{agentName='refinePrompt$0', arguments={userRequest=..., feedback=<the critic's feedback>}}
+...
+Agent Invocation: AgentInvocation{agentName='done', arguments={response=...}}
+```
+
+The answer is the supervisor's summary, and `generated-image.jpeg` holds the last image.
+
+✅ **Expected**:
+- The agents are called in the order of the workflow, and `refinePrompt` receives the critic's feedback from the second iteration on
+- The supervisor stops once the score reaches 0.8, or after 3 iterations, and summarizes the process with the final score
+
+❌ **Common Issues**:
+- The supervisor may call `generateImage` with an `sdxlPrompts` argument it wrote itself: this is harmless. The AgenticScope already holds the `SdxlPrompts` record written by `refinePrompt`, and the supervisor does not replace a typed value with an argument its model wrote
+- The supervisor stops before the score reaches 0.8, or skips a step: its plan comes from a model, so the workflow is an instruction it may not follow exactly; make the `WORKFLOW` text more explicit, or run it again
+- Fewer iterations than expected: 3 full iterations take 9 agent calls, and `maxAgentsInvocations = 10` caps them; raise it if you raise the number of iterations in the workflow
+
+---
+
 ## 🎓 Workshop Complete! 🎓
 
 Congratulations! You've built a complete AI-powered application with:
@@ -1768,6 +1933,7 @@ Congratulations! You've built a complete AI-powered application with:
 - ✅ MCP server exposing the image generation tool
 - ✅ MCP client calling that tool through the protocol
 - ✅ Agent loop refining an image with a vision critic
+- ✅ Supervisor agent orchestrating the same agents
 
 ### 🚀 Next Steps
 

@@ -396,6 +396,7 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
     for e in simple advanced memory rag image mcp; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
     if [ "$WITH_AGENTIC" -eq 1 ]; then
       announce "POST /chatbot/agent"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+      announce "POST /chatbot/supervisor"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     fi
     announce "MCP tools/list + tool call"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     echo
@@ -463,8 +464,26 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
         elif ! is_image "$img"; then fail "POST /chatbot/agent" "no image — the ImageGenerator agent did not run" "$body"
         elif score=$(grep -oE 'Final score: [0-9.]+' "$body"); then pass "agent loop produced an image (${score#Final })"
         else fail "POST /chatbot/agent" "no critic score in the answer — the VisionCritic did not answer" "$body"; fi
+
+        # Supervisor: the answer is prose written by the model, so assert on side
+        # effects instead — the image on disk proves the supervisor called
+        # generateImage, and the planner's "Agent Invocation" log lines prove it
+        # then called the critique sequence.
+        announce "POST /chatbot/supervisor"
+        rm -f "$img"
+        body="$LOG_DIR/ep-supervisor.txt"
+        code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
+                 "http://localhost:8080/chatbot/supervisor" \
+                 -H 'Content-Type: text/plain' \
+                 -d 'a red bicycle on a beach')
+        critiques=$(grep -c "agentName='critique" "$LOG_DIR/quarkus-server.log")
+        if [ "$code" != "200" ]; then fail "POST /chatbot/supervisor" "HTTP $code" "$body"
+        elif ! is_image "$img"; then fail "POST /chatbot/supervisor" "no image — the supervisor did not call generateImage" "$body"
+        elif [ "$critiques" -gt 0 ]; then pass "supervisor produced an image ($critiques critique call(s))"
+        else fail "POST /chatbot/supervisor" "no critique call in the server log — the supervisor never called the critic" "$body"; fi
       else
         announce "POST /chatbot/agent"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+        announce "POST /chatbot/supervisor"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
       fi
     fi
 
