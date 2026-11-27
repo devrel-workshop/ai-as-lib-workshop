@@ -8,9 +8,9 @@ package com.ovhcloud.ai.quarkus.chatbot.agent;
  */
 public interface ImageLoopAgent {
   // Declare the loop with its sub-agents and its maximum number of iterations
-  // quarkus-51
+  // quarkus-53
 
   // Add the exit condition: stop when the critic's score is at least 0.8,
   // and pass the critic's feedback to the next iteration
-  // quarkus-52
+  // quarkus-54
 }

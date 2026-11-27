@@ -17,13 +17,13 @@ import dev.langchain4j.service.V;
  * https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html
  */
 public interface ImageLoopAgent {
-  // quarkus-51
+  // quarkus-53
   // Declare the loop with its sub-agents and its maximum number of iterations
   @LoopAgent(description = "Generates an image and refines it until the critic is satisfied", outputKey = "critique", maxIterations = 3,
-      subAgents = { PromptRefiner.class, ImageGenerator.class, VisionCritic.class })
+      subAgents = { PromptRefiner.class, ImageGenerator.class, CritiqueSequence.class })
   Critique generate(@V("userRequest") String userRequest, @V("feedback") String feedback);
 
-  // quarkus-52
+  // quarkus-54
   // Add the exit condition: stop when the critic's score is at least 0.8,
   // and pass the critic's feedback to the next iteration
   @ExitCondition(testExitAtLoopEnd = true)

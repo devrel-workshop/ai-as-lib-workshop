@@ -1358,14 +1358,14 @@ snippet quarkus-49:
   prefix: "quarkus-49"
   scope: "java"
   body: |
-    @Agent(description = "Creates an image with Stable Diffusion XL given a prompt and a negative prompt", outputKey = "imageBase64")
-    public static ImageContent generateImage(@V("sdxlPrompts") SdxlPrompts sdxlPrompts) throws IOException {
+    @Agent(description = "Creates an image with Stable Diffusion XL given a prompt and a negative prompt", outputKey = "imagePath")
+    public static String generateImage(@V("sdxlPrompts") SdxlPrompts sdxlPrompts) throws IOException {
       _LOG.info("🏞️ Generating image with prompt: {}", sdxlPrompts.prompt());
       StableDiffusionService stableDiffusionService = CDI.current().select(StableDiffusionService.class, RestClient.LITERAL).get();
       byte[] image = stableDiffusionService.generateImage(new SDPayload(sdxlPrompts.prompt(), sdxlPrompts.negativePrompt()));
       Files.write(Path.of("generated-image.jpeg"), image);
       _LOG.info("🖼️  Image generated: generated-image.jpeg");
-      return ImageContent.from(Base64.getEncoder().encodeToString(image), "image/jpeg");
+      return "generated-image.jpeg";
     }
 
 snippet quarkus-50:
@@ -1391,17 +1391,41 @@ snippet quarkus-50:
     Critique critique(@V("userRequest") String userRequest, @V("imageBase64") ImageContent imageBase64);
 
 snippet quarkus-51:
-  name: "quarkus-51-agent-loop"
+  name: "quarkus-51-agent-image-loader"
   prefix: "quarkus-51"
   scope: "java"
   body: |
-    @LoopAgent(description = "Generates an image and refines it until the critic is satisfied", outputKey = "critique", maxIterations = 3,
-        subAgents = { PromptRefiner.class, ImageGenerator.class, VisionCritic.class })
-    Critique generate(@V("userRequest") String userRequest, @V("feedback") String feedback);
+    @Agent(description = "Loads the generated image so that the critic can see it", outputKey = "imageBase64")
+    public static ImageContent loadImage(@V("imagePath") String imagePath) throws IOException {
+      _LOG.info("📂 Loading image: {}", imagePath);
+      byte[] image = Files.readAllBytes(Path.of(imagePath));
+      return ImageContent.from(Base64.getEncoder().encodeToString(image), "image/jpeg");
+    }
 
 snippet quarkus-52:
-  name: "quarkus-52-agent-loop-exit"
+  name: "quarkus-52-agent-critique-sequence"
   prefix: "quarkus-52"
+  scope: "java"
+  body: |
+    @SequenceAgent(name = "critique", outputKey = "critique", description = """
+        Critiques the generated image against the original user request and provides a score and feedback.
+        Takes no argument: it reads the image and the request from the shared context.
+        Must be called after generateImage.""",
+        subAgents = { ImageLoader.class, VisionCritic.class })
+    Critique critique();
+
+snippet quarkus-53:
+  name: "quarkus-53-agent-loop"
+  prefix: "quarkus-53"
+  scope: "java"
+  body: |
+    @LoopAgent(description = "Generates an image and refines it until the critic is satisfied", outputKey = "critique", maxIterations = 3,
+        subAgents = { PromptRefiner.class, ImageGenerator.class, CritiqueSequence.class })
+    Critique generate(@V("userRequest") String userRequest, @V("feedback") String feedback);
+
+snippet quarkus-54:
+  name: "quarkus-54-agent-loop-exit"
+  prefix: "quarkus-54"
   scope: "java"
   body: |
     @ExitCondition(testExitAtLoopEnd = true)
@@ -1417,24 +1441,24 @@ snippet quarkus-52:
       return critique.score() >= 0.8;
     }
 
-snippet quarkus-53:
-  name: "quarkus-53-agent-path"
-  prefix: "quarkus-53"
+snippet quarkus-55:
+  name: "quarkus-55-agent-path"
+  prefix: "quarkus-55"
   scope: "java"
   body: |
     @Path("/chatbot")
 
-snippet quarkus-54:
-  name: "quarkus-54-agent-inject"
-  prefix: "quarkus-54"
+snippet quarkus-56:
+  name: "quarkus-56-agent-inject"
+  prefix: "quarkus-56"
   scope: "java"
   body: |
     @Inject
     ImageLoopAgent imageLoopAgent;
 
-snippet quarkus-55:
-  name: "quarkus-55-agent-ask"
-  prefix: "quarkus-55"
+snippet quarkus-57:
+  name: "quarkus-57-agent-ask"
+  prefix: "quarkus-57"
   scope: "java"
   body: |
     @Path("agent")

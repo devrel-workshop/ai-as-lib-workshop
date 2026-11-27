@@ -16,16 +16,16 @@ import jakarta.ws.rs.Path;
  * The response is the last score and feedback of the critic.
  * see https://quarkus.io/guides/rest
  */
-// quarkus-53
+// quarkus-55
 // Declare a base path for the resource. call it "chatbot"
 @Path("/chatbot")
 public class AgentResource {
-  // quarkus-54
+  // quarkus-56
   // Inject the ImageLoopAgent agent
   @Inject
   ImageLoopAgent imageLoopAgent;
 
-  // quarkus-55
+  // quarkus-57
   // Declare a POST method with the "agent" path
   @Path("agent")
   @POST

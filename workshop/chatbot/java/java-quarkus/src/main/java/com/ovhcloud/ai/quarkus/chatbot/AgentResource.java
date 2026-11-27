@@ -10,12 +10,12 @@ package com.ovhcloud.ai.quarkus.chatbot;
  * see https://quarkus.io/guides/rest
  */
 // Declare a base path for the resource. call it "chatbot"
-// quarkus-53
+// quarkus-55
 public class AgentResource {
   // Inject the ImageLoopAgent agent
-  // quarkus-54
+  // quarkus-56
 
   // Declare a POST method with the "agent" path
   // Call the generate method of the ImageLoopAgent agent, with no feedback for the first iteration
-  // quarkus-55
+  // quarkus-57
 }
