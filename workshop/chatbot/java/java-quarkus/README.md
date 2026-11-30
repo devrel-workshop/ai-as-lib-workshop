@@ -595,6 +595,10 @@ The document to index is already in the project: [src/main/resources/rag/confere
 
 **File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
 
+First, **delete the `quarkus.langchain4j.openai.chat-model.max-completion-tokens` line** of Step 1.1. From this module on, the answers draw on a whole document, and later on the agents answer with JSON documents. With a reasoning model such as `gpt-oss-120b`, the limit also covers the reasoning tokens: 512 tokens cut the answer before its end.
+
+Then add the embedding model.
+
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
@@ -617,7 +621,7 @@ To search a document by meaning, each part of it is turned into a vector by an *
 <details>
 <summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
 
-Type `quarkus-17` in your editor and press **Tab** to insert the embedding model configuration.
+Type `quarkus-17` in your editor and press **Tab** to insert the embedding model configuration. The snippet does not delete the `max-completion-tokens` line: delete it by hand.
 
 </details>
 
@@ -770,7 +774,7 @@ curl -N -X POST http://localhost:8080/chatbot/rag \
 
 ✅ **Expected**: The answer quotes facts from the document (room, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
 
-❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-quarkus.sh`).
+❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An answer that stops in the middle means the `max-completion-tokens` line is still there (Step 4.1). An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-quarkus.sh`).
 
 ---
 
@@ -1752,6 +1756,8 @@ The answer is the last score and feedback of the critic, and `generated-image.jp
 
 ❌ **Common Issues**:
 - `No agent provides an output key named 'imageBase64'` (or `'imagePath'`) when the application starts: Quarkus checks at build time that every `@V` parameter is written by an agent of the loop. Check the `subAgents` lists of the `@LoopAgent` and of the `@SequenceAgent`, and the `outputKey` of each agent
+- `No agent provides an output key named 'userRequest'` when the application starts: `ImageLoopAgent` is not injected anywhere yet, so Quarkus does not see it as the entry point that provides `userRequest`. Complete `AgentResource` (Step 7.9)
+- A JSON parsing error on `SdxlPrompts` with `Unexpected end-of-input`: the JSON was cut before its end. Check that the `max-completion-tokens` line is deleted (Step 4.1)
 - `Quarkus was not able to determine class '...ImageGenerator' as an AiService at build time. Consider annotating the class with '@CreatedAware'` on the first request: the `@Agent` method of `ImageGenerator` is not `static`. Without a static `@Agent` method, LangChain4j does not recognise the class as a non-AI agent and tries to build it as an AI agent; making the class a CDI bean does not help in quarkus-langchain4j 1.13 (see Step 7.4)
 - An error about the `vision` model: check the `quarkus.langchain4j.openai.vision.*` properties and the `OVH_AI_ENDPOINTS_VLLM_MODEL` environment variable
 - A JSON parsing error on `SdxlPrompts` or `Critique`: the model did not answer with the JSON shape asked in the system message; run it again
