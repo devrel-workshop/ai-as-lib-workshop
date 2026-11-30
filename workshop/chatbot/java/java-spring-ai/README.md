@@ -115,6 +115,8 @@ This workshop provides **VS Code code snippets** as progressive hints to help yo
 
 **Goal**: Create a basic synchronous chatbot that answers questions using AI Endpoints.
 
+![](../../../../assets/spring-simple-chatbot.png)
+
 ### 🎯 Architecture Overview
 
 ```
@@ -284,6 +286,8 @@ curl -X POST http://localhost:8080/chatbot/simple \
 
 **Goal**: Create a chatbot that streams responses in real-time using reactive programming.
 
+![](../../../../assets/spring-streaming-chatbot.png)
+
 ### 🎯 Why Streaming?
 
 Streaming responses provide:
@@ -402,6 +406,8 @@ curl -N -X POST http://localhost:8080/chatbot/advanced \
 ## 🧠 Module 3: Memory Chatbot 🧠
 
 **Goal**: Create a chatbot that remembers previous messages in a conversation.
+
+![](../../../../assets/spring-memory-chatbot.png)
 
 ### 🎯 Why Memory?
 
@@ -572,6 +578,8 @@ curl -N -X POST http://localhost:8080/chatbot/memory \
 ## 📚 Module 4: RAG Chatbot 📚
 
 **Goal**: Create a chatbot that answers questions using the content of a document (Retrieval Augmented Generation).
+
+![](../../../../assets/spring-rag-chatbot.png)
 
 ### 🎯 Architecture Overview
 
@@ -842,6 +850,8 @@ curl -N -X POST http://localhost:8080/chatbot/rag \
 
 **Goal**: Create a tool that the AI can call to perform an action - here, generating an image with Stable Diffusion XL.
 
+![](../../../../assets/spring-function-calling-chatbot.png)
+
 ### 🎯 Architecture Overview
 
 ```mermaid
@@ -1102,6 +1112,8 @@ curl -X POST http://localhost:8080/chatbot/image \
 
 **Goal**: Turn the application into a Model Context Protocol (MCP) server that exposes the image generation tool of Module 5, then call that tool back through an MCP client.
 
+![](../../../../assets/spring-mcp-chatbot.png)
+
 ### 🎯 What is MCP?
 
 The Model Context Protocol allows AI models to:
@@ -1247,6 +1259,8 @@ Type `spring-47` in your editor and press **Tab** to insert the bean.
 ### 🔌 MCP Client: call the tool through the protocol
 
 The Spring application becomes its own MCP client: a new AI service gets the `generateImage` tool from the MCP server, and no longer from the `ImageGenTools` class like in Module 5. The MCP server is the one of Step 6.1, in the same application, so nothing else needs to run; the same client could reach any other MCP server by changing its URL.
+
+![](../../../../assets/spring-mcp-client-chatbot.png)
 
 ```mermaid
 sequenceDiagram
@@ -1447,6 +1461,8 @@ Here is the generated image based on your description:
 ## 🔄 Module 7: Agent Loop with Image Generation 🔄
 
 **Goal**: Build an image generator made of agents that cooperate in a loop: one writes the Stable Diffusion XL prompts, one generates the image, and one scores it. The loop stops when the critic is satisfied.
+
+![](../../../../assets/spring-image-generator-agent.png)
 
 ### 🎯 Architecture Overview
 
@@ -1750,6 +1766,8 @@ The answer is the last score and feedback of the critic, and `generated-image.jp
 ## 🧑‍💼 Module 8: Supervisor Agent with Image Generation 🧑‍💼
 
 **Goal**: Let a model orchestrate the agents of Module 7: a supervisor decides which agent to call, with which arguments, and when the image is good enough.
+
+![](../../../../assets/spring-supervisor-image-generator-agent.png)
 
 ### 🎯 Architecture Overview
 
