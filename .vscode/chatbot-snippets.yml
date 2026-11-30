@@ -1987,6 +1987,128 @@ snippet spring-44:
       return aiImageService.generate(description);
     }
 
+snippet spring-45:
+  name: "spring-45-dep-mcp-server"
+  prefix: "spring-45"
+  scope: "xml"
+  body: |
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+    </dependency>
+
+snippet spring-46:
+  name: "spring-46-prop-mcp-server"
+  prefix: "spring-46"
+  body: |
+    spring.ai.mcp.server.protocol=MODERN
+    spring.ai.mcp.server.name=image-generation-server
+    # Same path as the Quarkus MCP server, so that the MCP_SERVER_URL of the LangChain4j track reaches either one
+    spring.ai.mcp.server.modern.mcp-endpoint=/mcp/
+    # The tools are published from the ToolCallbackProvider beans: no need to scan for @McpTool annotations
+    spring.ai.mcp.server.annotation-scanner.enabled=false
+
+snippet spring-47:
+  name: "spring-47-mcp-server-tools"
+  prefix: "spring-47"
+  scope: "java"
+  body: |
+    @Bean
+    ToolCallbackProvider imageTools(ImageGenTools imageGenTools) {
+      return MethodToolCallbackProvider.builder()
+          .toolObjects(imageGenTools)
+          .build();
+    }
+
+snippet spring-48:
+  name: "spring-48-dep-mcp-client"
+  prefix: "spring-48"
+  scope: "xml"
+  body: |
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-starter-mcp-client</artifactId>
+    </dependency>
+
+snippet spring-49:
+  name: "spring-49-prop-mcp-client"
+  prefix: "spring-49"
+  body: |
+    spring.ai.mcp.client.streamable-http.connections.image.url=http://localhost:\${server.port:8080}
+    spring.ai.mcp.client.streamable-http.connections.image.endpoint=/mcp/
+    spring.ai.mcp.client.streamable-http.connections.image.protocol=MODERN
+    # No @McpElicitation, @McpProgress... handler methods in this application: no need to scan for them
+    spring.ai.mcp.client.annotation-scanner.enabled=false
+
+snippet spring-50:
+  name: "spring-50-mcp-service-annotation"
+  prefix: "spring-50"
+  scope: "java"
+  body: |
+    @Service
+
+snippet spring-51:
+  name: "spring-51-mcp-chat-client"
+  prefix: "spring-51"
+  scope: "java"
+  body: |
+    private final ChatClient chatClient;
+
+    public AIMcpService(ChatClient.Builder chatClientBuilder, SyncMcpToolCallbackProvider mcpTools) {
+      this.chatClient = chatClientBuilder
+          .defaultSystem("""
+              You are an expert of using the Stable Diffusion XL model.
+              You can use the generateImage function that takes as parameter the prompt
+              (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).
+              """)
+          .defaultToolCallbacks(mcpTools)
+          .build();
+    }
+
+snippet spring-52:
+  name: "spring-52-mcp-generate"
+  prefix: "spring-52"
+  scope: "java"
+  body: |
+    public String generate(String description) {
+      return chatClient.prompt()
+          .user(user -> user
+              .text("Create an image with stable diffusion XL following this description: {description}")
+              .param("description", description))
+          .call()
+          .content();
+    }
+
+snippet spring-53:
+  name: "spring-53-mcp-controller-annotations"
+  prefix: "spring-53"
+  scope: "java"
+  body: |
+    @RestController
+    @RequestMapping("/chatbot")
+
+snippet spring-54:
+  name: "spring-54-mcp-controller-injection"
+  prefix: "spring-54"
+  scope: "java"
+  body: |
+    private final AIMcpService aiMcpService;
+
+    public McpController(AIMcpService aiMcpService) {
+      this.aiMcpService = aiMcpService;
+    }
+
+snippet spring-55:
+  name: "spring-55-mcp-controller-ask"
+  prefix: "spring-55"
+  scope: "java"
+  body: |
+    @PostMapping("mcp")
+    public String ask(@RequestBody String description) {
+      // Call the generate method of the AIMcpService service
+      return aiMcpService.generate(description);
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

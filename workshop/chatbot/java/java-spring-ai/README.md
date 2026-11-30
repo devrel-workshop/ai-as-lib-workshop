@@ -1097,3 +1097,349 @@ curl -X POST http://localhost:8080/chatbot/image \
 ❌ **Common Issues**: No image but an answer anyway? The model answered without calling the tool: check the `defaultTools(...)` of the `ChatClient`, and make the description more explicit. A `401` from Stable Diffusion means the `Authorization` header of Step 5.1 is missing or wrong.
 
 ---
+
+## 🔌 Module 6: MCP Server and Client with Image Generation 🔌
+
+**Goal**: Turn the application into a Model Context Protocol (MCP) server that exposes the image generation tool of Module 5, then call that tool back through an MCP client.
+
+### 🎯 What is MCP?
+
+The Model Context Protocol allows AI models to:
+- 🔧 Use external tools
+- 🌐 Access real-time data
+- 🤝 Interact with services
+
+In this module, you'll expose the image generation tool of Module 5 via MCP, so that any MCP client can call it! Then you'll write such a client in the same application: an AI service that gets its tools from the MCP server instead of a Java class.
+
+💡 **Key Concept**: the Spring AI MCP server publishes the tool callbacks of the application as MCP tools. The `generateImage` tool of Module 5 becomes an MCP tool once it is declared as a `ToolCallbackProvider` bean: there is no new tool to write.
+
+The server and the client speak the **2026-07-28 revision** of the protocol, which Spring AI 2.1 calls `MODERN`: it is stateless, with no handshake, so each request stands on its own.
+
+### 📝 Step 6.1: Add the MCP Server
+
+**File to edit**: [pom.xml](pom.xml)
+
+💡 **Hint**: the dependency needs no `<version>`: it comes from the Spring AI BOM. Restart the application after the change.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+To expose tools via the **Model Context Protocol**, you add the Spring AI MCP server starter. Its Spring MVC flavour serves MCP over Streamable HTTP, on the same port as the REST endpoints of the application.
+
+📖 **Documentation**:
+- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html)
+- [Model Context Protocol Specification](https://modelcontextprotocol.io/)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key dependency</summary>
+
+- `groupId`: `org.springframework.ai`
+- `artifactId`: `spring-ai-starter-mcp-server-webmvc`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-45` in your editor and press **Tab** to insert the Maven dependency block.
+
+</details>
+
+---
+
+### 📝 Step 6.2: Configure the MCP Server
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The MCP server is configured under `spring.ai.mcp.server`: the protocol revision it speaks (`MODERN`, the stateless 2026-07-28 revision), the name it announces to the clients, and the path of its endpoint. Use `/mcp/`, the path of the Quarkus MCP server of the other track: the MCP clients of the workshop, such as the LangChain4j track's, then reach either server with the same URL. The annotation scanner looks for Spring AI's MCP-specific annotations (`@McpTool`, ...), which this application does not use: turn it off.
+
+📖 **Documentation**:
+- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `spring.ai.mcp.server.protocol=MODERN`
+- `spring.ai.mcp.server.name=image-generation-server`
+- `spring.ai.mcp.server.modern.mcp-endpoint=/mcp/`
+- `spring.ai.mcp.server.annotation-scanner.enabled=false`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-46` in your editor and press **Tab** to insert the MCP server configuration.
+
+</details>
+
+---
+
+### 📝 Step 6.3: Publish the Image Generation Tool
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/McpServerConfiguration.java](src/main/java/com/ovhcloud/ai/spring/chatbot/McpServerConfiguration.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The MCP server publishes every **`ToolCallbackProvider`** bean of the application. A `MethodToolCallbackProvider` turns the `@Tool` methods of an object into tool callbacks: give it the `ImageGenTools` bean of Module 5, and `generateImage` becomes an MCP tool, with its description and the descriptions of its parameters.
+
+📖 **Documentation**:
+- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html)
+- [Spring AI Tool Calling — methods as tools](https://docs.spring.io/spring-ai/reference/api/tools.html#_methods_as_tools)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- A `@Bean` method in the `@Configuration` class, which receives the `ImageGenTools` bean and returns a `ToolCallbackProvider`
+- `MethodToolCallbackProvider.builder().toolObjects(imageGenTools).build()`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-47` in your editor and press **Tab** to insert the bean.
+
+</details>
+
+---
+
+### 🧪 Step 6.4: Test Your MCP Server
+
+1. **Restart the application** (the dependency of Step 6.1 needs it):
+   ```bash
+   ./run-spring.sh
+   ```
+   The logs show `Registered modern tools: 1`: the `generateImage` tool.
+
+2. **Connect an MCP client** to use the tool:
+
+   In the [java-langchain4j](../java-langchain4j) folder, there's an `ImageGenerationMCPChatbot.java` that can connect to your MCP server: it reads the server URL from the `MCP_SERVER_URL` environment variable, `http://localhost:8080/mcp/`.
+
+   See Module 6 in the [Java LangChain4J module](../java-langchain4j/README.md).
+
+   ```bash
+   cd ../java-langchain4j && ./run-jbang.sh ImageGenerationMCPChatbot.java
+   ```
+
+3. **Try it out**:
+   ```
+   User: Generate an image of a cat wearing a hat
+   ```
+
+✅ **Expected**:
+- The AI agent will call your tool through MCP
+- An image will be generated
+- The file `generated-image.jpeg` will be created in the folder of the Spring application: the tool runs in the server
+
+---
+
+### 🔌 MCP Client: call the tool through the protocol
+
+The Spring application becomes its own MCP client: a new AI service gets the `generateImage` tool from the MCP server, and no longer from the `ImageGenTools` class like in Module 5. The MCP server is the one of Step 6.1, in the same application, so nothing else needs to run; the same client could reach any other MCP server by changing its URL.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant McpController
+    participant AIMcpService
+    participant MCP Client
+    participant AI Endpoints LLM
+    participant MCP Server
+    participant ImageGenTools
+    participant SDXL API
+
+    User->>McpController: POST /chatbot/mcp "A fox reading a map"
+    McpController->>AIMcpService: generate(description)
+    AIMcpService->>MCP Client: List the tools
+    MCP Client->>MCP Server: tools/list (Streamable HTTP, /mcp/)
+    MCP Server-->>MCP Client: generateImage
+    AIMcpService->>AI Endpoints LLM: Prompt + tools list
+    AI Endpoints LLM-->>AIMcpService: Tool call: generateImage(prompt, negativePrompt)
+    AIMcpService->>MCP Client: Execute the tool
+    MCP Client->>MCP Server: tools/call generateImage
+    MCP Server->>ImageGenTools: generateImage(prompt, negativePrompt)
+    ImageGenTools->>SDXL API: HTTP service client call with prompts
+    SDXL API-->>ImageGenTools: Image bytes
+    ImageGenTools->>ImageGenTools: Write generated-image.jpeg
+    ImageGenTools-->>MCP Server: "Image generated"
+    MCP Server-->>MCP Client: Tool result
+    MCP Client-->>AIMcpService: Tool result
+    AIMcpService->>AI Endpoints LLM: Prompt + tool result
+    AI Endpoints LLM-->>AIMcpService: Final answer
+    AIMcpService-->>McpController: Answer
+    McpController-->>User: Answer
+
+    Note over MCP Client,MCP Server: The AI service only knows the MCP client:<br/>the tool could live in any other application
+```
+
+### 📝 Step 6.5: Add the MCP Client
+
+**File to edit**: [pom.xml](pom.xml)
+
+💡 **Hint**: no `<version>` either. Restart the application after the change.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The Spring AI MCP client starter creates the clients of the MCP connections declared in the configuration, and a `SyncMcpToolCallbackProvider` bean that turns the tools of their servers into tool callbacks for a `ChatClient`.
+
+📖 **Documentation**:
+- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key dependency</summary>
+
+- `groupId`: `org.springframework.ai`
+- `artifactId`: `spring-ai-starter-mcp-client`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-48` in your editor and press **Tab** to insert the Maven dependency block.
+
+</details>
+
+---
+
+### 📝 Step 6.6: Configure the MCP Client
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Each MCP connection is declared under a name of your choice, here `image`: the URL of the server, the path of its endpoint, and the protocol revision. The server is the one of Step 6.2, in this same application. A `MODERN` client does not contact the server at startup: it lists the tools on the first question that needs them, once the application is up.
+
+📖 **Documentation**:
+- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `spring.ai.mcp.client.streamable-http.connections.image.url=http://localhost:${server.port:8080}`
+- `spring.ai.mcp.client.streamable-http.connections.image.endpoint=/mcp/`
+- `spring.ai.mcp.client.streamable-http.connections.image.protocol=MODERN`
+- `spring.ai.mcp.client.annotation-scanner.enabled=false`: like the server's, the client's annotation scanner looks for annotations this application does not use
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-49` in your editor and press **Tab** to insert the MCP client configuration.
+
+</details>
+
+---
+
+### 📝 Step 6.7: Create the MCP AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIMcpService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIMcpService.java)
+
+Create an AI service, like `AIImageService`, whose tools come from the MCP client.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is `AIImageService` with one difference: instead of the `ImageGenTools` object, the `ChatClient` receives the tool callbacks of the MCP client, with `defaultToolCallbacks(...)`. Inject the `SyncMcpToolCallbackProvider` by its type: the application now has two `ToolCallbackProvider` beans, the one of Step 6.3 for the server and the one of the client. Only this `ChatClient` gets the MCP tools: the other chatbots of the application are not affected.
+
+📖 **Documentation**:
+- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html)
+- [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Service` on the class
+- The constructor receives the `ChatClient.Builder` and the `SyncMcpToolCallbackProvider` (`org.springframework.ai.mcp`), and builds the `ChatClient` with the system message of `AIImageService` and `.defaultToolCallbacks(mcpTools)`
+- Method signature: `public String generate(String description)`, with the same user message as `AIImageService`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-50` in your editor and press **Tab** to insert the class annotation, then `spring-51` for the `ChatClient` with the MCP tools, and `spring-52` for the `generate` method.
+
+</details>
+
+---
+
+### 📝 Step 6.8: Create the MCP REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/McpController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/McpController.java)
+
+💡 **REST Endpoint**: `POST http://localhost:8080/chatbot/mcp`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Same synchronous controller as `ImageController`, with the `mcp` path.
+
+📖 **Documentation**:
+- [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class
+- A `private final AIMcpService aiMcpService` field, set by the constructor
+- `@PostMapping("mcp")` on the method, `public String ask(@RequestBody String description)`, which returns `aiMcpService.generate(description)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-53` in your editor and press **Tab** to insert the class annotations, then `spring-54` for the service injection, and `spring-55` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 6.9: Test Your MCP Client
+
+Run the test script:
+
+```bash
+./curl-mcp-chatbot.sh
+```
+You should see:
+```bash
+💬: A fox reading a map, in a misty forest
+🤖: 
+Here is the generated image based on your description:
+...
+🖼️  See the generated-image.jpeg file
+```
+
+✅ **Expected**:
+- The logs show the prompt and the negative prompt, as in Module 5: the same tool ran, called through MCP
+- The file `generated-image.jpeg` is created (or replaced) in the project folder
+
+❌ **Common Issues**:
+- At startup, two warnings are expected: `Found MCP Clients. The MCP Client tools will not be exposed by the MCP Server` (the server does not publish the tools it reaches as a client, which avoids a loop), and `HmacRequestStateCodec: no key configured` (a stateless server seals its request state with a key; without one configured, it generates one per process, which is fine for a single instance)
+- A `404` from the MCP server: check the `/mcp/` path, on the server (Step 6.2) and on the client connection (Step 6.6)
+
+---

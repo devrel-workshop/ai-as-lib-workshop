@@ -2924,5 +2924,151 @@
     "description": "",
     "prefix": "spring-44",
     "scope": "java"
+  },
+  "spring-45-dep-mcp-server": {
+    "body": [
+      "\u003cdependency\u003e",
+      "  \u003cgroupId\u003eorg.springframework.ai\u003c/groupId\u003e",
+      "  \u003cartifactId\u003espring-ai-starter-mcp-server-webmvc\u003c/artifactId\u003e",
+      "\u003c/dependency\u003e",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-45",
+    "scope": "xml"
+  },
+  "spring-46-prop-mcp-server": {
+    "body": [
+      "spring.ai.mcp.server.protocol=MODERN",
+      "spring.ai.mcp.server.name=image-generation-server",
+      "# Same path as the Quarkus MCP server, so that the MCP_SERVER_URL of the LangChain4j track reaches either one",
+      "spring.ai.mcp.server.modern.mcp-endpoint=/mcp/",
+      "# The tools are published from the ToolCallbackProvider beans: no need to scan for @McpTool annotations",
+      "spring.ai.mcp.server.annotation-scanner.enabled=false",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-46",
+    "scope": ""
+  },
+  "spring-47-mcp-server-tools": {
+    "body": [
+      "@Bean",
+      "ToolCallbackProvider imageTools(ImageGenTools imageGenTools) {",
+      "  return MethodToolCallbackProvider.builder()",
+      "      .toolObjects(imageGenTools)",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-47",
+    "scope": "java"
+  },
+  "spring-48-dep-mcp-client": {
+    "body": [
+      "\u003cdependency\u003e",
+      "  \u003cgroupId\u003eorg.springframework.ai\u003c/groupId\u003e",
+      "  \u003cartifactId\u003espring-ai-starter-mcp-client\u003c/artifactId\u003e",
+      "\u003c/dependency\u003e",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-48",
+    "scope": "xml"
+  },
+  "spring-49-prop-mcp-client": {
+    "body": [
+      "spring.ai.mcp.client.streamable-http.connections.image.url=http://localhost:\\${server.port:8080}",
+      "spring.ai.mcp.client.streamable-http.connections.image.endpoint=/mcp/",
+      "spring.ai.mcp.client.streamable-http.connections.image.protocol=MODERN",
+      "# No @McpElicitation, @McpProgress... handler methods in this application: no need to scan for them",
+      "spring.ai.mcp.client.annotation-scanner.enabled=false",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-49",
+    "scope": ""
+  },
+  "spring-50-mcp-service-annotation": {
+    "body": [
+      "@Service",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-50",
+    "scope": "java"
+  },
+  "spring-51-mcp-chat-client": {
+    "body": [
+      "private final ChatClient chatClient;",
+      "",
+      "public AIMcpService(ChatClient.Builder chatClientBuilder, SyncMcpToolCallbackProvider mcpTools) {",
+      "  this.chatClient = chatClientBuilder",
+      "      .defaultSystem(\"\"\"",
+      "          You are an expert of using the Stable Diffusion XL model.",
+      "          You can use the generateImage function that takes as parameter the prompt",
+      "          (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).",
+      "          \"\"\")",
+      "      .defaultToolCallbacks(mcpTools)",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-51",
+    "scope": "java"
+  },
+  "spring-52-mcp-generate": {
+    "body": [
+      "public String generate(String description) {",
+      "  return chatClient.prompt()",
+      "      .user(user -\u003e user",
+      "          .text(\"Create an image with stable diffusion XL following this description: {description}\")",
+      "          .param(\"description\", description))",
+      "      .call()",
+      "      .content();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-52",
+    "scope": "java"
+  },
+  "spring-53-mcp-controller-annotations": {
+    "body": [
+      "@RestController",
+      "@RequestMapping(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-53",
+    "scope": "java"
+  },
+  "spring-54-mcp-controller-injection": {
+    "body": [
+      "private final AIMcpService aiMcpService;",
+      "",
+      "public McpController(AIMcpService aiMcpService) {",
+      "  this.aiMcpService = aiMcpService;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-54",
+    "scope": "java"
+  },
+  "spring-55-mcp-controller-ask": {
+    "body": [
+      "@PostMapping(\"mcp\")",
+      "public String ask(@RequestBody String description) {",
+      "  // Call the generate method of the AIMcpService service",
+      "  return aiMcpService.generate(description);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-55",
+    "scope": "java"
   }
 }
