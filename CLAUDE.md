@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Workshop teaching Java developers to use AI models, built around OVHcloud AI Endpoints.
-Two technology tracks: **JBang + LangChain4j** (scripts) and **Quarkus + Quarkus LangChain4j** (Maven app).
+Three technology tracks: **JBang + LangChain4j** (scripts), **Quarkus + Quarkus LangChain4j** (Maven app) and **Spring Boot + Spring AI** (Maven app, being built module by module on the `spring-ai` branch).
 
 ## The mirror structure — the single most important rule
 
@@ -9,18 +9,19 @@ Every exercise exists **twice**, and the two copies must stay in lockstep:
 
 | | |
 |---|---|
-| `workshop/…` | the **skeleton** the attendee fills in: same file, bodies replaced by a `// java-NN` / `// quarkus-NN` marker and a TODO comment. JBang skeletons keep the solution's imports; Quarkus skeletons carry only the imports of the code they already contain (a logger field, a pre-filled class body), never those of the code the attendee writes, because some classes come from a dependency the attendee adds during the exercise and an import of them would not compile — the IDE adds imports as the attendee writes |
+| `workshop/…` | the **skeleton** the attendee fills in: same file, bodies replaced by a `// java-NN` / `// quarkus-NN` / `// spring-NN` marker and a TODO comment. JBang skeletons keep the solution's imports; Quarkus and Spring AI skeletons carry only the imports of the code they already contain (a logger field, a pre-filled class body), never those of the code the attendee writes, because some classes come from a dependency the attendee adds during the exercise and an import of them would not compile — the IDE adds imports as the attendee writes |
 | `solutions/…` | the **complete, working** code |
 
 ```
 workshop/chatbot/java/java-langchain4j/   ←→  solutions/chatbot/java/java-langchain4j/   (JBang scripts)
 workshop/chatbot/java/java-quarkus/       ←→  solutions/chatbot/java/java-quarkus/       (Maven module)
+workshop/chatbot/java/java-spring-ai/     ←→  solutions/chatbot/java/java-spring-ai/     (Maven module)
 ```
 
 **A code change lands in three places, not one:**
 
 1. the **solution** file,
-2. the matching **skeleton** file (keep the `// java-NN` / `// quarkus-NN` marker and the TODO comment intact — they are the attendee's roadmap),
+2. the matching **skeleton** file (keep the `// java-NN` / `// quarkus-NN` / `// spring-NN` marker and the TODO comment intact — they are the attendee's roadmap),
 3. the **snippet** that hands out that exact code as the level-3 hint.
 
 Plus the **README** whenever it quotes the code, a version number, or a console output.
@@ -29,7 +30,7 @@ Forgetting one of the three is the recurring failure mode here: attendees hit a 
 
 ### Markers
 
-`// java-NN` (LangChain4j track) and `// quarkus-NN` (Quarkus track) are the join key between skeleton, snippet prefix, and README hint. They are sequential and referenced by name in the READMEs ("Type `quarkus-17` and press Tab"). **Never renumber them** — renumbering silently invalidates every README reference. One deliberate exception: on 2026-11-24 the Quarkus markers were renumbered once, when the track was reordered to follow the LangChain4j track (simple → streaming → memory → RAG → tools → MCP → agents); skeletons, solutions, snippets and README were changed together. A second one on 2026-11-27, before the branch was pushed: `quarkus-51`…`quarkus-55` (agent loop and its REST resource) became `quarkus-53`…`quarkus-57` to make room for the `ImageLoader` and critique sequence steps of Module 7, which freed the two Module 8 markers of the removed `GenerateImageSequence`, so Module 8 kept `quarkus-58`…`quarkus-62`. Refer to a snippet by its stable name suffix (`quarkus-NN-dep-mcp`) rather than its number in prose outside the README.
+`// java-NN` (LangChain4j track), `// quarkus-NN` (Quarkus track) and `// spring-NN` (Spring AI track) are the join key between skeleton, snippet prefix, and README hint. They are sequential and referenced by name in the READMEs ("Type `quarkus-17` and press Tab"). **Never renumber them** — renumbering silently invalidates every README reference. One deliberate exception: on 2026-11-24 the Quarkus markers were renumbered once, when the track was reordered to follow the LangChain4j track (simple → streaming → memory → RAG → tools → MCP → agents); skeletons, solutions, snippets and README were changed together. A second one on 2026-11-27, before the branch was pushed: `quarkus-51`…`quarkus-55` (agent loop and its REST resource) became `quarkus-53`…`quarkus-57` to make room for the `ImageLoader` and critique sequence steps of Module 7, which freed the two Module 8 markers of the removed `GenerateImageSequence`, so Module 8 kept `quarkus-58`…`quarkus-62`. Refer to a snippet by its stable name suffix (`quarkus-NN-dep-mcp`) rather than its number in prose outside the README.
 
 ### Deliberate divergences — do not "fix" these
 
@@ -106,12 +107,12 @@ Rules:
 One command, and it is the same one CI runs — keep it that way rather than growing a parallel set of manual steps:
 
 ```bash
-bin/preflight.sh                 # 18 JBang scripts + both Quarkus modules, ~35 s
-bin/preflight.sh --only jbang    # or --only quarkus, to narrow down
+bin/preflight.sh                 # 18 JBang scripts + the Quarkus and Spring AI modules
+bin/preflight.sh --only jbang    # or --only quarkus | spring, to narrow down
 bin/preflight.sh --verbose       # full build output instead of the failure excerpt
 ```
 
-It needs **no AI Endpoints token**: the Quarkus config is resolved with dummy values and nothing calls a model. It builds both the `workshop` skeletons and the `solutions`, uses `jbang build --fresh` so a stale cache cannot mask a break, and runs `mvn package` rather than `compile` because Quarkus augmentation happens at package time — that is where an incompatible extension surfaces. Exit code 0 or 1, so it drops straight into CI.
+It needs **no AI Endpoints token**: the Quarkus and Spring configs are resolved with dummy values and nothing calls a model. It builds both the `workshop` skeletons and the `solutions`, uses `jbang build --fresh` so a stale cache cannot mask a break, and runs `mvn package` rather than `compile` because Quarkus augmentation happens at package time — that is where an incompatible extension surfaces. On the Spring AI side, `package` runs the `@SpringBootTest` `contextLoads` test of both copies, which plays the same role: a missing bean or an unresolvable property fails there. Keep every Spring AI bean free of model calls at startup (lazy RAG ingestion, lazy MCP client), or this test would need a token. Exit code 0 or 1, so it drops straight into CI.
 
 `.github/workflows/preflight.yml` runs that same script on every push and pull request, on Java 25 (what the workshop requires and coder-server CDE provides) and Java 26 (what the maintainer runs locally). **Put new checks in the script, never in the workflow** — the workflow only provides the toolchain, which is what keeps local and CI results from drifting apart.
 
@@ -182,7 +183,8 @@ esac
 | LangChain4j (JBang) | `//DEPS` lines in each `*.java`. **Two version lines**: stable (`1.24.0`) for `langchain4j`/`langchain4j-open-ai`, beta (`1.24.0-beta34`) for `langchain4j-mcp`/`langchain4j-agentic`. The beta suffix increments independently and cannot be derived from the stable number. |
 | Quarkus + Quarkus LangChain4j | `quarkus.platform.version` in both `pom.xml`. The platform BOM pins the `quarkus-langchain4j` version, which in turn pins `dev.langchain4j` — do **not** override those independently. |
 | Quarkus MCP server | explicit `<version>` on `io.quarkiverse.mcp:quarkus-mcp-server-http` (solutions `pom.xml` + the `quarkus-NN-dep-mcp` snippet), bumped by hand. The platform does ship an `io.quarkus.platform:quarkus-mcp-server-bom` (2.0.4 in 3.40.1.2), but it is deliberately not imported: the explicit version stays ahead of it to get fixes the platform has not picked up yet (2.1.0, built on Quarkus 3.40.1.2: `server/discover` carries `serverInfo`, request-context fixes). Check that BOM before each bump and drop the explicit version once the platform catches up. |
-| Java | **25** is the minimum the workshop targets: `maven.compiler.release` in both `pom.xml`, `//JAVA 25+` in every chatbot JBang script, and the READMEs' prerequisites. Keep these three in sync. The devcontainer image deliberately ships a **newer** JDK (`sdk install java 27…-tem` in `.devcontainer/Dockerfile`, `JavaSE-27` in `devcontainer.json`): the code still compiles at release 25 on it, so do not "align" the image back to 25. When bumping the image JDK, check that the pinned `redhat.java` extension supports it (its `java.configuration.runtimes` must accept the `JavaSE-NN` name). |
+| Spring Boot + Spring AI | the `spring-boot-starter-parent` version and the `spring-ai.version` property (which imports `spring-ai-bom`) in both Spring AI `pom.xml`. Spring AI 2.1 requires Spring Boot 4.2: bump them together, as the Spring AI release notes ask. The Spring Boot version is also quoted in the `:: Spring Boot ::` banner and the Spring Initializr command of `workshop/chatbot/java/java-spring-ai/README.md`. |
+| Java | **25** is the minimum the workshop targets: `maven.compiler.release` in both Quarkus `pom.xml`, `java.version` in both Spring AI `pom.xml`, `//JAVA 25+` in every chatbot JBang script, and the READMEs' prerequisites. Keep these three in sync. The devcontainer image deliberately ships a **newer** JDK (`sdk install java 27…-tem` in `.devcontainer/Dockerfile`, `JavaSE-27` in `devcontainer.json`): the code still compiles at release 25 on it, so do not "align" the image back to 25. When bumping the image JDK, check that the pinned `redhat.java` extension supports it (its `java.configuration.runtimes` must accept the `JavaSE-NN` name). |
 
 The chatbot scripts genuinely need 25, not just as a preference: `ImageGeneratorAgent` and `ImageGeneratorSupervisor` are compact source files (top-level `void main()`) and use `IO.println` (JEP 512, final in 25). `//JAVA 25+` is a JDK *selector*, not a hard gate — with it, JBang picks or downloads a 25+ JDK when the ambient one is older, which is what makes the scripts work on an attendee's Java 21 machine. An explicit `jbang --java 21` still overrides it. Use the `25+` form, never bare `//JAVA 25`, which pins to exactly 25 and would ignore a newer local JDK.
 

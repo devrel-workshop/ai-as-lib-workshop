@@ -25,7 +25,7 @@
         "workbench.editorAssociations": {
           "*.md": "vscode.markdown.preview.editor"
         },
-        // list the workshop snippets (java-NN / quarkus-NN) above the language completions
+        // list the workshop snippets (java-NN / quarkus-NN / spring-NN) above the language completions
         "editor.snippetSuggestions": "top",
         // activate the icon theme installed above (installing it alone does not switch to it)
         "workbench.iconTheme": "vscode-icons",
@@ -46,7 +46,7 @@
   "forwardPorts": [8080, 5005, 7860],
   "portsAttributes": {
     "8080": {
-      "label": "Quarkus Application",
+      "label": "Quarkus or Spring Boot Application",
       "onAutoForward": "notify"
     },
     "5005": {

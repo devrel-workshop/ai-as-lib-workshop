@@ -2,13 +2,13 @@
 #
 # Preflight checks for the chatbot workshop.
 #
-# Compiles every JBang script and builds both Quarkus modules, in the workshop
-# (skeleton) and solutions (complete) trees. Catches what a version bump, a Java
-# level change or a bad dependency breaks, before a rehearsal does.
+# Compiles every JBang script and builds the Quarkus and Spring AI modules, in
+# the workshop (skeleton) and solutions (complete) trees. Catches what a version
+# bump, a Java level change or a bad dependency breaks, before a rehearsal does.
 #
-# No AI Endpoints token is needed: the Quarkus config is resolved with dummy
-# values, and nothing here calls a model. Run it locally before a session, or
-# from CI on every push.
+# No AI Endpoints token is needed: the Quarkus and Spring configs are resolved
+# with dummy values, and nothing here calls a model. Run it locally before a
+# session, or from CI on every push.
 #
 # The audio module is out of scope, as everywhere else in this repository.
 #
@@ -16,6 +16,7 @@
 #   bin/preflight.sh                 # everything
 #   bin/preflight.sh --only jbang    # JBang scripts only
 #   bin/preflight.sh --only quarkus  # Quarkus modules only
+#   bin/preflight.sh --only spring   # Spring AI modules only
 #   bin/preflight.sh --verbose       # stream build output instead of hiding it
 #
 # Exit code: 0 if every check passed, 1 otherwise.
@@ -32,10 +33,10 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --only)
       shift
-      [ $# -gt 0 ] || { echo "--only needs a value: jbang or quarkus" >&2; exit 2; }
+      [ $# -gt 0 ] || { echo "--only needs a value: jbang, quarkus or spring" >&2; exit 2; }
       case "$1" in
-        jbang|quarkus) ONLY="$1" ;;
-        *) echo "--only accepts 'jbang' or 'quarkus', got '$1'" >&2; exit 2 ;;
+        jbang|quarkus|spring) ONLY="$1" ;;
+        *) echo "--only accepts 'jbang', 'quarkus' or 'spring', got '$1'" >&2; exit 2 ;;
       esac
       ;;
     --verbose|-v) VERBOSE=1 ;;
@@ -49,7 +50,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# Dummy values: the Quarkus config interpolates these at startup, and an
+# Dummy values: the Quarkus and Spring configs interpolate these at startup, and an
 # unresolvable property fails the build for the wrong reason. Never put a real
 # token here — nothing in this script talks to a model.
 export OVH_AI_ENDPOINTS_MODEL_URL="https://example.invalid/v1"
@@ -62,8 +63,8 @@ export OVH_AI_ENDPOINTS_SD_URL="https://example.invalid/api/text2image"
 # Extending it:
 #   - A new JBang script in a directory already listed in JBANG_DIRS needs
 #     nothing: the glob below picks it up on the next run.
-#   - A new directory or Maven module: add its path to JBANG_DIRS or
-#     QUARKUS_DIRS. Add both the workshop and the solutions copy, or the
+#   - A new directory or Maven module: add its path to JBANG_DIRS,
+#     QUARKUS_DIRS or SPRING_DIRS. Add both the workshop and the solutions copy, or the
 #     skeleton silently stops being checked.
 #   - Anything that needs an API token does NOT belong here. Put it in
 #     bin/e2e.sh: preflight must stay runnable without a credential, which is
@@ -76,6 +77,10 @@ JBANG_DIRS=(
 QUARKUS_DIRS=(
   "workshop/chatbot/java/java-quarkus"
   "solutions/chatbot/java/java-quarkus"
+)
+SPRING_DIRS=(
+  "workshop/chatbot/java/java-spring-ai"
+  "solutions/chatbot/java/java-spring-ai"
 )
 
 LOG_DIR="$(mktemp -d)"
@@ -163,6 +168,16 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ]; then
   echo
 fi
 
+if [ "$ONLY" = "all" ] || [ "$ONLY" = "spring" ]; then
+  require mvn "install Maven 3.9.x from https://maven.apache.org/download.cgi"
+  echo "${C_B}Spring AI modules${C_0} ${C_DIM}(package: runs the context-loading test)${C_0}"
+  for dir in "${SPRING_DIRS[@]}"; do
+    run "$dir" "mvn-$(echo "$dir" | tr '/' '-')" \
+      mvn -B -f "$dir/pom.xml" clean package
+  done
+  echo
+fi
+
 TOTAL=$((PASSED + FAILED))
 if [ "$TOTAL" -eq 0 ]; then
   echo "${C_KO}Nothing ran — check --only${C_0}"
@@ -177,6 +192,6 @@ fi
 echo "${C_KO}${C_B}$FAILED of $TOTAL checks failed:${C_0}"
 for name in "${FAILED_NAMES[@]}"; do echo "  ${C_KO}- $name${C_0}"; done
 echo
-echo "Re-run a single area with --only jbang | --only quarkus, and add --verbose"
+echo "Re-run a single area with --only jbang | quarkus | spring, and add --verbose"
 echo "to see full build output."
 exit 1
