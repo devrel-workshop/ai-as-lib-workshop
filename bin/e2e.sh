@@ -23,14 +23,18 @@
 # The audio module is out of scope, as everywhere else in this repository.
 #
 # Usage:
-#   bin/e2e.sh                     # chatbot + image + quarkus + mcp
+#   bin/e2e.sh                     # chatbot + image + quarkus + mcp + spring
 #   bin/e2e.sh --only chatbot      # simple, streaming, memory, rag
 #   bin/e2e.sh --only image        # image generation via tool calling
-#   bin/e2e.sh --only quarkus      # the REST endpoints
+#   bin/e2e.sh --only quarkus      # the Quarkus REST endpoints
 #   bin/e2e.sh --only mcp          # Quarkus MCP server + Quarkus and JBang MCP clients
+#   bin/e2e.sh --only spring       # the Spring AI REST endpoints, its MCP server + Spring and JBang MCP clients
 #   bin/e2e.sh --with-agentic      # also the agent loop and supervisor (slow, costly)
 #   bin/e2e.sh --dry-run           # list what would run, call nothing
 #   bin/e2e.sh --verbose           # show each script's output
+#
+# The Quarkus and Spring AI applications listen on port 8080, one after the
+# other; set E2E_PORT to use another port, for example when 8080 is taken.
 #
 # Exit code: 0 if every check passed, 1 otherwise.
 
@@ -41,6 +45,9 @@ cd "$REPO_ROOT"
 
 L4J_DIR="solutions/chatbot/java/java-langchain4j"
 QK_DIR="solutions/chatbot/java/java-quarkus"
+SP_DIR="solutions/chatbot/java/java-spring-ai"
+PORT="${E2E_PORT:-8080}"
+BASE_URL="http://localhost:$PORT"
 
 ONLY="all"
 WITH_AGENTIC=0
@@ -53,8 +60,8 @@ while [ $# -gt 0 ]; do
       shift
       [ $# -gt 0 ] || { echo "--only needs a value" >&2; exit 2; }
       case "$1" in
-        chatbot|image|quarkus|mcp) ONLY="$1" ;;
-        *) echo "--only accepts chatbot | image | quarkus | mcp, got '$1'" >&2; exit 2 ;;
+        chatbot|image|quarkus|mcp|spring) ONLY="$1" ;;
+        *) echo "--only accepts chatbot | image | quarkus | mcp | spring, got '$1'" >&2; exit 2 ;;
       esac
       ;;
     --with-agentic) WITH_AGENTIC=1 ;;
@@ -344,31 +351,40 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "image" ]; then
   echo
 fi
 
-# ------------------------------------------------------- quarkus + mcp server
+# ----------------------------------------------------- applications (REST + MCP)
 
-start_quarkus() {
-  local log="$LOG_DIR/quarkus-server.log"
-  # A server already on 8080 is not ours and its configuration is unknown — it
-  # may hold a dummy token from a preflight run, which would make these checks
-  # report a tool-call failure that is really a stale process.
-  if curl -sf -o /dev/null "http://localhost:8080/hello" 2>/dev/null; then
-    echo "${C_KO}Something is already listening on port 8080.${C_0}"
-    echo "  These checks must own the server. Stop it first:"
-    echo "    pkill -f quarkus-run.jar"
+# The Quarkus and Spring AI applications expose the same /chatbot endpoints and
+# the same MCP tool, so one set of functions checks both. Each application runs
+# from its solutions directory, where its tools write generated-image.jpeg.
+
+SERVER_LOG=""
+
+# start_app <label> <dir> <command...>: builds the application, starts it in
+# the background and waits for /hello.
+start_app() {
+  local label="$1" dir="$2"; shift 2
+  local log="$LOG_DIR/$label-server.log"
+  SERVER_LOG="$log"
+  # A server already on the port is not ours and its configuration is unknown:
+  # it may hold a dummy token from a preflight run, which would make these
+  # checks report a tool-call failure that is really a stale process.
+  if curl -sf -o /dev/null "$BASE_URL/hello" 2>/dev/null; then
+    echo "${C_KO}Something is already listening on port $PORT.${C_0}"
+    echo "  These checks must own the server: stop it first, or set E2E_PORT."
     return 1
   fi
-  ( cd "$QK_DIR" && mvn -B -q clean package -DskipTests ) >"$LOG_DIR/quarkus-build.log" 2>&1 || {
-    echo "${C_KO}Quarkus build failed — run bin/preflight.sh first${C_0}"
-    tail -10 "$LOG_DIR/quarkus-build.log" | sed 's/^/      /'
+  ( cd "$dir" && mvn -B -q clean package -DskipTests ) >"$LOG_DIR/$label-build.log" 2>&1 || {
+    echo "${C_KO}$label build failed — run bin/preflight.sh first${C_0}"
+    tail -10 "$LOG_DIR/$label-build.log" | sed 's/^/      /'
     return 1
   }
   # exec, so $! is the JVM itself: without it $! is the subshell and the kill
-  # in stop_quarkus leaves an orphaned server holding port 8080.
-  ( cd "$QK_DIR" && exec java -jar target/quarkus-app/quarkus-run.jar ) >"$log" 2>&1 &
+  # in stop_app leaves an orphaned server holding the port.
+  ( cd "$dir" && exec "$@" ) >"$log" 2>&1 &
   SERVER_PID=$!
   local i
-  for i in $(seq 1 45); do
-    curl -sf -o /dev/null "http://localhost:8080/hello" 2>/dev/null && return 0
+  for i in $(seq 1 60); do
+    curl -sf -o /dev/null "$BASE_URL/hello" 2>/dev/null && return 0
     kill -0 "$SERVER_PID" 2>/dev/null || { echo "${C_KO}server died${C_0}"; tail -10 "$log" | sed 's/^/      /'; return 1; }
     perl -e 'select undef, undef, undef, 1'
   done
@@ -376,9 +392,9 @@ start_quarkus() {
 }
 
 # Waits for the JVM to actually be gone. Without this, two runs back to back
-# race: the second one sees port 8080 still held by the first one shutting down
+# race: the second one sees the port still held by the first one shutting down
 # and refuses to start.
-stop_quarkus() {
+stop_app() {
   [ -n "$SERVER_PID" ] || return 0
   kill "$SERVER_PID" 2>/dev/null
   local i
@@ -390,135 +406,176 @@ stop_quarkus() {
   SERVER_PID=""
 }
 
-if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
-  echo "${C_B}Quarkus${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
-  if [ "$DRY_RUN" -eq 1 ]; then
-    for e in simple advanced memory rag image mcp; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+# dry_run_app <with-rest> <with-mcp>: the hand-written listing of the checks
+# below, for --dry-run.
+dry_run_app() {
+  local e
+  if [ "$1" -eq 1 ]; then
+    for e in simple advanced memory rag image; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
     if [ "$WITH_AGENTIC" -eq 1 ]; then
       announce "POST /chatbot/agent"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
       announce "POST /chatbot/supervisor"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     fi
-    announce "MCP tools/list + tool call"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+  fi
+  if [ "$2" -eq 1 ]; then
+    announce "POST /chatbot/mcp"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+    announce "ImageGenerationMCPChatbot"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+  fi
+}
+
+# check_app_rest <dir> <rag-document> <critique-log-pattern>: the REST
+# endpoints of the running application. The pattern is the server log line
+# that proves the supervisor called the critic.
+check_app_rest() {
+  local dir="$1" rag_doc="$2" critique_pattern="$3"
+  local e body code img fact score critiques
+  for e in simple advanced memory; do
+    announce "POST /chatbot/$e"
+    body="$LOG_DIR/ep-$e.txt"
+    code=$(with_timeout 180 curl -s -o "$body" -w '%{http_code}' -X POST \
+             "$BASE_URL/chatbot/$e" \
+             -H 'Content-Type: text/plain' \
+             -d 'What is the capital of France?')
+    if [ "$code" != "200" ]; then fail "POST /chatbot/$e" "HTTP $code" "$body"
+    elif [ "$(wc -c <"$body" | tr -d ' ')" -lt 20 ]; then fail "POST /chatbot/$e" "empty answer (check max-completion-tokens for a reasoning model)" "$body"
+    else pass "HTTP 200, $(wc -c <"$body" | tr -d ' ') bytes"; fi
+  done
+
+  # RAG: the same uninventable-fact assertion as RAGChatbot, read from the
+  # document the application indexes. The robot marker is prepended because
+  # rag_facts_in_answer only searches what follows it.
+  announce "POST /chatbot/rag"
+  body="$LOG_DIR/ep-rag.txt"
+  code=$(with_timeout 240 curl -s -o "$body.raw" -w '%{http_code}' -X POST \
+           "$BASE_URL/chatbot/rag" \
+           -H 'Content-Type: text/plain' \
+           -d 'What is J-Fall 2026 program?')
+  { echo "🤖"; cat "$body.raw" 2>/dev/null; } > "$body"
+  if [ "$code" != "200" ]; then fail "POST /chatbot/rag" "HTTP $code" "$body"
+  else
+    fact="$(rag_facts_in_answer "$rag_doc" "$body")"
+    case $? in
+      0) pass "answered from the indexed document (\"$fact\")" ;;
+      2) fail "POST /chatbot/rag" "no subject or speaker found in $rag_doc — check its headings" ;;
+      *) fail "POST /chatbot/rag" "no fact from the RAG file in the answer — retrieval may be broken" "$body" ;;
+    esac
+  fi
+
+  # Function calling: the image on disk is the proof the model called the
+  # local tool (the application runs from $dir, where the tool writes).
+  announce "POST /chatbot/image"
+  img="$dir/generated-image.jpeg"
+  rm -f "$img"
+  body="$LOG_DIR/ep-image.txt"
+  code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
+           "$BASE_URL/chatbot/image" \
+           -H 'Content-Type: text/plain' \
+           -d 'a red bicycle on a beach')
+  if [ "$code" != "200" ]; then fail "POST /chatbot/image" "HTTP $code" "$body"
+  elif is_image "$img"; then pass "tool call produced an image"
+  else fail "POST /chatbot/image" "no image — the model did not call the tool" "$body"; fi
+
+  if [ "$WITH_AGENTIC" -eq 1 ]; then
+    # Agent loop: the image on disk proves the ImageGenerator agent ran, and a
+    # numeric score in the answer proves the VisionCritic answered with a
+    # Critique the exit condition could read.
+    announce "POST /chatbot/agent"
+    rm -f "$img"
+    body="$LOG_DIR/ep-agent.txt"
+    code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
+             "$BASE_URL/chatbot/agent" \
+             -H 'Content-Type: text/plain' \
+             -d 'a red bicycle on a beach')
+    if [ "$code" != "200" ]; then fail "POST /chatbot/agent" "HTTP $code" "$body"
+    elif ! is_image "$img"; then fail "POST /chatbot/agent" "no image — the ImageGenerator agent did not run" "$body"
+    elif score=$(grep -oE 'Final score: [0-9.]+' "$body"); then pass "agent loop produced an image (${score#Final })"
+    else fail "POST /chatbot/agent" "no critic score in the answer — the VisionCritic did not answer" "$body"; fi
+
+    # Supervisor: the answer is prose written by the model, so assert on side
+    # effects instead — the image on disk proves the supervisor called
+    # generateImage, and the critique log lines prove it then called the critic.
+    announce "POST /chatbot/supervisor"
+    rm -f "$img"
+    body="$LOG_DIR/ep-supervisor.txt"
+    code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
+             "$BASE_URL/chatbot/supervisor" \
+             -H 'Content-Type: text/plain' \
+             -d 'a red bicycle on a beach')
+    critiques=$(grep -c "$critique_pattern" "$SERVER_LOG")
+    if [ "$code" != "200" ]; then fail "POST /chatbot/supervisor" "HTTP $code" "$body"
+    elif ! is_image "$img"; then fail "POST /chatbot/supervisor" "no image — the supervisor did not call generateImage" "$body"
+    elif [ "$critiques" -gt 0 ]; then pass "supervisor produced an image ($critiques critique call(s))"
+    else fail "POST /chatbot/supervisor" "no critique call in the server log — the supervisor never called the critic" "$body"; fi
+  else
+    announce "POST /chatbot/agent"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+    announce "POST /chatbot/supervisor"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+  fi
+}
+
+# check_app_mcp <dir>: the MCP client of the application, then the JBang MCP
+# client, both against the MCP server of the running application. The image
+# on disk, in $dir where the tool runs, is the proof the call went through the
+# protocol.
+check_app_mcp() {
+  local dir="$1" img="$1/generated-image.jpeg" body code rc
+  announce "POST /chatbot/mcp"
+  rm -f "$img"
+  body="$LOG_DIR/ep-mcp.txt"
+  code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
+           "$BASE_URL/chatbot/mcp" \
+           -H 'Content-Type: text/plain' \
+           -d 'a red bicycle on a beach')
+  if [ "$code" != "200" ]; then fail "POST /chatbot/mcp" "HTTP $code" "$body"
+  elif is_image "$img"; then pass "MCP client tool call produced an image"
+  else fail "POST /chatbot/mcp" "no image via the application's MCP client — check its tools and the client URL" "$body"; fi
+
+  # Exercises the full chain: JBang MCP client -> MCP server -> tool -> Stable
+  # Diffusion.
+  rm -f "$img"
+  export MCP_SERVER_URL="$BASE_URL/mcp/"
+  run_script "ImageGenerationMCPChatbot" 420 $'a red bicycle on a beach\nexit\n' "ImageGenerationMCPChatbot.java"
+  rc=$?
+  if [ $rc -ne 3 ]; then
+    if is_image "$img"; then pass "MCP tool call produced an image"
+    else fail "ImageGenerationMCPChatbot" "no image via MCP — protocol or tool call failed" "$LAST_LOG"; fi
+  fi
+}
+
+# --------------------------------------------------------- quarkus + mcp server
+
+if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
+  echo "${C_B}Quarkus${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
+  with_rest=1; with_mcp=1
+  [ "$ONLY" = "mcp" ] && with_rest=0
+  [ "$ONLY" = "quarkus" ] && with_mcp=0
+  if [ "$DRY_RUN" -eq 1 ]; then
+    dry_run_app "$with_rest" "$with_mcp"
     echo
-  elif start_quarkus; then
-    if [ "$ONLY" != "mcp" ]; then
-      for e in simple advanced memory; do
-        announce "POST /chatbot/$e"
-        body="$LOG_DIR/ep-$e.txt"
-        code=$(with_timeout 180 curl -s -o "$body" -w '%{http_code}' -X POST \
-                 "http://localhost:8080/chatbot/$e" \
-                 -H 'Content-Type: text/plain' \
-                 -d 'What is the capital of France?')
-        if [ "$code" != "200" ]; then fail "POST /chatbot/$e" "HTTP $code" "$body"
-        elif [ "$(wc -c <"$body" | tr -d ' ')" -lt 20 ]; then fail "POST /chatbot/$e" "empty answer (check max-completion-tokens for a reasoning model)" "$body"
-        else pass "HTTP 200, $(wc -c <"$body" | tr -d ' ') bytes"; fi
-      done
-
-      # RAG: the same uninventable-fact assertion as RAGChatbot, read from the
-      # document the Quarkus module indexes. The robot marker is prepended
-      # because rag_facts_in_answer only searches what follows it.
-      announce "POST /chatbot/rag"
-      body="$LOG_DIR/ep-rag.txt"
-      code=$(with_timeout 240 curl -s -o "$body.raw" -w '%{http_code}' -X POST \
-               "http://localhost:8080/chatbot/rag" \
-               -H 'Content-Type: text/plain' \
-               -d 'What is J-Fall 2026 program?')
-      { echo "🤖"; cat "$body.raw" 2>/dev/null; } > "$body"
-      if [ "$code" != "200" ]; then fail "POST /chatbot/rag" "HTTP $code" "$body"
-      else
-        fact="$(rag_facts_in_answer "$QK_DIR/src/main/resources/rag/conference-information-talk-01.md" "$body")"
-        case $? in
-          0) pass "answered from the indexed document (\"$fact\")" ;;
-          2) fail "POST /chatbot/rag" "no subject or speaker found in the Quarkus RAG document — check its headings" ;;
-          *) fail "POST /chatbot/rag" "no fact from the RAG file in the answer — retrieval may be broken" "$body" ;;
-        esac
-      fi
-
-      # Function calling: the image on disk is the proof the model called the
-      # local @Tool (the Quarkus app runs from $QK_DIR, where the tool writes).
-      announce "POST /chatbot/image"
-      img="$QK_DIR/generated-image.jpeg"
-      rm -f "$img"
-      body="$LOG_DIR/ep-image.txt"
-      code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
-               "http://localhost:8080/chatbot/image" \
-               -H 'Content-Type: text/plain' \
-               -d 'a red bicycle on a beach')
-      if [ "$code" != "200" ]; then fail "POST /chatbot/image" "HTTP $code" "$body"
-      elif is_image "$img"; then pass "tool call produced an image"
-      else fail "POST /chatbot/image" "no image — the model did not call the tool" "$body"; fi
-
-      # Agent loop: the image on disk proves the ImageGenerator agent ran, and a
-      # numeric score in the answer proves the VisionCritic answered with a
-      # Critique the exit condition could read.
-      if [ "$WITH_AGENTIC" -eq 1 ]; then
-        announce "POST /chatbot/agent"
-        img="$QK_DIR/generated-image.jpeg"
-        rm -f "$img"
-        body="$LOG_DIR/ep-agent.txt"
-        code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
-                 "http://localhost:8080/chatbot/agent" \
-                 -H 'Content-Type: text/plain' \
-                 -d 'a red bicycle on a beach')
-        if [ "$code" != "200" ]; then fail "POST /chatbot/agent" "HTTP $code" "$body"
-        elif ! is_image "$img"; then fail "POST /chatbot/agent" "no image — the ImageGenerator agent did not run" "$body"
-        elif score=$(grep -oE 'Final score: [0-9.]+' "$body"); then pass "agent loop produced an image (${score#Final })"
-        else fail "POST /chatbot/agent" "no critic score in the answer — the VisionCritic did not answer" "$body"; fi
-
-        # Supervisor: the answer is prose written by the model, so assert on side
-        # effects instead — the image on disk proves the supervisor called
-        # generateImage, and the planner's "Agent Invocation" log lines prove it
-        # then called the critique sequence.
-        announce "POST /chatbot/supervisor"
-        rm -f "$img"
-        body="$LOG_DIR/ep-supervisor.txt"
-        code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
-                 "http://localhost:8080/chatbot/supervisor" \
-                 -H 'Content-Type: text/plain' \
-                 -d 'a red bicycle on a beach')
-        critiques=$(grep -c "agentName='critique" "$LOG_DIR/quarkus-server.log")
-        if [ "$code" != "200" ]; then fail "POST /chatbot/supervisor" "HTTP $code" "$body"
-        elif ! is_image "$img"; then fail "POST /chatbot/supervisor" "no image — the supervisor did not call generateImage" "$body"
-        elif [ "$critiques" -gt 0 ]; then pass "supervisor produced an image ($critiques critique call(s))"
-        else fail "POST /chatbot/supervisor" "no critique call in the server log — the supervisor never called the critic" "$body"; fi
-      else
-        announce "POST /chatbot/agent"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
-        announce "POST /chatbot/supervisor"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
-      fi
-    fi
-
-    if [ "$ONLY" = "all" ] || [ "$ONLY" = "mcp" ]; then
-      # Quarkus MCP client: the AI service gets generateImage from the MCP
-      # server of the same application (@McpToolBox), not from ImageGenTools.
-      # The image on disk is the proof the call went through the protocol.
-      announce "POST /chatbot/mcp"
-      img="$QK_DIR/generated-image.jpeg"
-      rm -f "$img"
-      body="$LOG_DIR/ep-mcp.txt"
-      code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
-               "http://localhost:8080/chatbot/mcp" \
-               -H 'Content-Type: text/plain' \
-               -d 'a red bicycle on a beach')
-      if [ "$code" != "200" ]; then fail "POST /chatbot/mcp" "HTTP $code" "$body"
-      elif is_image "$img"; then pass "MCP client tool call produced an image"
-      else fail "POST /chatbot/mcp" "no image via the Quarkus MCP client — check @McpToolBox and the client URL" "$body"; fi
-
-      # Exercises the full chain: JBang MCP client -> Quarkus MCP server -> tool
-      # -> Stable Diffusion. The image on disk is the proof it went through.
-      export MCP_SERVER_URL="${MCP_SERVER_URL:-http://localhost:8080/mcp/}"
-      img="$QK_DIR/generated-image.jpeg"
-      rm -f "$img"
-      run_script "ImageGenerationMCPChatbot" 420 $'a red bicycle on a beach\nexit\n' "ImageGenerationMCPChatbot.java"
-      rc=$?
-      if [ $rc -ne 3 ]; then
-        if is_image "$img"; then pass "MCP tool call produced an image"
-        else fail "ImageGenerationMCPChatbot" "no image via MCP — protocol or tool call failed" "$LAST_LOG"; fi
-      fi
-    fi
-    stop_quarkus
+  elif export QUARKUS_HTTP_PORT="$PORT" && start_app quarkus "$QK_DIR" java -jar target/quarkus-app/quarkus-run.jar; then
+    [ "$with_rest" -eq 1 ] && check_app_rest "$QK_DIR" "$QK_DIR/src/main/resources/rag/conference-information-talk-01.md" "agentName='critique"
+    [ "$with_mcp" -eq 1 ] && check_app_mcp "$QK_DIR"
+    stop_app
     echo
   else
     fail "Quarkus" "could not start the application"
+    echo
+  fi
+fi
+
+# ------------------------------------------------------ spring ai + mcp server
+
+if [ "$ONLY" = "all" ] || [ "$ONLY" = "spring" ]; then
+  echo "${C_B}Spring AI${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    dry_run_app 1 1
+    echo
+  elif start_app spring "$SP_DIR" java -jar target/java-spring-ai-1.0.0-SNAPSHOT.jar --server.port="$PORT"; then
+    check_app_rest "$SP_DIR" "$SP_DIR/src/main/resources/rag/conference-information-talk-01.md" "Supervisor calls critique"
+    check_app_mcp "$SP_DIR"
+    stop_app
+    echo
+  else
+    fail "Spring AI" "could not start the application"
     echo
   fi
 fi

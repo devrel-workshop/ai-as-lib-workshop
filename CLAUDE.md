@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Workshop teaching Java developers to use AI models, built around OVHcloud AI Endpoints.
-Three technology tracks: **JBang + LangChain4j** (scripts), **Quarkus + Quarkus LangChain4j** (Maven app) and **Spring Boot + Spring AI** (Maven app, being built module by module on the `spring-ai` branch).
+Three technology tracks: **JBang + LangChain4j** (scripts), **Quarkus + Quarkus LangChain4j** (Maven app) and **Spring Boot + Spring AI** (Maven app).
 
 ## The mirror structure — the single most important rule
 
@@ -126,8 +126,9 @@ When touching a run script's environment, `source bin/set-env-variables.sh` firs
 **A green preflight never proves the workshop works.** The exercises depend on the model answering, retrieving, remembering and calling tools, and no build checks any of that. That is what `bin/e2e.sh` is for:
 
 ```bash
-bin/e2e.sh                    # chatbot + image + quarkus + mcp, ~5 min
-bin/e2e.sh --only chatbot     # or image | quarkus | mcp
+bin/e2e.sh                    # chatbot + image + quarkus + mcp + spring
+bin/e2e.sh --only chatbot     # or image | quarkus | mcp | spring
+E2E_PORT=8090 bin/e2e.sh      # the applications listen on 8080 by default; use another port when it is taken
 bin/e2e.sh --with-agentic     # also the agent loop and supervisor (slow, costly)
 bin/e2e.sh --dry-run          # list what would run, call nothing
 ```
@@ -142,8 +143,8 @@ Its assertions are on side effects and on facts a model could not invent, never 
 | memory | the name from the first turn comes back in the second | chat memory is not wired |
 | RAG | the answer quotes a fact read at run time from the indexed markdown — the talk subject (`Subject`/`Sujet` section), or a speaker or their company (`Speakers`/`Intervenants`, one per line or several separated by ` - `) — so the check follows the file when it is rewritten. The room is deliberately not a fact: "Room Hands-on labs" let a no-retrieval answer ("hands-on projects") pass | retrieval is not happening, or the file's headings were renamed (reported separately) |
 | image, MCP | a file with real PNG/JPEG magic bytes appears on disk | the model did not call the tool |
-| agent loop (`--with-agentic`) | an image on disk, and `Final score: N` in the answer | the image: `ImageGenerator` did not run; the score: the `critique` sequence (`ImageLoader` → `VisionCritic`) did not answer |
-| supervisor (`--with-agentic`) | an image on disk, and at least one `agentName='critique` planner line in the server log (the answer is prose, so it is not asserted) | the supervisor did not call `generateImage`, or never called the critic — usually the `WORKFLOW` context or `maxAgentsInvocations` |
+| agent loop (`--with-agentic`) | an image on disk, and `Final score: N` in the answer | the image: `ImageGenerator` did not run; the score: the critic did not answer (Quarkus: the `critique` sequence, `ImageLoader` → `VisionCritic`; Spring AI: `VisionCritic`) |
+| supervisor (`--with-agentic`) | an image on disk, and at least one critique line in the server log — Quarkus: an `agentName='critique` planner line; Spring AI: a `Supervisor calls critique` line of `SupervisorTools` (the answer is prose, so it is not asserted) | the supervisor did not call `generateImage`, or never called the critic — usually the `WORKFLOW` context, `maxAgentsInvocations` (Quarkus) or `spring.ai.tools.limits.max-total-tool-calls` (Spring AI) |
 
 Assert on the *answer*, never on the size of the whole log: a log-size threshold sits inside the normal length variance of a short answer and flakes. When adding a check, prove it can fail — disable the feature it covers and confirm it goes red.
 
@@ -153,7 +154,7 @@ A red e2e is usually the service, not the code: check the model is still in the 
 
 **A new JBang script in an existing track directory needs nothing.** `bin/preflight.sh` globs `*.java` in each of its `JBANG_DIRS`, so the compile check picks it up on the next run. Verify with `bin/preflight.sh --only jbang` and count the lines.
 
-**A new directory or Maven module** does need wiring: add its path to `JBANG_DIRS` or `QUARKUS_DIRS` at the top of `bin/preflight.sh`. Both arrays list the `workshop` and the `solutions` copy — add both, or the skeleton stops being checked.
+**A new directory or Maven module** does need wiring: add its path to `JBANG_DIRS`, `QUARKUS_DIRS` or `SPRING_DIRS` at the top of `bin/preflight.sh`. Each array lists the `workshop` and the `solutions` copy — add both, or the skeleton stops being checked.
 
 **A new end-to-end check** goes in `bin/e2e.sh`, never in the workflow. Copy the nearest existing block and keep its shape:
 
@@ -175,7 +176,7 @@ esac
 3. **Assert on a side effect or an uninventable token, never on phrasing or log size.** For a script that generates an image, use the `check_image_producer` helper instead: it clears the file first and asserts real PNG/JPEG magic bytes, which is the only proof the model actually called the tool.
 4. **Prove the check can fail** before committing it: disable the feature it covers — comment out `.contentRetriever(...)`, drop `.chatMemory(...)` — and confirm it goes red with a useful message. A check never seen failing is decoration.
 
-**A new Quarkus endpoint** goes in the `for e in simple advanced memory` loop in the Quarkus block; a new group for `--only` needs three edits: the validation list in the argument parser, the block itself, and the `--dry-run` listing in that block, which is written out by hand and will otherwise under-report.
+**A new endpoint of the Quarkus and Spring AI applications** goes in `check_app_rest` (the `for e in simple advanced memory` loop for a plain answer) or `check_app_mcp`: both applications expose the same `/chatbot/*` endpoints and run these same functions, from `start_app <label> <dir> <command...>`, so a check added there covers both tracks — add the endpoint to both applications, or the other one goes red. Update `dry_run_app` too: the `--dry-run` listing is written out by hand and will otherwise under-report. A new group for `--only` needs three edits: the validation list in the argument parser, the block itself, and its `--dry-run` listing.
 
 **Anything needing a token belongs in `e2e.sh`, never in `preflight.sh`** — preflight must stay runnable with no credential, since that is what lets CI run it on every push.
 
