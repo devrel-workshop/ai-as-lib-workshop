@@ -2533,5 +2533,98 @@
     "description": "",
     "prefix": "spring-13",
     "scope": "java"
+  },
+  "spring-14-dep-session": {
+    "body": [
+      "\u003cdependency\u003e",
+      "  \u003cgroupId\u003eorg.springframework.ai\u003c/groupId\u003e",
+      "  \u003cartifactId\u003espring-ai-session-advisor\u003c/artifactId\u003e",
+      "\u003c/dependency\u003e",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-14",
+    "scope": "xml"
+  },
+  "spring-15-memory-service-annotation": {
+    "body": [
+      "@Service",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-15",
+    "scope": "java"
+  },
+  "spring-16-memory-chat-client": {
+    "body": [
+      "private final ChatClient chatClient;",
+      "",
+      "public AIMemoryService(ChatClient.Builder chatClientBuilder) {",
+      "  SessionService sessionService = DefaultSessionService.builder()",
+      "      .sessionRepository(InMemorySessionRepository.builder().build())",
+      "      .build();",
+      "  this.chatClient = chatClientBuilder",
+      "      .defaultSystem(\"You are a virtual assistant and your name is Nestor.\")",
+      "      .defaultAdvisors(SessionAdvisors.builder(sessionService).build())",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-16",
+    "scope": "java"
+  },
+  "spring-17-memory-ask-session": {
+    "body": [
+      "public Flux\u003cString\u003e askAQuestion(String question, String sessionId) {",
+      "  return chatClient.prompt()",
+      "      .user(user -\u003e user",
+      "          .text(\"Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.\")",
+      "          .param(\"question\", question))",
+      "      .advisors(SessionAdvisors.session(sessionId))",
+      "      .stream()",
+      "      .content();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-17",
+    "scope": "java"
+  },
+  "spring-18-memory-controller-annotations": {
+    "body": [
+      "@RestController",
+      "@RequestMapping(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-18",
+    "scope": "java"
+  },
+  "spring-19-memory-controller-injection": {
+    "body": [
+      "private final AIMemoryService aiMemoryService;",
+      "",
+      "public MemoryController(AIMemoryService aiMemoryService) {",
+      "  this.aiMemoryService = aiMemoryService;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-19",
+    "scope": "java"
+  },
+  "spring-20-memory-controller-ask": {
+    "body": [
+      "@PostMapping(\"memory\")",
+      "public Flux\u003cString\u003e ask(@RequestBody String question) {",
+      "  // Call the askAQuestion method of the AIMemoryService service, always in the same session",
+      "  return aiMemoryService.askAQuestion(question, \"user-one\");",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-20",
+    "scope": "java"
   }
 }

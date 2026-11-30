@@ -1660,6 +1660,85 @@ snippet spring-13:
       return aiAdvancedService.askAQuestion(question);
     }
 
+snippet spring-14:
+  name: "spring-14-dep-session"
+  prefix: "spring-14"
+  scope: "xml"
+  body: |
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-session-advisor</artifactId>
+    </dependency>
+
+snippet spring-15:
+  name: "spring-15-memory-service-annotation"
+  prefix: "spring-15"
+  scope: "java"
+  body: |
+    @Service
+
+snippet spring-16:
+  name: "spring-16-memory-chat-client"
+  prefix: "spring-16"
+  scope: "java"
+  body: |
+    private final ChatClient chatClient;
+
+    public AIMemoryService(ChatClient.Builder chatClientBuilder) {
+      SessionService sessionService = DefaultSessionService.builder()
+          .sessionRepository(InMemorySessionRepository.builder().build())
+          .build();
+      this.chatClient = chatClientBuilder
+          .defaultSystem("You are a virtual assistant and your name is Nestor.")
+          .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
+          .build();
+    }
+
+snippet spring-17:
+  name: "spring-17-memory-ask-session"
+  prefix: "spring-17"
+  scope: "java"
+  body: |
+    public Flux<String> askAQuestion(String question, String sessionId) {
+      return chatClient.prompt()
+          .user(user -> user
+              .text("Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.")
+              .param("question", question))
+          .advisors(SessionAdvisors.session(sessionId))
+          .stream()
+          .content();
+    }
+
+snippet spring-18:
+  name: "spring-18-memory-controller-annotations"
+  prefix: "spring-18"
+  scope: "java"
+  body: |
+    @RestController
+    @RequestMapping("/chatbot")
+
+snippet spring-19:
+  name: "spring-19-memory-controller-injection"
+  prefix: "spring-19"
+  scope: "java"
+  body: |
+    private final AIMemoryService aiMemoryService;
+
+    public MemoryController(AIMemoryService aiMemoryService) {
+      this.aiMemoryService = aiMemoryService;
+    }
+
+snippet spring-20:
+  name: "spring-20-memory-controller-ask"
+  prefix: "spring-20"
+  scope: "java"
+  body: |
+    @PostMapping("memory")
+    public Flux<String> ask(@RequestBody String question) {
+      // Call the askAQuestion method of the AIMemoryService service, always in the same session
+      return aiMemoryService.askAQuestion(question, "user-one");
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

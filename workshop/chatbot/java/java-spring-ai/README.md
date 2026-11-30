@@ -398,3 +398,173 @@ curl -N -X POST http://localhost:8080/chatbot/advanced \
 ✅ **Expected**: You should see the response appear progressively, word by word! The first words take a few seconds: a reasoning model thinks before it answers.
 
 ---
+
+## 🧠 Module 3: Memory Chatbot 🧠
+
+**Goal**: Create a chatbot that remembers previous messages in a conversation.
+
+### 🎯 Why Memory?
+
+Memory allows:
+- 💬 Multi-turn conversations
+- 🔄 Context retention across requests
+- 👤 Personalized interactions per user
+
+A model keeps nothing between two calls: the application has to send it the previous messages each time. Spring AI 2.1 does it with the **Session API**: a session stores the messages of a conversation, and session advisors add them to every prompt sent in that session.
+
+### 📝 Step 3.1: Add the Session API
+
+**File to edit**: [pom.xml](pom.xml)
+
+The Session API is a separate module of Spring AI: add it to the dependencies of the project.
+
+💡 **Hint**: Spring AI artifacts take their version from the Spring AI BOM already imported in the `pom.xml`, so the dependency needs no `<version>`.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The **Session API** is the conversation memory of Spring AI since 2.1: it replaces `ChatMemory` and its advisors, deprecated for removal in Spring AI 3.0. Its advisors module brings the session service, an in-memory session store, and the advisors that plug them into a `ChatClient`. Restart the application after the change: DevTools does not reload a new dependency.
+
+📖 **Documentation**:
+- [Spring AI Session API](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html)
+- [Spring AI 2.1.0 release announcement](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key dependency</summary>
+
+- `groupId`: `org.springframework.ai`
+- `artifactId`: `spring-ai-session-advisor`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-14` in your editor and press **Tab** to insert the Maven dependency block.
+
+</details>
+
+---
+
+### 📝 Step 3.2: Create the Memory AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIMemoryService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIMemoryService.java)
+
+Create a streaming service, like `AIAdvancedService`, with memory support.
+
+💡 **Key Concepts**:
+- `SessionService`: stores the sessions and their messages, here in memory (`InMemorySessionRepository`)
+- `SessionAdvisors`: the advisors that read the session history before the call and save the new messages after it
+- Session id: associates a conversation with a specific user
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+An **advisor** intercepts every call of a `ChatClient`, before and after the model. To add memory, you build a `SessionService` backed by an in-memory store, and you register the session advisors as default advisors of the `ChatClient`. Then each call says which session it belongs to: the advisors find the session, or create it on its first use, add its previous messages to the prompt, and save the question and the answer once the model has answered, also in streaming mode. There is no default session: a call without a session id fails, so two users never share a conversation by mistake.
+
+📖 **Documentation**:
+- [Spring AI Session API](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html)
+- [Spring AI Advisors](https://docs.spring.io/spring-ai/reference/api/advisors.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Service` on the class, and a `private final ChatClient chatClient` field set in the constructor, as in `AIAdvancedService`
+- In the constructor, build the session service: `DefaultSessionService.builder().sessionRepository(InMemorySessionRepository.builder().build()).build()`
+- Register the advisors on the builder, next to the system message: `.defaultAdvisors(SessionAdvisors.builder(sessionService).build())`
+- Method signature: `public Flux<String> askAQuestion(String question, String sessionId)`
+- In the call, between `.user(...)` and `.stream()`: `.advisors(SessionAdvisors.session(sessionId))`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-15` in your editor and press **Tab** to insert the class annotation, then `spring-16` for the `ChatClient` with its session advisors, and `spring-17` for the streaming method that runs in a session.
+
+</details>
+
+---
+
+### 📝 Step 3.3: Create the Memory REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/MemoryController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/MemoryController.java)
+
+Create a streaming endpoint that always talks in the same session.
+
+💡 **REST Endpoint**: `POST http://localhost:8080/chatbot/memory`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is very similar to `AdvancedController`. The only difference is the session id passed to the service: to keep it simple, every request uses the same one, `user-one`. In a real application, it would come from the authenticated user or from a conversation id sent by the client.
+
+📖 **Documentation**:
+- [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class
+- A `private final AIMemoryService aiMemoryService` field, set by the constructor
+- `@PostMapping("memory")` on the method: defines a `POST /chatbot/memory` endpoint
+- Method signature: `public Flux<String> ask(@RequestBody String question)`
+- Inside the method, call `aiMemoryService.askAQuestion(question, "user-one")`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-18` in your editor and press **Tab** to insert the class annotations, then `spring-19` for the service injection, and `spring-20` for the streaming POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 3.4: Test Your Memory Chatbot
+
+Run the test script:
+
+```bash
+./curl-memory-chatbot.sh
+```
+You should see:
+```bash
+💬: My name is Stéphane
+🤖: 
+Hello Stéphane! 👋  
+I’m Nestor, your virtual assistant. It’s great to meet you. How can I help you today?
+
+Press any key to continue
+
+💬: Do you remember my name?
+🤖: 
+Absolutely, Stéphane! I’ve got your name right here. How can I assist you today?
+```
+
+Or manually:
+
+```bash
+# First conversation
+curl -N -X POST http://localhost:8080/chatbot/memory \
+  -H "Content-Type: text/plain" \
+  -d "My name is Alice and I live in Paris"
+
+# Second conversation (AI remembers!)
+curl -N -X POST http://localhost:8080/chatbot/memory \
+  -H "Content-Type: text/plain" \
+  -d "Where do I live?"
+```
+
+✅ **Expected**: The AI remembers information from previous messages! Ask the same question to `/chatbot/advanced`: without a session, it cannot know.
+
+❌ **Common Issues**: The sessions live in memory: a restart of the application, including a DevTools restart after a change, starts again from an empty conversation.
+
+---
