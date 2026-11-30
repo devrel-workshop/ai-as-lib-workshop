@@ -2369,5 +2369,93 @@
     "description": "",
     "prefix": "quarkus-62",
     "scope": "java"
+  },
+  "spring-01-prop-chat-model": {
+    "body": [
+      "spring.ai.openai.chat.model=\\${OVH_AI_ENDPOINTS_MODEL_NAME}",
+      "spring.ai.openai.chat.temperature=0.2",
+      "spring.ai.openai.chat.max-completion-tokens=512",
+      "spring.ai.openai.timeout=60m",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-01",
+    "scope": ""
+  },
+  "spring-02-simple-service-annotation": {
+    "body": [
+      "@Service",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-02",
+    "scope": "java"
+  },
+  "spring-03-simple-chat-client": {
+    "body": [
+      "private final ChatClient chatClient;",
+      "",
+      "public AISimpleService(ChatClient.Builder chatClientBuilder) {",
+      "  this.chatClient = chatClientBuilder",
+      "      .defaultSystem(\"You are a virtual assistant and your name is Nestor.\")",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-03",
+    "scope": "java"
+  },
+  "spring-04-simple-ask": {
+    "body": [
+      "public String askAQuestion(String question) {",
+      "  return chatClient.prompt()",
+      "      .user(user -\u003e user",
+      "          .text(\"Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.\")",
+      "          .param(\"question\", question))",
+      "      .call()",
+      "      .content();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-04",
+    "scope": "java"
+  },
+  "spring-05-simple-controller-annotations": {
+    "body": [
+      "@RestController",
+      "@RequestMapping(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-05",
+    "scope": "java"
+  },
+  "spring-06-simple-controller-injection": {
+    "body": [
+      "private final AISimpleService aiSimpleService;",
+      "",
+      "public SimpleController(AISimpleService aiSimpleService) {",
+      "  this.aiSimpleService = aiSimpleService;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-06",
+    "scope": "java"
+  },
+  "spring-07-simple-controller-ask": {
+    "body": [
+      "@PostMapping(\"simple\")",
+      "public String ask(@RequestBody String question) {",
+      "  // Call the askAQuestion method of the AISimpleService service",
+      "  return aiSimpleService.askAQuestion(question);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-07",
+    "scope": "java"
   }
 }

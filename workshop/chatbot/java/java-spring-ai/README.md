@@ -110,3 +110,172 @@ This workshop provides **VS Code code snippets** as progressive hints to help yo
 > The exercise files only import what they already contain (some classes only exist once you add their dependency), so expect to add imports as you write the code.
 
 ---
+
+## 🤖 Module 1: Simple Chatbot 🤖
+
+**Goal**: Create a basic synchronous chatbot that answers questions using AI Endpoints.
+
+### 🎯 Architecture Overview
+
+```
+HTTP POST /chatbot/simple
+    ↓
+SimpleController (REST Controller)
+    ↓
+AISimpleService (Spring service with a ChatClient)
+    ↓
+OVHcloud AI Endpoints (OpenAI compatible Model)
+```
+
+### 📝 Step 1.1: Configure the Chat Model
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+The connection to AI Endpoints (base URL and access token) is already configured, see [Step 0](#-step-0-project-setup). Configure the chat model that the application uses.
+
+💡 **Hints**:
+- Use the environment variable `${OVH_AI_ENDPOINTS_MODEL_NAME}` for the model name
+- Set `max-completion-tokens` to 512
+- Set `temperature` to 0.2 for more deterministic responses
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The Spring AI OpenAI starter auto-configures a `ChatModel` bean from **application.properties**: AI Endpoints exposes an OpenAI-compatible API, so the OpenAI starter works with it. The chat model properties live under `spring.ai.openai.chat`: model name, temperature, max tokens. The timeout is shared by every model, under `spring.ai.openai`.
+
+📖 **Documentation**:
+- [Spring AI OpenAI Chat](https://docs.spring.io/spring-ai/reference/api/chat/openai-chat.html)
+- [Spring Boot externalized configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `spring.ai.openai.chat.model`: the model name
+- `spring.ai.openai.chat.temperature`: temperature (0.2)
+- `spring.ai.openai.chat.max-completion-tokens`: max completion tokens (512)
+- `spring.ai.openai.timeout`: timeout of the calls to AI Endpoints, as a duration (`60m`)
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-01` in your editor and press **Tab** to insert the chat model configuration.
+
+</details>
+
+---
+
+### 📝 Step 1.2: Create the AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AISimpleService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AISimpleService.java)
+
+Create a Spring service that handles the communication with the LLM:
+
+💡 **Key Concepts**:
+- `ChatClient`: the fluent API of Spring AI to send a prompt to a chat model
+- `ChatClient.Builder`: auto-configured by Spring AI, injected in your service to build a `ChatClient`
+- System message: sets the AI's role and behavior; user message: the prompt, templated with parameters
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+In Spring AI, you call a model through a **`ChatClient`**. Spring AI auto-configures a `ChatClient.Builder` bound to the chat model of Step 1.1: inject it in the constructor of a `@Service` class, set a default system message, and build the client once. Each call then starts with `prompt()`, adds the user message, and ends with `call().content()` to get the answer as a `String`. The user message is a template: `{question}` is replaced by the value of the `question` parameter.
+
+📖 **Documentation**:
+- [Spring AI ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
+- [Spring AI Prompts and templates](https://docs.spring.io/spring-ai/reference/api/prompt.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Service` on the class: Spring creates the bean and injects it where it is needed
+- A `private final ChatClient chatClient` field, set in the constructor from the injected `ChatClient.Builder` with `.defaultSystem("You are a virtual assistant and your name is Nestor.")` then `.build()`
+- The method signature: `public String askAQuestion(String question)`, returns a `String` (synchronous)
+- Inside the method: `chatClient.prompt()`, then `.user(user -> user.text("Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.").param("question", question))`, then `.call().content()`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-02` in your editor and press **Tab** to insert the class annotation, then `spring-03` for the `ChatClient` field and the constructor, and `spring-04` for the method that sends the question.
+
+</details>
+
+---
+
+### 📝 Step 1.3: Create the REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/SimpleController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/SimpleController.java)
+
+Create a REST endpoint that exposes the chatbot:
+
+💡 **REST Endpoint**: `POST http://localhost:8080/chatbot/simple`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+In Spring Boot, you expose HTTP endpoints with **Spring MVC** annotations on a controller class. You annotate the class with `@RestController` and `@RequestMapping` to define the base URL, inject your AI service through the constructor, and create a method annotated with `@PostMapping` to handle incoming requests.
+
+📖 **Documentation**:
+- [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
+- [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class: a REST controller whose endpoints start with `/chatbot`
+- A `private final AISimpleService aiSimpleService` field, set by the constructor: Spring injects the service
+- `@PostMapping("simple")` on the method: defines a `POST /chatbot/simple` endpoint
+- Method signature: `public String ask(@RequestBody String question)`: takes the question as the request body, returns the AI response as a `String`
+- Inside the method, call `aiSimpleService.askAQuestion(question)` and return the result
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-05` in your editor and press **Tab** to insert the class annotations, then `spring-06` for the service injection, and `spring-07` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 1.4: Test Your Simple Chatbot
+
+Run the test script:
+
+```bash
+./curl-simple-chatbot.sh
+```
+You should see:
+```bash
+💬: Can you tell me what OVHcloud is and what kind of products it offers?
+🤖: 
+Hello! I’m Nestor, your virtual assistant. Here’s a quick overview of **OVHcloud** and the range of products and services it offers.
+
+---
+
+## What is OVHcloud?
+...
+```
+
+Or manually:
+
+```bash
+curl -X POST http://localhost:8080/chatbot/simple \
+  -H "Content-Type: text/plain" \
+  -d "What is the capital of France?"
+```
+
+✅ **Expected**: You should receive an answer from the AI assistant named Nestor.
+❌ **Common Issues**: If the answer stops in the middle, or if you see nothing, check the parameters (model name or max tokens for example 😇)
+
+---

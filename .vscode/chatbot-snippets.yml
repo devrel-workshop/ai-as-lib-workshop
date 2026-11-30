@@ -1521,6 +1521,81 @@ snippet quarkus-62:
       return imageSupervisor.invoke(request, ImageSupervisor.WORKFLOW);
     }
 
+## java-spring-ai section
+
+snippet spring-01:
+  name: "spring-01-prop-chat-model"
+  prefix: "spring-01"
+  body: |
+    spring.ai.openai.chat.model=\${OVH_AI_ENDPOINTS_MODEL_NAME}
+    spring.ai.openai.chat.temperature=0.2
+    spring.ai.openai.chat.max-completion-tokens=512
+    spring.ai.openai.timeout=60m
+
+snippet spring-02:
+  name: "spring-02-simple-service-annotation"
+  prefix: "spring-02"
+  scope: "java"
+  body: |
+    @Service
+
+snippet spring-03:
+  name: "spring-03-simple-chat-client"
+  prefix: "spring-03"
+  scope: "java"
+  body: |
+    private final ChatClient chatClient;
+
+    public AISimpleService(ChatClient.Builder chatClientBuilder) {
+      this.chatClient = chatClientBuilder
+          .defaultSystem("You are a virtual assistant and your name is Nestor.")
+          .build();
+    }
+
+snippet spring-04:
+  name: "spring-04-simple-ask"
+  prefix: "spring-04"
+  scope: "java"
+  body: |
+    public String askAQuestion(String question) {
+      return chatClient.prompt()
+          .user(user -> user
+              .text("Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.")
+              .param("question", question))
+          .call()
+          .content();
+    }
+
+snippet spring-05:
+  name: "spring-05-simple-controller-annotations"
+  prefix: "spring-05"
+  scope: "java"
+  body: |
+    @RestController
+    @RequestMapping("/chatbot")
+
+snippet spring-06:
+  name: "spring-06-simple-controller-injection"
+  prefix: "spring-06"
+  scope: "java"
+  body: |
+    private final AISimpleService aiSimpleService;
+
+    public SimpleController(AISimpleService aiSimpleService) {
+      this.aiSimpleService = aiSimpleService;
+    }
+
+snippet spring-07:
+  name: "spring-07-simple-controller-ask"
+  prefix: "spring-07"
+  scope: "java"
+  body: |
+    @PostMapping("simple")
+    public String ask(@RequestBody String question) {
+      // Call the askAQuestion method of the AISimpleService service
+      return aiSimpleService.askAQuestion(question);
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"
