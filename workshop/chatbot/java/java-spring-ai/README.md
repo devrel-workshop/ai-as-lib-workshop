@@ -279,3 +279,122 @@ curl -X POST http://localhost:8080/chatbot/simple \
 ❌ **Common Issues**: If the answer stops in the middle, or if you see nothing, check the parameters (model name or max tokens for example 😇)
 
 ---
+
+## 🌊 Module 2: Streaming Chatbot 🌊
+
+**Goal**: Create a chatbot that streams responses in real-time using reactive programming.
+
+### 🎯 Why Streaming?
+
+Streaming responses provide:
+- ⚡️ Better user experience (users see responses appear word-by-word)
+- 🚀 Lower perceived latency
+- 📱 Better for long responses
+
+### 📝 Step 2.1: Create the Streaming AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIAdvancedService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIAdvancedService.java)
+
+Create a service similar to `AISimpleService`, but with streaming support.
+
+💡 **Key Change**: `stream()` instead of `call()`, and `Flux<String>` instead of `String`, enables reactive streaming!
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is very similar to `AISimpleService`, but the call to the model changes to enable **streaming**. With a `ChatClient`, you replace `call()` by `stream()`: `stream().content()` returns a Project Reactor `Flux<String>`, which emits the answer piece by piece as the model generates it. Spring AI brings Reactor with it, there is no dependency to add.
+
+📖 **Documentation**:
+- [Spring AI ChatClient — streaming responses](https://docs.spring.io/spring-ai/reference/api/chatclient.html#_streaming_responses)
+- [Project Reactor — Flux](https://projectreactor.io/docs/core/release/reference/coreFeatures/flux.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- Same `@Service` annotation and same `ChatClient` built in the constructor as `AISimpleService`
+- Same user message, with the `{question}` parameter
+- **Key difference**: end the call with `.stream().content()` instead of `.call().content()`
+- Method signature: `public Flux<String> askAQuestion(String question)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-08` in your editor and press **Tab** to insert the class annotation, then `spring-09` for the `ChatClient` field and the constructor, and `spring-10` for the streaming method.
+
+</details>
+
+---
+
+### 📝 Step 2.2: Create the Streaming REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/AdvancedController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/AdvancedController.java)
+
+Create a streaming endpoint
+
+💡 **Magic**: Spring MVC automatically streams the response when you return a `Flux<String>`!
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is very similar to `SimpleController`, but the endpoint returns a **reactive stream** instead of a plain string. Spring MVC supports reactive return types: when a controller method returns a `Flux<String>`, the response is sent in chunks, each piece of the answer as soon as the model emits it. No extra configuration needed.
+
+📖 **Documentation**:
+- [Spring MVC — reactive types](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html#mvc-ann-async-reactive-types)
+- [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class: same base path as `SimpleController`
+- A `private final AIAdvancedService aiAdvancedService` field, set by the constructor
+- `@PostMapping("advanced")` on the method: defines a `POST /chatbot/advanced` endpoint
+- Method signature: `public Flux<String> ask(@RequestBody String question)`: returns `Flux<String>` instead of `String`
+- Inside the method, call `aiAdvancedService.askAQuestion(question)` and return the `Flux<String>` result directly
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-11` in your editor and press **Tab** to insert the class annotations, then `spring-12` for the service injection, and `spring-13` for the streaming POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 2.3: Test Your Streaming Chatbot
+
+Run the test script:
+
+```bash
+./curl-streaming-chatbot.sh
+```
+You should see:
+```bash
+💬: Can you tell me what OVHcloud is and what kind of products it offers?
+🤖: 
+Absolutely! I’d be happy to give you a quick rundown of OVHcloud and the range of products it offers.
+
+---
+
+## What is OVHcloud?
+...
+```
+
+Or manually:
+
+```bash
+curl -N -X POST http://localhost:8080/chatbot/advanced \
+  -H "Content-Type: text/plain" \
+  -d "Tell me a story about a cat"
+```
+
+✅ **Expected**: You should see the response appear progressively, word by word! The first words take a few seconds: a reasoning model thinks before it answers.
+
+---

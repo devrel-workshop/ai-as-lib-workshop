@@ -1596,6 +1596,70 @@ snippet spring-07:
       return aiSimpleService.askAQuestion(question);
     }
 
+snippet spring-08:
+  name: "spring-08-advanced-service-annotation"
+  prefix: "spring-08"
+  scope: "java"
+  body: |
+    @Service
+
+snippet spring-09:
+  name: "spring-09-advanced-chat-client"
+  prefix: "spring-09"
+  scope: "java"
+  body: |
+    private final ChatClient chatClient;
+
+    public AIAdvancedService(ChatClient.Builder chatClientBuilder) {
+      this.chatClient = chatClientBuilder
+          .defaultSystem("You are a virtual assistant and your name is Nestor.")
+          .build();
+    }
+
+snippet spring-10:
+  name: "spring-10-advanced-ask-stream"
+  prefix: "spring-10"
+  scope: "java"
+  body: |
+    public Flux<String> askAQuestion(String question) {
+      return chatClient.prompt()
+          .user(user -> user
+              .text("Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.")
+              .param("question", question))
+          .stream()
+          .content();
+    }
+
+snippet spring-11:
+  name: "spring-11-advanced-controller-annotations"
+  prefix: "spring-11"
+  scope: "java"
+  body: |
+    @RestController
+    @RequestMapping("/chatbot")
+
+snippet spring-12:
+  name: "spring-12-advanced-controller-injection"
+  prefix: "spring-12"
+  scope: "java"
+  body: |
+    private final AIAdvancedService aiAdvancedService;
+
+    public AdvancedController(AIAdvancedService aiAdvancedService) {
+      this.aiAdvancedService = aiAdvancedService;
+    }
+
+snippet spring-13:
+  name: "spring-13-advanced-controller-ask"
+  prefix: "spring-13"
+  scope: "java"
+  body: |
+    @PostMapping("advanced")
+    public Flux<String> ask(@RequestBody String question) {
+      // Call the askAQuestion method of the AIAdvancedService service and return the stream
+      return aiAdvancedService.askAQuestion(question);
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

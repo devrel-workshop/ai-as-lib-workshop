@@ -2457,5 +2457,81 @@
     "description": "",
     "prefix": "spring-07",
     "scope": "java"
+  },
+  "spring-08-advanced-service-annotation": {
+    "body": [
+      "@Service",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-08",
+    "scope": "java"
+  },
+  "spring-09-advanced-chat-client": {
+    "body": [
+      "private final ChatClient chatClient;",
+      "",
+      "public AIAdvancedService(ChatClient.Builder chatClientBuilder) {",
+      "  this.chatClient = chatClientBuilder",
+      "      .defaultSystem(\"You are a virtual assistant and your name is Nestor.\")",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-09",
+    "scope": "java"
+  },
+  "spring-10-advanced-ask-stream": {
+    "body": [
+      "public Flux\u003cString\u003e askAQuestion(String question) {",
+      "  return chatClient.prompt()",
+      "      .user(user -\u003e user",
+      "          .text(\"Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.\")",
+      "          .param(\"question\", question))",
+      "      .stream()",
+      "      .content();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-10",
+    "scope": "java"
+  },
+  "spring-11-advanced-controller-annotations": {
+    "body": [
+      "@RestController",
+      "@RequestMapping(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-11",
+    "scope": "java"
+  },
+  "spring-12-advanced-controller-injection": {
+    "body": [
+      "private final AIAdvancedService aiAdvancedService;",
+      "",
+      "public AdvancedController(AIAdvancedService aiAdvancedService) {",
+      "  this.aiAdvancedService = aiAdvancedService;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-12",
+    "scope": "java"
+  },
+  "spring-13-advanced-controller-ask": {
+    "body": [
+      "@PostMapping(\"advanced\")",
+      "public Flux\u003cString\u003e ask(@RequestBody String question) {",
+      "  // Call the askAQuestion method of the AIAdvancedService service and return the stream",
+      "  return aiAdvancedService.askAQuestion(question);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-13",
+    "scope": "java"
   }
 }
