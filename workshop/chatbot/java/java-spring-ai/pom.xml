@@ -43,6 +43,10 @@
              see: https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html -->
         <!-- spring-14 -->
 
+        <!-- Add Spring AI RAG (spring-ai-rag): retrieval augmentation advisor and in-memory vector store,
+             see: https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html -->
+        <!-- spring-22 -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>

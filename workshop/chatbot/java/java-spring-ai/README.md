@@ -568,3 +568,272 @@ curl -N -X POST http://localhost:8080/chatbot/memory \
 ❌ **Common Issues**: The sessions live in memory: a restart of the application, including a DevTools restart after a change, starts again from an empty conversation.
 
 ---
+
+## 📚 Module 4: RAG Chatbot 📚
+
+**Goal**: Create a chatbot that answers questions using the content of a document (Retrieval Augmented Generation).
+
+### 🎯 Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant RagController
+    participant AIRagService
+    participant RagAdvisorSupplier
+    participant Vector Store
+    participant AI Endpoints
+
+    Note over User,AI Endpoints: 📥 Ingestion Phase (first question only)
+    User->>RagController: POST /chatbot/rag "What is J-Fall 2026 program?"
+    RagController->>AIRagService: askAQuestion(question)
+    AIRagService->>RagAdvisorSupplier: get()
+    RagAdvisorSupplier->>RagAdvisorSupplier: Load document, split into chunks
+    RagAdvisorSupplier->>AI Endpoints: Embed chunks (embedding model)
+    RagAdvisorSupplier->>Vector Store: Store chunks with embeddings
+    RagAdvisorSupplier-->>AIRagService: RetrievalAugmentationAdvisor
+
+    Note over User,AI Endpoints: 🔍 Retrieval & Generation Phase (every question)
+    AIRagService->>AI Endpoints: Embed the question (embedding model)
+    AIRagService->>Vector Store: Similarity search
+    Vector Store-->>AIRagService: Top 3 relevant chunks
+    AIRagService->>AI Endpoints: question + chunks (LLM)
+    AI Endpoints-->>AIRagService: Response tokens
+    AIRagService-->>RagController: Stream of tokens (Flux)
+    RagController-->>User: Streamed answer based on the document
+
+    Note over AIRagService,AI Endpoints: Context from the document<br/>reduces hallucinations
+```
+
+### 🎯 Why RAG?
+
+RAG allows:
+- 📄 Answers based on your own documents, not only on what the model learned
+- 🎯 Up-to-date and precise facts (here: the program of a conference)
+- 🔍 Only the relevant parts of the document are sent to the model
+
+The document to index is already in the project: [src/main/resources/rag/conference-information-talk-01.md](src/main/resources/rag/conference-information-talk-01.md).
+
+### 📝 Step 4.1: Configure the Embedding Model
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+First, **delete the `spring.ai.openai.chat.max-completion-tokens` line** of Step 1.1. From this module on, the answers draw on a whole document, and later on the agents answer with JSON documents. With a reasoning model such as `gpt-oss-120b`, the limit also covers the reasoning tokens: 512 tokens cut the answer before its end.
+
+Then add the embedding model.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+To search a document by meaning, each part of it is turned into a vector by an **embedding model**. OVHcloud AI Endpoints exposes embedding models with the same OpenAI-compatible API as the chat model, so the OpenAI starter already provides an `EmbeddingModel` bean: you only need to tell it which model to use. It shares the base URL and the access token of the chat model.
+
+📖 **Documentation**:
+- [Spring AI OpenAI Embeddings](https://docs.spring.io/spring-ai/reference/api/embeddings/openai-embeddings.html)
+- [Spring AI Embeddings API](https://docs.spring.io/spring-ai/reference/api/embeddings.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `spring.ai.openai.embedding.model`: the embedding model to use
+- Use the `${OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME}` environment variable for the value (`bge-m3` by default)
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-21` in your editor and press **Tab** to insert the embedding model configuration. The snippet does not delete the `max-completion-tokens` line: delete it by hand.
+
+</details>
+
+---
+
+### 📝 Step 4.2: Add Spring AI RAG
+
+**File to edit**: [pom.xml](pom.xml)
+
+Add the Spring AI module that provides the retrieval augmentation advisor.
+
+💡 **Hint**: the dependency needs no `<version>`: it comes from the Spring AI BOM. Restart the application after the change.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The RAG building blocks of Spring AI are a separate module: it provides the **retrieval augmentation advisor**, the document retrievers, and brings the vector store API with its in-memory implementation, `SimpleVectorStore`. The document reader and the text splitter are already part of Spring AI's core.
+
+📖 **Documentation**:
+- [Spring AI Retrieval Augmented Generation](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
+- [Spring AI Vector Databases](https://docs.spring.io/spring-ai/reference/api/vectordbs.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key dependency</summary>
+
+- `groupId`: `org.springframework.ai`
+- `artifactId`: `spring-ai-rag`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-22` in your editor and press **Tab** to insert the Maven dependency block.
+
+</details>
+
+---
+
+### 📝 Step 4.3: Create the Retrieval Augmentation Advisor
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/RagAdvisorSupplier.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/RagAdvisorSupplier.java)
+
+Index the document and create the advisor that adds its relevant parts to each question.
+
+💡 **Key Concepts**:
+- **Ingestion**: load the document, split it into chunks, store the embedding of each chunk
+- **Retrieval**: find the chunks closest to the question and add them to the prompt
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+A `ChatClient` gets document content through an **advisor**, like the session advisors of Module 3: the `RetrievalAugmentationAdvisor` searches the chunks closest to the question and adds them to the prompt. You build it in a class implementing `Supplier<Advisor>` (already declared in the file). In the `get()` method, you build it once:
+1. **Ingest** the document: read it from the classpath, split it into chunks, and add them to an in-memory vector store, which computes the embedding of each chunk with the embedding model.
+2. **Retrieve**: create a document retriever on this store, and wrap it in a retrieval augmentation advisor.
+
+Building it in `get()` rather than at startup means the application starts without calling any model: the document is indexed on the first question.
+
+📖 **Documentation**:
+- [Spring AI Retrieval Augmented Generation](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
+- [Spring AI ETL Pipeline (readers and splitters)](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class: Spring needs it as a bean to inject the `EmbeddingModel`
+- The class already implements `Supplier<Advisor>`, receives the embedding model of Step 4.1 in its constructor, and its `get()` method builds the advisor once (`synchronized`, kept in the `advisor` field): you write the two parts of `get()`
+- `new TextReader("classpath:rag/conference-information-talk-01.md").get()`: reads the document as a `List<Document>`
+- `SimpleVectorStore.builder(embeddingModel).build()`: the in-memory vector store
+- `vectorStore.add(TokenTextSplitter.builder().build().split(documents))`: splits the document into chunks and stores them with their embeddings
+- `VectorStoreDocumentRetriever.builder()` with `.vectorStore(vectorStore)`, `.topK(3)` and `.similarityThreshold(0.1)`
+- `RetrievalAugmentationAdvisor.builder().documentRetriever(...).build()`: assign it to the `advisor` field
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-23` in your editor and press **Tab** to insert the class annotation, then, in `get()`, `spring-24` for the ingestion and `spring-25` for the retrieval augmentation advisor.
+
+</details>
+
+---
+
+### 📝 Step 4.4: Create the RAG AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIRagService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIRagService.java)
+
+Create a streaming service, like `AIAdvancedService`, that uses the advisor of Step 4.3.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+This is `AIAdvancedService` with one more advisor on each call. The advisor is added to the call, with `.advisors(...)`, rather than to the `ChatClient` builder: its supplier builds it on the first question only, and only this chatbot uses it, so the other chatbots of the application keep answering without the document.
+
+📖 **Documentation**:
+- [Spring AI Retrieval Augmented Generation](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
+- [Spring AI Advisors](https://docs.spring.io/spring-ai/reference/api/advisors.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Service` on the class
+- The constructor receives the `ChatClient.Builder` and the `RagAdvisorSupplier`: build the `ChatClient` with the system message, and keep the supplier in a field
+- Method signature: `public Flux<String> askAQuestion(String question)`
+- In the call, between `.user(...)` and `.stream()`: `.advisors(ragAdvisorSupplier.get())`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-26` in your editor and press **Tab** to insert the class annotation, then `spring-27` for the `ChatClient` and the supplier, and `spring-28` for the streaming method with the RAG advisor.
+
+</details>
+
+---
+
+### 📝 Step 4.5: Create the RAG REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/RagController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/RagController.java)
+
+💡 **REST Endpoint**: `POST http://localhost:8080/chatbot/rag`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Same streaming controller as `AdvancedController`, with the `rag` path. The first question also indexes the document: it is a blocking call to the embedding model, which Spring MVC runs on the request thread, before the answer starts streaming.
+
+📖 **Documentation**:
+- [Spring MVC — reactive types](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html#mvc-ann-async-reactive-types)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class
+- A `private final AIRagService aiRagService` field, set by the constructor
+- `@PostMapping("rag")` on the method: defines a `POST /chatbot/rag` endpoint
+- Method signature: `public Flux<String> ask(@RequestBody String question)`, which returns `aiRagService.askAQuestion(question)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-29` in your editor and press **Tab** to insert the class annotations, then `spring-30` for the service injection, and `spring-31` for the streaming POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 4.6: Test Your RAG Chatbot
+
+Run the test script:
+
+```bash
+./curl-rag-chatbot.sh
+```
+You should see:
+```bash
+💬: What is J-Fall 2026 program?
+🤖: 
+Sure! Here’s a quick overview of the J‑Fall 2026 program as it stands:
+...
+**Key session (hands‑on lab)**  
+- **When:** Tuesday, 12 Nov 2026 – 10:35 AM (115 minutes)  
+- **Where:** Room “Hands‑on labs”  
+- **Title:** *Developing with AI: What if it were as simple as adding a library?*  
+...
+```
+
+Or manually:
+
+```bash
+curl -N -X POST http://localhost:8080/chatbot/rag \
+  -H "Content-Type: text/plain" \
+  -d "Who are the speakers of the hands-on lab at J-Fall 2026?"
+```
+
+✅ **Expected**: The answer quotes facts from the document (room, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
+
+❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An answer that stops in the middle means the `max-completion-tokens` line is still there (Step 4.1). An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-spring.sh`).
+
+---
