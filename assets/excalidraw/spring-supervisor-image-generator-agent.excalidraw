@@ -1,45 +1,8 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "https://excalidraw.com",
+  "source": "https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor",
   "elements": [
-    {
-      "id": "spring-supervisor-image-generator-agent-0",
-      "type": "text",
-      "x": 240,
-      "y": -90,
-      "width": 860.1600000000001,
-      "height": 30.0,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "index": "a0",
-      "roundness": null,
-      "seed": 1851501441,
-      "version": 1,
-      "versionNonce": 1776925967,
-      "isDeleted": false,
-      "boundElements": [],
-      "updated": 1764500000000,
-      "link": null,
-      "locked": false,
-      "text": "Module 8: Spring AI Supervisor — agents as tools of a ChatClient",
-      "originalText": "Module 8: Spring AI Supervisor — agents as tools of a ChatClient",
-      "fontSize": 24,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "middle",
-      "containerId": null,
-      "autoResize": true,
-      "lineHeight": 1.25
-    },
     {
       "id": "spring-supervisor-image-generator-agent-1",
       "type": "rectangle",
@@ -83,9 +46,9 @@
       "id": "spring-supervisor-image-generator-agent-2",
       "type": "text",
       "x": 50.8,
-      "y": 325.0,
+      "y": 325,
       "width": 78.4,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -160,7 +123,7 @@
       "type": "text",
       "x": 260,
       "y": 12,
-      "width": 675.36,
+      "width": 665.2800000000001,
       "height": 22.5,
       "angle": 0,
       "strokeColor": "#1971c2",
@@ -175,15 +138,15 @@
       "index": "a4",
       "roundness": null,
       "seed": 1770999107,
-      "version": 1,
+      "version": 2,
       "versionNonce": 1758086433,
       "isDeleted": false,
       "boundElements": [],
       "updated": 1764500000000,
       "link": null,
       "locked": false,
-      "text": "🧑‍💼 ImageSupervisor: the agents are @Tool methods (≤ 10 tool calls)",
-      "originalText": "🧑‍💼 ImageSupervisor: the agents are @Tool methods (≤ 10 tool calls)",
+      "text": "🧑‍💼 SupervisorTools: the agents as @Tool methods (≤ 10 tool calls)",
+      "originalText": "🧑‍💼 SupervisorTools: the agents as @Tool methods (≤ 10 tool calls)",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "left",
@@ -676,7 +639,7 @@
       "id": "spring-supervisor-image-generator-agent-17",
       "type": "arrow",
       "x": 586,
-      "y": 120.0,
+      "y": 120,
       "width": 68,
       "height": 0,
       "angle": 0,
@@ -708,7 +671,7 @@
         ],
         [
           68,
-          0.0
+          0
         ]
       ],
       "startBinding": {
@@ -729,7 +692,7 @@
       "id": "spring-supervisor-image-generator-agent-18",
       "type": "arrow",
       "x": 586,
-      "y": 270.0,
+      "y": 270,
       "width": 68,
       "height": 0,
       "angle": 0,
@@ -761,7 +724,7 @@
         ],
         [
           68,
-          0.0
+          0
         ]
       ],
       "startBinding": {
@@ -782,7 +745,7 @@
       "id": "spring-supervisor-image-generator-agent-19",
       "type": "arrow",
       "x": 586,
-      "y": 420.0,
+      "y": 420,
       "width": 68,
       "height": 0,
       "angle": 0,
@@ -814,7 +777,7 @@
         ],
         [
           68,
-          0.0
+          0
         ]
       ],
       "startBinding": {
@@ -834,7 +797,7 @@
     {
       "id": "spring-supervisor-image-generator-agent-20",
       "type": "arrow",
-      "x": 440.0,
+      "x": 440,
       "y": 176,
       "width": 0,
       "height": 38,
@@ -871,7 +834,7 @@
           0
         ],
         [
-          0.0,
+          0,
           38
         ]
       ],
@@ -893,9 +856,9 @@
       "id": "spring-supervisor-image-generator-agent-21",
       "type": "text",
       "x": 435.52,
-      "y": 185.0,
+      "y": 185,
       "width": 8.96,
-      "height": 20.0,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -929,7 +892,7 @@
     {
       "id": "spring-supervisor-image-generator-agent-22",
       "type": "arrow",
-      "x": 440.0,
+      "x": 440,
       "y": 326,
       "width": 0,
       "height": 38,
@@ -966,7 +929,7 @@
           0
         ],
         [
-          0.0,
+          0,
           38
         ]
       ],
@@ -988,9 +951,9 @@
       "id": "spring-supervisor-image-generator-agent-23",
       "type": "text",
       "x": 435.52,
-      "y": 335.0,
+      "y": 335,
       "width": 8.96,
-      "height": 20.0,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1068,9 +1031,9 @@
       "id": "spring-supervisor-image-generator-agent-25",
       "type": "text",
       "x": 325.6,
-      "y": 500.0,
+      "y": 500,
       "width": 268.8,
-      "height": 60.0,
+      "height": 60,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1084,15 +1047,15 @@
       "index": "aP",
       "roundness": null,
       "seed": 1474620415,
-      "version": 1,
+      "version": 2,
       "versionNonce": 1512494365,
       "isDeleted": false,
       "boundElements": [],
       "updated": 1764500000000,
       "link": null,
       "locked": false,
-      "text": "🧠 Supervisor model\n(ChatClient + SupervisorTools)\nDecides the next tool to call",
-      "originalText": "🧠 Supervisor model\n(ChatClient + SupervisorTools)\nDecides the next tool to call",
+      "text": "🧠 ImageSupervisor\n(ChatClient + SupervisorTools)\nDecides the next tool to call",
+      "originalText": "🧠 ImageSupervisor\n(ChatClient + SupervisorTools)\nDecides the next tool to call",
       "fontSize": 16,
       "fontFamily": 1,
       "textAlign": "center",
@@ -1104,9 +1067,9 @@
     {
       "id": "spring-supervisor-image-generator-agent-26",
       "type": "arrow",
-      "x": 440.0,
+      "x": 440,
       "y": 476,
-      "width": 20.0,
+      "width": 20,
       "height": 8,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1141,7 +1104,7 @@
           0
         ],
         [
-          20.0,
+          20,
           8
         ]
       ],
@@ -1163,9 +1126,9 @@
       "id": "spring-supervisor-image-generator-agent-27",
       "type": "text",
       "x": 445.52,
-      "y": 470.0,
+      "y": 470,
       "width": 8.96,
-      "height": 20.0,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1200,9 +1163,9 @@
       "id": "spring-supervisor-image-generator-agent-28",
       "type": "arrow",
       "x": 294,
-      "y": 530.0,
+      "y": 530,
       "width": 24,
-      "height": 410.0,
+      "height": 410,
       "angle": 0,
       "strokeColor": "#e03131",
       "backgroundColor": "transparent",
@@ -1237,15 +1200,15 @@
         ],
         [
           -24,
-          0.0
+          0
         ],
         [
           -24,
-          -410.0
+          -410
         ],
         [
           0,
-          -410.0
+          -410
         ]
       ],
       "startBinding": {
@@ -1268,7 +1231,7 @@
       "x": 242.56,
       "y": 102.5,
       "width": 54.88,
-      "height": 35.0,
+      "height": 35,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1303,7 +1266,7 @@
       "id": "spring-supervisor-image-generator-agent-30",
       "type": "arrow",
       "x": 186,
-      "y": 350.0,
+      "y": 350,
       "width": 48,
       "height": 0,
       "angle": 0,
@@ -1335,7 +1298,7 @@
         ],
         [
           48,
-          0.0
+          0
         ]
       ],
       "startBinding": {
@@ -1355,8 +1318,8 @@
     {
       "id": "spring-supervisor-image-generator-agent-31",
       "type": "rectangle",
-      "x": 1000,
-      "y": 300,
+      "x": 1130.65234375,
+      "y": 296.64453125,
       "width": 200,
       "height": 100,
       "angle": 0,
@@ -1374,8 +1337,8 @@
         "type": 3
       },
       "seed": 2074357454,
-      "version": 1,
-      "versionNonce": 345090360,
+      "version": 20,
+      "versionNonce": 961936922,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1387,17 +1350,17 @@
           "id": "spring-supervisor-image-generator-agent-33"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054517979,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-supervisor-image-generator-agent-32",
       "type": "text",
-      "x": 1027.2,
-      "y": 325.0,
+      "x": 1157.85234375,
+      "y": 321.64453125,
       "width": 145.60000000000002,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1411,11 +1374,11 @@
       "index": "aW",
       "roundness": null,
       "seed": 1338065476,
-      "version": 1,
-      "versionNonce": 2020493601,
+      "version": 20,
+      "versionNonce": 1961044698,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054517979,
       "link": null,
       "locked": false,
       "text": "📋 Summary\n+ Final Image",
@@ -1431,10 +1394,10 @@
     {
       "id": "spring-supervisor-image-generator-agent-33",
       "type": "arrow",
-      "x": 926,
-      "y": 370.0,
-      "width": 68,
-      "height": 20.0,
+      "x": 924.4944752166516,
+      "y": 324.8516618502703,
+      "width": 200.85270822890607,
+      "height": 14.312200959620213,
       "angle": 0,
       "strokeColor": "#2f9e44",
       "backgroundColor": "transparent",
@@ -1450,8 +1413,8 @@
         "type": 2
       },
       "seed": 936860741,
-      "version": 1,
-      "versionNonce": 876545783,
+      "version": 20,
+      "versionNonce": 1202503578,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1459,7 +1422,7 @@
           "id": "spring-supervisor-image-generator-agent-34"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054517979,
       "link": null,
       "locked": false,
       "points": [
@@ -1468,8 +1431,8 @@
           0
         ],
         [
-          68,
-          -20.0
+          200.85270822890607,
+          14.312200959620213
         ]
       ],
       "startBinding": {
@@ -1491,7 +1454,7 @@
       "type": "text",
       "x": 932.56,
       "y": 351.25,
-      "width": 54.88,
+      "width": 55.20196533203125,
       "height": 17.5,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1506,11 +1469,11 @@
       "index": "aY",
       "roundness": null,
       "seed": 283504742,
-      "version": 1,
-      "versionNonce": 550412789,
+      "version": 2,
+      "versionNonce": 1019524890,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054517680,
       "link": null,
       "locked": false,
       "text": "summary",
@@ -1562,9 +1525,9 @@
       "id": "spring-supervisor-image-generator-agent-36",
       "type": "text",
       "x": 1001.44,
-      "y": 480.0,
+      "y": 480,
       "width": 197.12,
-      "height": 20.0,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1598,9 +1561,9 @@
     {
       "id": "spring-supervisor-image-generator-agent-37",
       "type": "rectangle",
-      "x": 240,
+      "x": 227.9765625,
       "y": 660,
-      "width": 680,
+      "width": 692.0234375,
       "height": 80,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1617,8 +1580,8 @@
         "type": 3
       },
       "seed": 571242987,
-      "version": 1,
-      "versionNonce": 1809159849,
+      "version": 20,
+      "versionNonce": 302595398,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1626,17 +1589,17 @@
           "id": "spring-supervisor-image-generator-agent-38"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054529346,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-supervisor-image-generator-agent-38",
       "type": "text",
-      "x": 203.67999999999995,
-      "y": 680.0,
-      "width": 752.6400000000001,
-      "height": 40.0,
+      "x": 266.70849609375,
+      "y": 670,
+      "width": 614.5595703125,
+      "height": 60,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1650,14 +1613,14 @@
       "index": "ac",
       "roundness": null,
       "seed": 461540883,
-      "version": 1,
-      "versionNonce": 103135697,
+      "version": 21,
+      "versionNonce": 1371382918,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054529346,
       "link": null,
       "locked": false,
-      "text": "🔧 Tool results sent to the supervisor's model: prompts, image path, score + feedback\nthe supervisor sees the image path and the critique, never the image",
+      "text": "🔧 Tool results sent to the supervisor's model: prompts, image path, score +\nfeedback\nthe supervisor sees the image path and the critique, never the image",
       "originalText": "🔧 Tool results sent to the supervisor's model: prompts, image path, score + feedback\nthe supervisor sees the image path and the critique, never the image",
       "fontSize": 16,
       "fontFamily": 1,

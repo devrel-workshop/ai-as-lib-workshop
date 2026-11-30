@@ -1,7 +1,7 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "https://excalidraw.com",
+  "source": "https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor",
   "elements": [
     {
       "id": "spring-rag-chatbot-0",
@@ -52,7 +52,7 @@
       "x": 47.599999999999994,
       "y": 247.5,
       "width": 44.800000000000004,
-      "height": 25.0,
+      "height": 25,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -157,10 +157,10 @@
     {
       "id": "spring-rag-chatbot-3",
       "type": "text",
-      "x": 327.0,
-      "y": 235.0,
-      "width": 336.00000000000006,
-      "height": 50.0,
+      "x": 345.1401062011719,
+      "y": 247.5,
+      "width": 299.71978759765625,
+      "height": 25,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -174,15 +174,15 @@
       "index": "a3",
       "roundness": null,
       "seed": 253630517,
-      "version": 1,
-      "versionNonce": 2018315150,
+      "version": 8,
+      "versionNonce": 1278474429,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054502378,
       "link": null,
       "locked": false,
-      "text": "Spring Boot App\n(RetrievalAugmentationAdvisor)",
-      "originalText": "Spring Boot App\n(RetrievalAugmentationAdvisor)",
+      "text": "RagController → AIRagService",
+      "originalText": "RagController → AIRagService",
       "fontSize": 20,
       "fontFamily": 1,
       "textAlign": "center",
@@ -238,9 +238,9 @@
       "id": "spring-rag-chatbot-5",
       "type": "text",
       "x": 1014.8,
-      "y": 45.0,
+      "y": 45,
       "width": 190.4,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -318,9 +318,9 @@
       "id": "spring-rag-chatbot-7",
       "type": "text",
       "x": 1042.8,
-      "y": 425.0,
+      "y": 425,
       "width": 134.4,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -398,9 +398,9 @@
       "id": "spring-rag-chatbot-9",
       "type": "text",
       "x": 264.8,
-      "y": 585.0,
+      "y": 585,
       "width": 190.4,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -474,9 +474,9 @@
       "id": "spring-rag-chatbot-11",
       "type": "text",
       "x": 667.2,
-      "y": 585.0,
+      "y": 585,
       "width": 145.60000000000002,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -510,9 +510,9 @@
     {
       "id": "spring-rag-chatbot-12",
       "type": "arrow",
-      "x": 740.0,
+      "x": 740,
       "y": 554,
-      "width": 185.0,
+      "width": 185,
       "height": 228,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -547,7 +547,7 @@
           0
         ],
         [
-          -185.0,
+          -185,
           -228
         ]
       ],
@@ -569,9 +569,9 @@
       "id": "spring-rag-chatbot-13",
       "type": "text",
       "x": 575.8199999999999,
-      "y": 420.0,
+      "y": 420,
       "width": 143.36,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -605,10 +605,10 @@
     {
       "id": "spring-rag-chatbot-14",
       "type": "arrow",
-      "x": 455.0,
+      "x": 455,
       "y": 194,
-      "width": 519.0,
-      "height": 144.0,
+      "width": 519,
+      "height": 144,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -642,12 +642,12 @@
           0
         ],
         [
-          105.0,
+          105,
           -134
         ],
         [
-          519.0,
-          -144.0
+          519,
+          -144
         ]
       ],
       "startBinding": {
@@ -668,9 +668,9 @@
       "id": "spring-rag-chatbot-15",
       "type": "text",
       "x": 474.88,
-      "y": 40.0,
+      "y": 40,
       "width": 170.24,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -704,9 +704,9 @@
     {
       "id": "spring-rag-chatbot-16",
       "type": "arrow",
-      "x": 375.0,
+      "x": 375,
       "y": 326,
-      "width": 95.0,
+      "width": 95,
       "height": 228,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -741,11 +741,11 @@
           0
         ],
         [
-          -95.0,
+          -95,
           114
         ],
         [
-          -85.0,
+          -85,
           228
         ]
       ],
@@ -767,9 +767,9 @@
       "id": "spring-rag-chatbot-17",
       "type": "text",
       "x": 226.24,
-      "y": 420.0,
+      "y": 420,
       "width": 107.52000000000001,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -804,9 +804,9 @@
       "id": "spring-rag-chatbot-18",
       "type": "arrow",
       "x": 146,
-      "y": 240.0,
+      "y": 240,
       "width": 178,
-      "height": 10.0,
+      "height": 10,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -841,7 +841,7 @@
         ],
         [
           178,
-          -10.0
+          -10
         ]
       ],
       "startBinding": {
@@ -862,9 +862,9 @@
       "id": "spring-rag-chatbot-19",
       "type": "text",
       "x": 181.24,
-      "y": 215.0,
+      "y": 215,
       "width": 107.52000000000001,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -899,9 +899,9 @@
       "id": "spring-rag-chatbot-20",
       "type": "arrow",
       "x": 666,
-      "y": 220.0,
+      "y": 220,
       "width": 308,
-      "height": 130.0,
+      "height": 130,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -936,7 +936,7 @@
         ],
         [
           308,
-          -130.0
+          -130
         ]
       ],
       "startBinding": {
@@ -957,9 +957,9 @@
       "id": "spring-rag-chatbot-21",
       "type": "text",
       "x": 757.28,
-      "y": 135.0,
+      "y": 135,
       "width": 125.44000000000001,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -993,9 +993,9 @@
     {
       "id": "spring-rag-chatbot-22",
       "type": "arrow",
-      "x": 430.0,
+      "x": 430,
       "y": 554,
-      "width": 45.0,
+      "width": 45,
       "height": 228,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1030,11 +1030,11 @@
           0
         ],
         [
-          40.0,
+          40,
           -104
         ],
         [
-          45.0,
+          45,
           -228
         ]
       ],
@@ -1056,9 +1056,9 @@
       "id": "spring-rag-chatbot-23",
       "type": "text",
       "x": 375.91999999999996,
-      "y": 430.0,
+      "y": 430,
       "width": 188.16000000000003,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1093,9 +1093,9 @@
       "id": "spring-rag-chatbot-24",
       "type": "arrow",
       "x": 666,
-      "y": 280.0,
+      "y": 280,
       "width": 308,
-      "height": 150.0,
+      "height": 150,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1130,7 +1130,7 @@
         ],
         [
           308,
-          150.0
+          150
         ]
       ],
       "startBinding": {
@@ -1151,9 +1151,9 @@
       "id": "spring-rag-chatbot-25",
       "type": "text",
       "x": 721.44,
-      "y": 335.0,
+      "y": 335,
       "width": 197.12,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1188,9 +1188,9 @@
       "id": "spring-rag-chatbot-26",
       "type": "arrow",
       "x": 974,
-      "y": 475.0,
+      "y": 475,
       "width": 308,
-      "height": 170.0,
+      "height": 170,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1225,7 +1225,7 @@
         ],
         [
           -308,
-          -170.0
+          -170
         ]
       ],
       "startBinding": {
@@ -1246,9 +1246,9 @@
       "id": "spring-rag-chatbot-27",
       "type": "text",
       "x": 748.3199999999999,
-      "y": 380.0,
+      "y": 380,
       "width": 143.36,
-      "height": 20.0,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1283,9 +1283,9 @@
       "id": "spring-rag-chatbot-28",
       "type": "arrow",
       "x": 324,
-      "y": 300.0,
+      "y": 300,
       "width": 178,
-      "height": 15.0,
+      "height": 15,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1320,7 +1320,7 @@
         ],
         [
           -178,
-          -15.0
+          -15
         ]
       ],
       "startBinding": {
@@ -1343,7 +1343,7 @@
       "x": 167.8,
       "y": 272.5,
       "width": 134.4,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",

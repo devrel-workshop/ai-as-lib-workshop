@@ -1,13 +1,13 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "https://excalidraw.com",
+  "source": "https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor",
   "elements": [
     {
       "id": "spring-streaming-chatbot-0",
       "type": "rectangle",
-      "x": 0,
-      "y": 0,
+      "x": -69.125,
+      "y": 3.83203125,
       "width": 200,
       "height": 100,
       "angle": 0,
@@ -25,8 +25,8 @@
         "type": 3
       },
       "seed": 1374736705,
-      "version": 1,
-      "versionNonce": 936770587,
+      "version": 62,
+      "versionNonce": 665857930,
       "isDeleted": false,
       "boundElements": [
         {
@@ -38,21 +38,21 @@
           "id": "spring-streaming-chatbot-8"
         },
         {
-          "type": "arrow",
-          "id": "spring-streaming-chatbot-10"
+          "id": "spring-streaming-chatbot-10",
+          "type": "arrow"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054427179,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-streaming-chatbot-1",
       "type": "text",
-      "x": 77.6,
-      "y": 37.5,
-      "width": 44.800000000000004,
-      "height": 25.0,
+      "x": 8.535018920898438,
+      "y": 41.33203125,
+      "width": 44.679962158203125,
+      "height": 25,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -66,11 +66,11 @@
       "index": "a1",
       "roundness": null,
       "seed": 1690082946,
-      "version": 1,
-      "versionNonce": 1097124201,
+      "version": 61,
+      "versionNonce": 500543050,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054427179,
       "link": null,
       "locked": false,
       "text": "User",
@@ -86,8 +86,8 @@
     {
       "id": "spring-streaming-chatbot-2",
       "type": "rectangle",
-      "x": 330,
-      "y": 0,
+      "x": 314.0078125,
+      "y": 0.2421875,
       "width": 240,
       "height": 100,
       "angle": 0,
@@ -105,8 +105,8 @@
         "type": 3
       },
       "seed": 13581166,
-      "version": 1,
-      "versionNonce": 774978729,
+      "version": 33,
+      "versionNonce": 2067400650,
       "isDeleted": false,
       "boundElements": [
         {
@@ -119,28 +119,28 @@
         },
         {
           "type": "arrow",
-          "id": "spring-streaming-chatbot-10"
-        },
-        {
-          "type": "arrow",
           "id": "spring-streaming-chatbot-12"
         },
         {
           "type": "arrow",
           "id": "spring-streaming-chatbot-14"
+        },
+        {
+          "id": "spring-streaming-chatbot-10",
+          "type": "arrow"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054430229,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-streaming-chatbot-3",
       "type": "text",
-      "x": 354.8,
-      "y": 25.0,
-      "width": 190.4,
-      "height": 50.0,
+      "x": 341.837890625,
+      "y": 25.2421875,
+      "width": 184.33984375,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -154,15 +154,15 @@
       "index": "a3",
       "roundness": null,
       "seed": 204465989,
-      "version": 1,
-      "versionNonce": 1905988561,
+      "version": 33,
+      "versionNonce": 1257930378,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054430229,
       "link": null,
       "locked": false,
-      "text": "REST Controller\n(@RestController)",
-      "originalText": "REST Controller\n(@RestController)",
+      "text": "AdvancedController\n(@RestController)",
+      "originalText": "AdvancedController\n(@RestController)",
       "fontSize": 20,
       "fontFamily": 1,
       "textAlign": "center",
@@ -174,8 +174,8 @@
     {
       "id": "spring-streaming-chatbot-4",
       "type": "rectangle",
-      "x": 700,
-      "y": 0,
+      "x": 746.75,
+      "y": 0.44921875,
       "width": 240,
       "height": 100,
       "angle": 0,
@@ -193,8 +193,8 @@
         "type": 3
       },
       "seed": 1398787604,
-      "version": 1,
-      "versionNonce": 1861551840,
+      "version": 23,
+      "versionNonce": 2019218954,
       "isDeleted": false,
       "boundElements": [
         {
@@ -218,17 +218,17 @@
           "id": "spring-streaming-chatbot-18"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054438362,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-streaming-chatbot-5",
       "type": "text",
-      "x": 752.8,
-      "y": 25.0,
-      "width": 134.4,
-      "height": 50.0,
+      "x": 771.55,
+      "y": 25.44921875,
+      "width": 190.4,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -242,15 +242,15 @@
       "index": "a5",
       "roundness": null,
       "seed": 69297081,
-      "version": 1,
-      "versionNonce": 134552537,
+      "version": 24,
+      "versionNonce": 2137490634,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054438362,
       "link": null,
       "locked": false,
-      "text": "AI Service\n(ChatClient)",
-      "originalText": "AI Service\n(ChatClient)",
+      "text": "AIAdvancedService\n(ChatClient)",
+      "originalText": "AIAdvancedService\n(ChatClient)",
       "fontSize": 20,
       "fontFamily": 1,
       "textAlign": "center",
@@ -262,8 +262,8 @@
     {
       "id": "spring-streaming-chatbot-6",
       "type": "rectangle",
-      "x": 1070,
-      "y": 0,
+      "x": 1185.671875,
+      "y": 0.74609375,
       "width": 220,
       "height": 100,
       "angle": 0,
@@ -281,8 +281,8 @@
         "type": 3
       },
       "seed": 2092888357,
-      "version": 1,
-      "versionNonce": 1801735259,
+      "version": 30,
+      "versionNonce": 819497098,
       "isDeleted": false,
       "boundElements": [
         {
@@ -298,17 +298,17 @@
           "id": "spring-streaming-chatbot-18"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054432595,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-streaming-chatbot-7",
       "type": "text",
-      "x": 1101.6,
-      "y": 25.0,
+      "x": 1217.271875,
+      "y": 25.74609375,
       "width": 156.8,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -322,11 +322,11 @@
       "index": "a7",
       "roundness": null,
       "seed": 1280824221,
-      "version": 1,
-      "versionNonce": 1867130778,
+      "version": 30,
+      "versionNonce": 1921705802,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054432595,
       "link": null,
       "locked": false,
       "text": "LLM\n(AI Endpoints)",
@@ -342,10 +342,10 @@
     {
       "id": "spring-streaming-chatbot-8",
       "type": "arrow",
-      "x": 206,
-      "y": 25.0,
-      "width": 118,
-      "height": 0,
+      "x": 138.18797280444235,
+      "y": 37.082857860262436,
+      "width": 172.3447829038361,
+      "height": 1.5312884212849482,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -361,8 +361,8 @@
         "type": 2
       },
       "seed": 1310336451,
-      "version": 1,
-      "versionNonce": 1701184016,
+      "version": 115,
+      "versionNonce": 403161494,
       "isDeleted": false,
       "boundElements": [
         {
@@ -370,7 +370,7 @@
           "id": "spring-streaming-chatbot-9"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054442577,
       "link": null,
       "locked": false,
       "points": [
@@ -379,19 +379,19 @@
           0
         ],
         [
-          118,
-          0.0
+          172.3447829038361,
+          -1.5312884212849482
         ]
       ],
       "startBinding": {
         "elementId": "spring-streaming-chatbot-0",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.31039809765105364,
+        "gap": 7.312972804442353
       },
       "endBinding": {
         "elementId": "spring-streaming-chatbot-2",
-        "focus": 0,
-        "gap": 6
+        "focus": 0.3091613720844104,
+        "gap": 3.4750567917215562
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -401,9 +401,9 @@
       "id": "spring-streaming-chatbot-9",
       "type": "text",
       "x": 238.12,
-      "y": 15.0,
-      "width": 53.760000000000005,
-      "height": 20.0,
+      "y": 15,
+      "width": 50.68794250488281,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -417,11 +417,11 @@
       "index": "a9",
       "roundness": null,
       "seed": 536398767,
-      "version": 1,
-      "versionNonce": 480291319,
+      "version": 2,
+      "versionNonce": 216818250,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054411124,
       "link": null,
       "locked": false,
       "text": "prompt",
@@ -437,10 +437,10 @@
     {
       "id": "spring-streaming-chatbot-10",
       "type": "arrow",
-      "x": 324,
-      "y": 70.0,
-      "width": 118,
-      "height": 0,
+      "x": 308.2648699167277,
+      "y": 75.38164696067253,
+      "width": 175.80531666857584,
+      "height": 12.665151366059575,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -456,8 +456,8 @@
         "type": 2
       },
       "seed": 1164613791,
-      "version": 1,
-      "versionNonce": 1271813057,
+      "version": 264,
+      "versionNonce": 1766451594,
       "isDeleted": false,
       "boundElements": [
         {
@@ -465,7 +465,7 @@
           "id": "spring-streaming-chatbot-11"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054430229,
       "link": null,
       "locked": false,
       "points": [
@@ -474,19 +474,23 @@
           0
         ],
         [
-          -118,
-          0.0
+          -69.80393241672772,
+          7.216009289327474
+        ],
+        [
+          -175.80531666857584,
+          -5.449142076732102
         ]
       ],
       "startBinding": {
         "elementId": "spring-streaming-chatbot-2",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.19454728703044993,
+        "gap": 6.287556791721556
       },
       "endBinding": {
         "elementId": "spring-streaming-chatbot-0",
-        "focus": 0,
-        "gap": 6
+        "focus": 0.06397370788634857,
+        "gap": 1.777816554442353
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -495,10 +499,10 @@
     {
       "id": "spring-streaming-chatbot-11",
       "type": "text",
-      "x": 220.2,
-      "y": 50.0,
-      "width": 89.60000000000001,
-      "height": 40.0,
+      "x": 196.59915667579395,
+      "y": 30.00000000000034,
+      "width": 96.62397766113281,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -512,11 +516,11 @@
       "index": "aB",
       "roundness": null,
       "seed": 2121378060,
-      "version": 1,
-      "versionNonce": 308488868,
+      "version": 3,
+      "versionNonce": 220851466,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054419118,
       "link": null,
       "locked": false,
       "text": "T1 T2 … Tn\n(Flux)",
@@ -532,10 +536,10 @@
     {
       "id": "spring-streaming-chatbot-12",
       "type": "arrow",
-      "x": 576,
-      "y": 25.0,
-      "width": 118,
-      "height": 0,
+      "x": 559.7133380417215,
+      "y": 79.75481104058926,
+      "width": 181.776448916557,
+      "height": 0.1291268245085746,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -551,8 +555,8 @@
         "type": 2
       },
       "seed": 876094963,
-      "version": 1,
-      "versionNonce": 299622966,
+      "version": 95,
+      "versionNonce": 486563414,
       "isDeleted": false,
       "boundElements": [
         {
@@ -560,7 +564,7 @@
           "id": "spring-streaming-chatbot-13"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054440080,
       "link": null,
       "locked": false,
       "points": [
@@ -569,19 +573,19 @@
           0
         ],
         [
-          118,
-          0.0
+          181.776448916557,
+          0.1291268245085746
         ]
       ],
       "startBinding": {
         "elementId": "spring-streaming-chatbot-2",
-        "focus": 0,
-        "gap": 6
+        "focus": 0.5874649970508135,
+        "gap": 5.902046169975508
       },
       "endBinding": {
         "elementId": "spring-streaming-chatbot-4",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.5894690153347548,
+        "gap": 5.451574839489529
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -591,9 +595,9 @@
       "id": "spring-streaming-chatbot-13",
       "type": "text",
       "x": 608.12,
-      "y": 15.0,
-      "width": 53.760000000000005,
-      "height": 20.0,
+      "y": 15,
+      "width": 50.68794250488281,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -607,11 +611,11 @@
       "index": "aD",
       "roundness": null,
       "seed": 1341613745,
-      "version": 1,
-      "versionNonce": 1534124291,
+      "version": 2,
+      "versionNonce": 1025851478,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054419119,
       "link": null,
       "locked": false,
       "text": "prompt",
@@ -627,10 +631,10 @@
     {
       "id": "spring-streaming-chatbot-14",
       "type": "arrow",
-      "x": 694,
-      "y": 70.0,
-      "width": 118,
-      "height": 0,
+      "x": 741.2671307082785,
+      "y": 50.35268786509784,
+      "width": 181.776448916557,
+      "height": 0.1291268245085746,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -646,8 +650,8 @@
         "type": 2
       },
       "seed": 1406245269,
-      "version": 1,
-      "versionNonce": 1123892492,
+      "version": 54,
+      "versionNonce": 1269848650,
       "isDeleted": false,
       "boundElements": [
         {
@@ -655,7 +659,7 @@
           "id": "spring-streaming-chatbot-15"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054438363,
       "link": null,
       "locked": false,
       "points": [
@@ -664,8 +668,8 @@
           0
         ],
         [
-          -118,
-          0.0
+          -181.776448916557,
+          -0.1291268245085746
         ]
       ],
       "startBinding": {
@@ -686,9 +690,9 @@
       "id": "spring-streaming-chatbot-15",
       "type": "text",
       "x": 590.2,
-      "y": 50.0,
-      "width": 89.60000000000001,
-      "height": 40.0,
+      "y": 50,
+      "width": 96.62397766113281,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -702,11 +706,11 @@
       "index": "aF",
       "roundness": null,
       "seed": 1558785356,
-      "version": 1,
-      "versionNonce": 1441214681,
+      "version": 2,
+      "versionNonce": 1543873238,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054419119,
       "link": null,
       "locked": false,
       "text": "T1 T2 … Tn\n(Flux)",
@@ -722,10 +726,10 @@
     {
       "id": "spring-streaming-chatbot-16",
       "type": "arrow",
-      "x": 946,
-      "y": 25.0,
-      "width": 118,
-      "height": 0,
+      "x": 990.0000596184167,
+      "y": 77.75348367739832,
+      "width": 188.9923978299331,
+      "height": 0.1177535132912908,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -741,8 +745,8 @@
         "type": 2
       },
       "seed": 681445119,
-      "version": 1,
-      "versionNonce": 670428232,
+      "version": 114,
+      "versionNonce": 235045130,
       "isDeleted": false,
       "boundElements": [
         {
@@ -750,7 +754,7 @@
           "id": "spring-streaming-chatbot-17"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054438363,
       "link": null,
       "locked": false,
       "points": [
@@ -759,19 +763,19 @@
           0
         ],
         [
-          118,
-          0.0
+          188.9923978299331,
+          0.1177535132912908
         ]
       ],
       "startBinding": {
         "elementId": "spring-streaming-chatbot-4",
-        "focus": 0,
-        "gap": 6
+        "focus": 0.5438073480474903,
+        "gap": 3.5510443331974786
       },
       "endBinding": {
         "elementId": "spring-streaming-chatbot-6",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.5439744481121807,
+        "gap": 7.435486098508671
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -781,9 +785,9 @@
       "id": "spring-streaming-chatbot-17",
       "type": "text",
       "x": 978.12,
-      "y": 15.0,
-      "width": 53.760000000000005,
-      "height": 20.0,
+      "y": 15,
+      "width": 50.68794250488281,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -797,11 +801,11 @@
       "index": "aH",
       "roundness": null,
       "seed": 344036849,
-      "version": 1,
-      "versionNonce": 840670078,
+      "version": 2,
+      "versionNonce": 1081389898,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054431829,
       "link": null,
       "locked": false,
       "text": "prompt",
@@ -817,10 +821,10 @@
     {
       "id": "spring-streaming-chatbot-18",
       "type": "arrow",
-      "x": 1064,
-      "y": 70.0,
-      "width": 118,
-      "height": 0,
+      "x": 1179.1041580712847,
+      "y": 35.49264639937553,
+      "width": 189.07267013050182,
+      "height": 0.0697101654355805,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -836,8 +840,8 @@
         "type": 2
       },
       "seed": 378283920,
-      "version": 1,
-      "versionNonce": 1165829758,
+      "version": 83,
+      "versionNonce": 2028064714,
       "isDeleted": false,
       "boundElements": [
         {
@@ -845,7 +849,7 @@
           "id": "spring-streaming-chatbot-19"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1796054438363,
       "link": null,
       "locked": false,
       "points": [
@@ -854,19 +858,19 @@
           0
         ],
         [
-          -118,
-          0.0
+          -189.07267013050182,
+          -0.0697101654355805
         ]
       ],
       "startBinding": {
         "elementId": "spring-streaming-chatbot-6",
-        "focus": 0,
-        "gap": 6
+        "focus": 0.3011593730465226,
+        "gap": 7.309559818187381
       },
       "endBinding": {
         "elementId": "spring-streaming-chatbot-4",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.3010623988950451,
+        "gap": 3.5766192917214994
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -876,9 +880,9 @@
       "id": "spring-streaming-chatbot-19",
       "type": "text",
       "x": 960.2,
-      "y": 50.0,
-      "width": 89.60000000000001,
-      "height": 40.0,
+      "y": 50,
+      "width": 96.62397766113281,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -892,11 +896,11 @@
       "index": "aJ",
       "roundness": null,
       "seed": 1002779447,
-      "version": 1,
-      "versionNonce": 355777096,
+      "version": 2,
+      "versionNonce": 153348298,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1796054431829,
       "link": null,
       "locked": false,
       "text": "T1 T2 … Tn\n(Flux)",
