@@ -1851,6 +1851,142 @@ snippet spring-31:
       return aiRagService.askAQuestion(question);
     }
 
+snippet spring-32:
+  name: "spring-32-prop-sdxl-client"
+  prefix: "spring-32"
+  body: |
+    spring.http.serviceclient.sdxl.base-url=\${OVH_AI_ENDPOINTS_SD_URL}
+    spring.http.serviceclient.sdxl.default-header.Authorization=Bearer \${OVH_AI_ENDPOINTS_ACCESS_TOKEN}
+    spring.http.serviceclient.sdxl.read-timeout=5m
+    # Use the HTTP client of the JDK rather than Reactor Netty, also on the classpath
+    spring.http.clients.imperative.factory=jdk
+
+snippet spring-33:
+  name: "spring-33-svc-sdxl"
+  prefix: "spring-33"
+  scope: "java"
+  body: |
+    @PostExchange(contentType = "application/json")
+    byte[] generateImage(@RequestBody SDPayload payload);
+
+snippet spring-34:
+  name: "spring-34-svc-sdxl-registration"
+  prefix: "spring-34"
+  scope: "java"
+  body: |
+    @ImportHttpServices(group = "sdxl", types = StableDiffusionService.class)
+
+snippet spring-35:
+  name: "spring-35-tools-annotation"
+  prefix: "spring-35"
+  scope: "java"
+  body: |
+    @Component
+
+snippet spring-36:
+  name: "spring-36-tools-injection"
+  prefix: "spring-36"
+  scope: "java"
+  body: |
+    private final StableDiffusionService stableDiffusionService;
+
+    public ImageGenTools(StableDiffusionService stableDiffusionService) {
+      this.stableDiffusionService = stableDiffusionService;
+    }
+
+snippet spring-37:
+  name: "spring-37-tools-tool"
+  prefix: "spring-37"
+  scope: "java"
+  body: |
+    @Tool(description = "Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")
+    public String generateImage(@ToolParam(description = "Prompt that explains the image") String prompt,
+        @ToolParam(description = "Negative prompt that explains what the image must not contains") String negativePrompt) throws IOException {
+      _LOG.info("Prompt: {}", prompt);
+      _LOG.info("Negative prompt: {}", negativePrompt);
+
+      // spring-38
+      return "Image generated";
+    }
+
+snippet spring-38:
+  name: "spring-38-tools-call-sdxl"
+  prefix: "spring-38"
+  scope: "java"
+  body: |
+    byte[] image = stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt));
+    Files.write(Path.of("generated-image.jpeg"), image);
+    _LOG.info("🖼️  Image generated: {}", Path.of("generated-image.jpeg"));
+
+snippet spring-39:
+  name: "spring-39-image-service-annotation"
+  prefix: "spring-39"
+  scope: "java"
+  body: |
+    @Service
+
+snippet spring-40:
+  name: "spring-40-image-chat-client"
+  prefix: "spring-40"
+  scope: "java"
+  body: |
+    private final ChatClient chatClient;
+
+    public AIImageService(ChatClient.Builder chatClientBuilder, ImageGenTools imageGenTools) {
+      this.chatClient = chatClientBuilder
+          .defaultSystem("""
+              Your are an expert of using the Stable Diffusion XL model.
+              You can use the generateImage function that takes as parameter the prompt
+              (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).
+              """)
+          .defaultTools(imageGenTools)
+          .build();
+    }
+
+snippet spring-41:
+  name: "spring-41-image-generate"
+  prefix: "spring-41"
+  scope: "java"
+  body: |
+    public String generate(String description) {
+      return chatClient.prompt()
+          .user(user -> user
+              .text("Create an image with stable diffusion XL following this description: {description}")
+              .param("description", description))
+          .call()
+          .content();
+    }
+
+snippet spring-42:
+  name: "spring-42-image-controller-annotations"
+  prefix: "spring-42"
+  scope: "java"
+  body: |
+    @RestController
+    @RequestMapping("/chatbot")
+
+snippet spring-43:
+  name: "spring-43-image-controller-injection"
+  prefix: "spring-43"
+  scope: "java"
+  body: |
+    private final AIImageService aiImageService;
+
+    public ImageController(AIImageService aiImageService) {
+      this.aiImageService = aiImageService;
+    }
+
+snippet spring-44:
+  name: "spring-44-image-controller-ask"
+  prefix: "spring-44"
+  scope: "java"
+  body: |
+    @PostMapping("image")
+    public String ask(@RequestBody String description) {
+      // Call the generate method of the AIImageService service
+      return aiImageService.generate(description);
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

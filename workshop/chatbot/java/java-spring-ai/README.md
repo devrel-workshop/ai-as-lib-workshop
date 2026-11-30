@@ -837,3 +837,263 @@ curl -N -X POST http://localhost:8080/chatbot/rag \
 ❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An answer that stops in the middle means the `max-completion-tokens` line is still there (Step 4.1). An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-spring.sh`).
 
 ---
+
+## 🎨 Module 5: Function Calling with Image Generation 🎨
+
+**Goal**: Create a tool that the AI can call to perform an action - here, generating an image with Stable Diffusion XL.
+
+### 🎯 Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant ImageController
+    participant AIImageService
+    participant AI Endpoints LLM
+    participant ImageGenTools
+    participant SDXL API
+
+    User->>ImageController: POST /chatbot/image "A cat wizard"
+    ImageController->>AIImageService: generate(description)
+    AIImageService->>AI Endpoints LLM: Prompt + tools list
+    AI Endpoints LLM-->>AIImageService: Tool call: generateImage(prompt, negativePrompt)
+    AIImageService->>ImageGenTools: generateImage(prompt, negativePrompt)
+    ImageGenTools->>SDXL API: HTTP service client call with prompts
+    SDXL API-->>ImageGenTools: Image bytes
+    ImageGenTools->>ImageGenTools: Write generated-image.jpeg
+    ImageGenTools-->>AIImageService: "Image generated"
+    AIImageService->>AI Endpoints LLM: Prompt + tool result
+    AI Endpoints LLM-->>AIImageService: Final answer
+    AIImageService-->>ImageController: Answer
+    ImageController-->>User: Answer
+
+    Note over AI Endpoints LLM,ImageGenTools: The model decides autonomously<br/>when to call the tool
+```
+
+### 🎯 What is Function Calling?
+
+Function calling (Tools) allows the AI to:
+- 🔧 Execute real-world actions
+- 🌐 Access external APIs
+- 🤖 Decide when and how to use tools
+
+In this module, you'll call Stable Diffusion XL with an HTTP service client, and expose it as a tool the model can call.
+
+### 📝 Step 5.1: Configure the Stable Diffusion HTTP Client
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+Configure the URL and the authentication of the Stable Diffusion XL API.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Spring Boot configures **HTTP service clients** from **application.properties**: the clients of a group share a base URL, default headers and timeouts, under `spring.http.serviceclient.<group>`. The Stable Diffusion XL API of AI Endpoints is a plain REST API (it is not OpenAI-compatible), so you call it with your own client, in a group named `sdxl`: its URL, and the access token sent as a `Bearer` token in the `Authorization` header. Generating an image takes a few seconds, so raise the read timeout.
+
+The Spring AI starters also bring Reactor Netty to the classpath, and Spring Boot would pick it for these clients: choose the HTTP client of the JDK instead, which avoids Netty's native-access warnings and DNS resolver errors in the logs.
+
+📖 **Documentation**:
+- [Spring Boot HTTP Service Interface Clients](https://docs.spring.io/spring-boot/reference/io/rest-client.html#io.rest-client.httpservice)
+- [OVHcloud AI Endpoints — Stable Diffusion XL](https://endpoints.ai.cloud.ovh.net/models/stable-diffusion-xl)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `spring.http.serviceclient.sdxl.base-url=${OVH_AI_ENDPOINTS_SD_URL}`
+- `spring.http.serviceclient.sdxl.default-header.Authorization=Bearer ${OVH_AI_ENDPOINTS_ACCESS_TOKEN}`
+- `spring.http.serviceclient.sdxl.read-timeout=5m`
+- `spring.http.clients.imperative.factory=jdk`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-32` in your editor and press **Tab** to insert the HTTP client configuration.
+
+</details>
+
+---
+
+### 📝 Step 5.2: Create the Stable Diffusion Service
+
+**Files to edit**:
+- [src/main/java/com/ovhcloud/ai/spring/chatbot/service/StableDiffusionService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/StableDiffusionService.java)
+- [src/main/java/com/ovhcloud/ai/spring/chatbot/SpringChatbotApplication.java](src/main/java/com/ovhcloud/ai/spring/chatbot/SpringChatbotApplication.java)
+
+Declare the HTTP client that calls Stable Diffusion XL, and register it in the `sdxl` group.
+
+💡 **Note**: the payload, [SDPayload](src/main/java/com/ovhcloud/ai/spring/chatbot/repository/SDPayload.java), is already in the project.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+An **HTTP service interface** describes an HTTP API with annotations: Spring generates its implementation and makes it injectable. `@PostExchange` on a method sends a POST request to the base URL of the group; the `@RequestBody` parameter is serialized to JSON, and a `byte[]` return type receives the raw image. The interface is then registered in a group with `@ImportHttpServices` on a configuration class: here, the application class, which is one.
+
+📖 **Documentation**:
+- [Spring Framework HTTP Interface](https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-http-interface)
+- [Spring Boot HTTP Service Interface Clients](https://docs.spring.io/spring-boot/reference/io/rest-client.html#io.rest-client.httpservice)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- In `StableDiffusionService`: `@PostExchange(contentType = "application/json")` on a `byte[] generateImage(@RequestBody SDPayload payload)` method
+- In `SpringChatbotApplication`: `@ImportHttpServices(group = "sdxl", types = StableDiffusionService.class)` on the class, next to `@SpringBootApplication`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-33` in `StableDiffusionService` and press **Tab** to insert the method, then `spring-34` in `SpringChatbotApplication` for the registration of the interface.
+
+</details>
+
+---
+
+### 📝 Step 5.3: Create the Image Generation Tool
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/ImageGenTools.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/ImageGenTools.java)
+
+Create a tool that the AI service can call.
+
+💡 **Key Concepts**:
+- `@Tool`: Describes a method the model can ask to call
+- `@ToolParam`: Describes each parameter, so the model knows what to send
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+A **tool** is a method annotated with Spring AI's `@Tool`. Its description and the descriptions of its parameters (`@ToolParam`) are sent to the model with the prompt; when the model decides to call the tool, Spring AI invokes the method with the arguments the model chose and sends the result back to the model. Here the method calls Stable Diffusion XL with the HTTP client of Step 5.2 and writes the image to a file.
+
+📖 **Documentation**:
+- [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class: the tool is a Spring bean, injected in the AI service of Step 5.4
+- A `private final StableDiffusionService stableDiffusionService` field, set by the constructor
+- `@Tool(description = "Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.")` (`org.springframework.ai.tool.annotation.Tool`) on a public `generateImage` method
+- `@ToolParam(description = "Prompt that explains the image") String prompt` and `@ToolParam(description = "Negative prompt that explains what the image must not contains") String negativePrompt`: the parameters
+- Inside the method: call `stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt))`, write the bytes with `Files.write(Path.of("generated-image.jpeg"), image)`, and return a short text for the model, such as `"Image generated"`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-35` in your editor and press **Tab** to insert the class annotation, then `spring-36` for the HTTP client injection, `spring-37` for the `@Tool` method, and `spring-38` for the method body that calls Stable Diffusion and writes the image file.
+
+</details>
+
+---
+
+### 📝 Step 5.4: Create the Image AI Service
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIImageService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIImageService.java)
+
+Create a service whose model can call the tool of Step 5.3.
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+A `ChatClient` sends the tools it knows with every prompt. Register the tool object on the builder with `defaultTools(...)`: Spring AI reads its `@Tool` methods, describes them to the model, and runs the tool-calling loop for you, calling the method each time the model asks for it, until the model gives its final answer. The system message tells the model to create the prompt and the negative prompt itself, and to use the tool.
+
+📖 **Documentation**:
+- [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
+- [Spring AI ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Service` on the class
+- The constructor receives the `ChatClient.Builder` and the `ImageGenTools` bean, and builds the `ChatClient` with a system message and `.defaultTools(imageGenTools)`
+- System message: `Your are an expert of using the Stable Diffusion XL model. You can use the generateImage function that takes as parameter the prompt (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).`
+- Method signature: `public String generate(String description)`, with the user message `Create an image with stable diffusion XL following this description: {description}` and a synchronous `call().content()`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-39` in your editor and press **Tab** to insert the class annotation, then `spring-40` for the `ChatClient` with its tool, and `spring-41` for the `generate` method.
+
+</details>
+
+---
+
+### 📝 Step 5.5: Create the Image REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/ImageController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/ImageController.java)
+
+💡 **REST Endpoint**: `POST http://localhost:8080/chatbot/image`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Same synchronous controller as `SimpleController`, with the `image` path: the answer comes once the model has called the tool and the image is written.
+
+📖 **Documentation**:
+- [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class
+- A `private final AIImageService aiImageService` field, set by the constructor
+- `@PostMapping("image")` on the method: defines a `POST /chatbot/image` endpoint
+- Method signature: `public String ask(@RequestBody String description)`, which returns `aiImageService.generate(description)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-42` in your editor and press **Tab** to insert the class annotations, then `spring-43` for the service injection, and `spring-44` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 5.6: Test Your Image Generation Chatbot
+
+Run the test script:
+
+```bash
+./curl-image-chatbot.sh
+```
+You should see:
+```bash
+💬: A cat wearing a wizard hat, in a library
+🤖: 
+Here is the generated image:
+...
+🖼️  See the generated-image.jpeg file
+```
+
+Or manually:
+
+```bash
+curl -X POST http://localhost:8080/chatbot/image \
+  -H "Content-Type: text/plain" \
+  -d "A red bicycle on a beach at sunset"
+```
+
+✅ **Expected**:
+- The application logs show the prompt and the negative prompt the model created
+- The file `generated-image.jpeg` is created (or replaced) in the project folder
+
+❌ **Common Issues**: No image but an answer anyway? The model answered without calling the tool: check the `defaultTools(...)` of the `ChatClient`, and make the description more explicit. A `401` from Stable Diffusion means the `Authorization` header of Step 5.1 is missing or wrong.
+
+---
