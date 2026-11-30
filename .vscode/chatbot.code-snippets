@@ -3310,5 +3310,156 @@
     "description": "",
     "prefix": "spring-71",
     "scope": "java"
+  },
+  "spring-72-prop-tool-limits": {
+    "body": [
+      "spring.ai.tools.limits.max-total-tool-calls=10",
+      "spring.ai.tools.limits.on-limit-exceeded=RETURN_ERROR_RESPONSE",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-72",
+    "scope": ""
+  },
+  "spring-73-supervisor-tools-annotation": {
+    "body": [
+      "@Component",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-73",
+    "scope": "java"
+  },
+  "spring-74-supervisor-tools-injection": {
+    "body": [
+      "private final PromptRefiner promptRefiner;",
+      "private final ImageGenerator imageGenerator;",
+      "private final VisionCritic visionCritic;",
+      "",
+      "public SupervisorTools(PromptRefiner promptRefiner, ImageGenerator imageGenerator, VisionCritic visionCritic) {",
+      "  this.promptRefiner = promptRefiner;",
+      "  this.imageGenerator = imageGenerator;",
+      "  this.visionCritic = visionCritic;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-74",
+    "scope": "java"
+  },
+  "spring-75-supervisor-tools-tools": {
+    "body": [
+      "@Tool(description = \"Creates or refines Stable Diffusion XL prompts from a user request and optional critic feedback\")",
+      "public SdxlPrompts refinePrompt(@ToolParam(description = \"The original request of the user\") String userRequest,",
+      "    @ToolParam(description = \"The feedback of the previous critique\") String feedback) {",
+      "  _LOG.info(\"🧑‍💼 Supervisor calls refinePrompt\");",
+      "  return promptRefiner.refinePrompt(userRequest, feedback);",
+      "}",
+      "",
+      "@Tool(description = \"Creates an image with Stable Diffusion XL given a prompt and a negative prompt, and returns the path of the image file\")",
+      "public String generateImage(@ToolParam(description = \"Prompt that explains the image\") String prompt,",
+      "    @ToolParam(description = \"Negative prompt that explains what the image must not contains\") String negativePrompt) throws IOException {",
+      "  _LOG.info(\"🧑‍💼 Supervisor calls generateImage\");",
+      "  return imageGenerator.generateImage(new SdxlPrompts(prompt, negativePrompt)).toString();",
+      "}",
+      "",
+      "@Tool(description = \"Critiques the generated image against the original user request and provides a score and feedback\")",
+      "public Critique critique(@ToolParam(description = \"The original request of the user\") String userRequest,",
+      "    @ToolParam(description = \"The path of the image file returned by generateImage\") String imagePath) {",
+      "  _LOG.info(\"🧑‍💼 Supervisor calls critique\");",
+      "  Critique critique = visionCritic.critique(userRequest, Path.of(imagePath));",
+      "  _LOG.info(\"🧑‍⚖️ Critic score: {}\", critique.score());",
+      "  _LOG.info(\"📊 Feedback: {}\", critique.feedback());",
+      "  return critique;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-75",
+    "scope": "java"
+  },
+  "spring-76-supervisor-annotation": {
+    "body": [
+      "@Component",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-76",
+    "scope": "java"
+  },
+  "spring-77-supervisor-chat-client": {
+    "body": [
+      "private final ChatClient chatClient;",
+      "",
+      "public ImageSupervisor(ChatClient.Builder chatClientBuilder, SupervisorTools supervisorTools) {",
+      "  this.chatClient = chatClientBuilder",
+      "      .defaultSystem(\"\"\"",
+      "          You are an image generation supervisor. Your goal is to produce the best possible image matching the user's request.",
+      "          Follow this workflow:",
+      "          1. First, call refinePrompt to create optimized SDXL prompts from the user's request. Use \"No previous feedback - this is the first iteration.\" as initial feedback.",
+      "          2. Then, call generateImage with the prompt and the negative prompt returned by refinePrompt.",
+      "          3. Then, call critique with the user's request and the image path returned by generateImage.",
+      "          4. If the critic's score is below 0.8, call refinePrompt again incorporating the critic's feedback, then call generateImage again, then critique again.",
+      "          5. Repeat until the critic's score is \u003e= 0.8 or you have completed 3 full iterations (refine + generate + critique).",
+      "          6. When satisfied or after 3 iterations, stop and provide a summary of the process including the final score.",
+      "          \"\"\")",
+      "      .defaultTools(supervisorTools)",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-77",
+    "scope": "java"
+  },
+  "spring-78-supervisor-invoke": {
+    "body": [
+      "public String invoke(String request) {",
+      "  return chatClient.prompt()",
+      "      .user(request)",
+      "      .call()",
+      "      .content();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-78",
+    "scope": "java"
+  },
+  "spring-79-supervisor-controller-annotations": {
+    "body": [
+      "@RestController",
+      "@RequestMapping(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-79",
+    "scope": "java"
+  },
+  "spring-80-supervisor-controller-injection": {
+    "body": [
+      "private final ImageSupervisor imageSupervisor;",
+      "",
+      "public SupervisorController(ImageSupervisor imageSupervisor) {",
+      "  this.imageSupervisor = imageSupervisor;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-80",
+    "scope": "java"
+  },
+  "spring-81-supervisor-controller-ask": {
+    "body": [
+      "@PostMapping(\"supervisor\")",
+      "public String ask(@RequestBody String request) {",
+      "  // Call the invoke method of the ImageSupervisor agent",
+      "  return imageSupervisor.invoke(request);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-81",
+    "scope": "java"
   }
 }

@@ -2316,6 +2316,136 @@ snippet spring-71:
       return "Final score: %s - %s".formatted(critique.score(), critique.feedback());
     }
 
+snippet spring-72:
+  name: "spring-72-prop-tool-limits"
+  prefix: "spring-72"
+  body: |
+    spring.ai.tools.limits.max-total-tool-calls=10
+    spring.ai.tools.limits.on-limit-exceeded=RETURN_ERROR_RESPONSE
+
+snippet spring-73:
+  name: "spring-73-supervisor-tools-annotation"
+  prefix: "spring-73"
+  scope: "java"
+  body: |
+    @Component
+
+snippet spring-74:
+  name: "spring-74-supervisor-tools-injection"
+  prefix: "spring-74"
+  scope: "java"
+  body: |
+    private final PromptRefiner promptRefiner;
+    private final ImageGenerator imageGenerator;
+    private final VisionCritic visionCritic;
+
+    public SupervisorTools(PromptRefiner promptRefiner, ImageGenerator imageGenerator, VisionCritic visionCritic) {
+      this.promptRefiner = promptRefiner;
+      this.imageGenerator = imageGenerator;
+      this.visionCritic = visionCritic;
+    }
+
+snippet spring-75:
+  name: "spring-75-supervisor-tools-tools"
+  prefix: "spring-75"
+  scope: "java"
+  body: |
+    @Tool(description = "Creates or refines Stable Diffusion XL prompts from a user request and optional critic feedback")
+    public SdxlPrompts refinePrompt(@ToolParam(description = "The original request of the user") String userRequest,
+        @ToolParam(description = "The feedback of the previous critique") String feedback) {
+      _LOG.info("🧑‍💼 Supervisor calls refinePrompt");
+      return promptRefiner.refinePrompt(userRequest, feedback);
+    }
+
+    @Tool(description = "Creates an image with Stable Diffusion XL given a prompt and a negative prompt, and returns the path of the image file")
+    public String generateImage(@ToolParam(description = "Prompt that explains the image") String prompt,
+        @ToolParam(description = "Negative prompt that explains what the image must not contains") String negativePrompt) throws IOException {
+      _LOG.info("🧑‍💼 Supervisor calls generateImage");
+      return imageGenerator.generateImage(new SdxlPrompts(prompt, negativePrompt)).toString();
+    }
+
+    @Tool(description = "Critiques the generated image against the original user request and provides a score and feedback")
+    public Critique critique(@ToolParam(description = "The original request of the user") String userRequest,
+        @ToolParam(description = "The path of the image file returned by generateImage") String imagePath) {
+      _LOG.info("🧑‍💼 Supervisor calls critique");
+      Critique critique = visionCritic.critique(userRequest, Path.of(imagePath));
+      _LOG.info("🧑‍⚖️ Critic score: {}", critique.score());
+      _LOG.info("📊 Feedback: {}", critique.feedback());
+      return critique;
+    }
+
+snippet spring-76:
+  name: "spring-76-supervisor-annotation"
+  prefix: "spring-76"
+  scope: "java"
+  body: |
+    @Component
+
+snippet spring-77:
+  name: "spring-77-supervisor-chat-client"
+  prefix: "spring-77"
+  scope: "java"
+  body: |
+    private final ChatClient chatClient;
+
+    public ImageSupervisor(ChatClient.Builder chatClientBuilder, SupervisorTools supervisorTools) {
+      this.chatClient = chatClientBuilder
+          .defaultSystem("""
+              You are an image generation supervisor. Your goal is to produce the best possible image matching the user's request.
+              Follow this workflow:
+              1. First, call refinePrompt to create optimized SDXL prompts from the user's request. Use "No previous feedback - this is the first iteration." as initial feedback.
+              2. Then, call generateImage with the prompt and the negative prompt returned by refinePrompt.
+              3. Then, call critique with the user's request and the image path returned by generateImage.
+              4. If the critic's score is below 0.8, call refinePrompt again incorporating the critic's feedback, then call generateImage again, then critique again.
+              5. Repeat until the critic's score is >= 0.8 or you have completed 3 full iterations (refine + generate + critique).
+              6. When satisfied or after 3 iterations, stop and provide a summary of the process including the final score.
+              """)
+          .defaultTools(supervisorTools)
+          .build();
+    }
+
+snippet spring-78:
+  name: "spring-78-supervisor-invoke"
+  prefix: "spring-78"
+  scope: "java"
+  body: |
+    public String invoke(String request) {
+      return chatClient.prompt()
+          .user(request)
+          .call()
+          .content();
+    }
+
+snippet spring-79:
+  name: "spring-79-supervisor-controller-annotations"
+  prefix: "spring-79"
+  scope: "java"
+  body: |
+    @RestController
+    @RequestMapping("/chatbot")
+
+snippet spring-80:
+  name: "spring-80-supervisor-controller-injection"
+  prefix: "spring-80"
+  scope: "java"
+  body: |
+    private final ImageSupervisor imageSupervisor;
+
+    public SupervisorController(ImageSupervisor imageSupervisor) {
+      this.imageSupervisor = imageSupervisor;
+    }
+
+snippet spring-81:
+  name: "spring-81-supervisor-controller-ask"
+  prefix: "spring-81"
+  scope: "java"
+  body: |
+    @PostMapping("supervisor")
+    public String ask(@RequestBody String request) {
+      // Call the invoke method of the ImageSupervisor agent
+      return imageSupervisor.invoke(request);
+    }
+
 ##### Python section
 snippet py-33:
   name: "Chatbot requirements"

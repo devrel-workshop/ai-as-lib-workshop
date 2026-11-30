@@ -1746,3 +1746,270 @@ The answer is the last score and feedback of the critic, and `generated-image.jp
 - An error about the vision model: check the `workshop.vision.model` property and the `OVH_AI_ENDPOINTS_VLLM_MODEL` environment variable
 
 ---
+
+## 🧑‍💼 Module 8: Supervisor Agent with Image Generation 🧑‍💼
+
+**Goal**: Let a model orchestrate the agents of Module 7: a supervisor decides which agent to call, with which arguments, and when the image is good enough.
+
+### 🎯 Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant SupervisorController
+    participant ImageSupervisor
+    participant Supervisor Model
+    participant SupervisorTools
+    participant Agents as Module 7 agents
+
+    User->>SupervisorController: POST /chatbot/supervisor "A red bicycle on a beach"
+    SupervisorController->>ImageSupervisor: invoke(request)
+    ImageSupervisor->>Supervisor Model: Workflow + request + tools (refinePrompt, generateImage, critique)
+
+    loop Until the model answers without a tool call
+        Supervisor Model-->>ImageSupervisor: Tool call, with its arguments
+        ImageSupervisor->>SupervisorTools: refinePrompt / generateImage / critique
+        SupervisorTools->>Agents: PromptRefiner / ImageGenerator / VisionCritic
+        Agents-->>SupervisorTools: SdxlPrompts / image path / Critique
+        SupervisorTools-->>ImageSupervisor: Tool result (as JSON text)
+        ImageSupervisor->>Supervisor Model: Previous messages + tool result
+    end
+
+    Supervisor Model-->>ImageSupervisor: Summary of the process
+    ImageSupervisor-->>SupervisorController: Summary
+    SupervisorController-->>User: Summary
+
+    Note over Supervisor Model,SupervisorTools: The model chooses the next agent at each step
+```
+
+### 🎯 What is a Supervisor Agent?
+
+The loop of Module 7 is a **workflow**: the order of the agents and the exit condition are written in the code. A **supervisor** is an agent whose plan is made by a model: at each step, the model sees the request, the instructions to follow, the results of the previous calls, and the list of the agents it can call, with their description and arguments. It answers with the next agent to call and its arguments, or with its final answer.
+
+With Spring AI, this is **tool calling**, the mechanism of Module 5: the agents of Module 7 become the tools of a `ChatClient`, whose system message holds the workflow. The `ChatClient` runs the tool-calling loop itself, calling a tool each time the model asks for one, until the model answers with text: the summary of the process.
+
+| | Module 7: `ImageLoopAgent` | Module 8: `ImageSupervisor` |
+|---|---|---|
+| Order of the agents | Fixed, written in the `for` loop | Chosen by the model at each step |
+| Stop | Score ≥ 0.8, or 3 iterations | The model answers without a tool call, or the tool call limit is reached |
+| Arguments of the agents | Passed by the Java code | Written by the model, from the results of the previous calls |
+| Answer | The last `Critique` | The summary the model writes |
+
+The tools return short text to the supervisor's model: the prompts, the **path** of the image, the score and the feedback. The image itself never reaches the supervisor's model: the critique tool reads the file from its path and sends it to the vision model only. A tool returning the image would send it, encoded in base64, as text in the supervisor's prompt.
+
+This is the agent of Module 8 of the [Java LangChain4j module](../java-langchain4j/README.md) and of the [Quarkus module](../java-quarkus/README.md), where `langchain4j-agentic` provides the supervisor (`supervisorBuilder()`, `@SupervisorAgent`), its planner prompt and its shared state. In Spring AI, this is the *orchestrator-workers* pattern of [Building Effective Agents](https://docs.spring.io/spring-ai/reference/api/effective-agents.html), written with the tool calling of the `ChatClient`.
+
+> **Note**: a supervisor makes one model call per step on top of the agents' own calls: it is slower and costs more tokens than the loop of Module 7, and its path can change from one run to the next.
+
+### 📝 Step 8.1: Limit the Number of Tool Calls
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Nothing in the code stops a supervisor's model that keeps calling tools. Spring AI 2.1 limits the number of tool calls of a single question: 3 full iterations take 9 calls (refine, generate, critique, 3 times), so a limit of 10 lets the workflow finish and stops a model that loops. When the limit is reached, Spring AI can either throw an exception or tell the model, which then writes its summary with what it has: choose the second. The limit applies to every `ChatClient` of the application; the chatbots of Modules 5 and 6 make a single tool call, so it does not change them.
+
+📖 **Documentation**:
+- [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
+- [Spring AI 2.1.0 announcement — tool call limits](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `spring.ai.tools.limits.max-total-tool-calls=10`: the maximum number of tool calls of a single question
+- `spring.ai.tools.limits.on-limit-exceeded=RETURN_ERROR_RESPONSE`: tell the model, rather than throw an exception (`THROW`, the default)
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-72` in your editor and press **Tab** to insert the tool call limits.
+
+</details>
+
+---
+
+### 📝 Step 8.2: Expose the Agents as Tools
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/agent/SupervisorTools.java](src/main/java/com/ovhcloud/ai/spring/chatbot/agent/SupervisorTools.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The supervisor's model calls the agents of Module 7 through tools, as the model of Module 5 calls the image generation tool: one `@Tool` method for each agent, whose description says what the agent does. Each method delegates to its agent and returns its result: Spring AI sends it to the model as JSON. The arguments are those the model needs to chain the agents: the prompts that `refinePrompt` returned go to `generateImage`, and the path that `generateImage` returned goes to `critique`.
+
+📖 **Documentation**:
+- [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class, and the `PromptRefiner`, `ImageGenerator` and `VisionCritic` of Module 7 injected through the constructor
+- `@Tool(description = "Creates or refines Stable Diffusion XL prompts from a user request and optional critic feedback")` on `public SdxlPrompts refinePrompt(String userRequest, String feedback)`, which calls the PromptRefiner
+- `@Tool(description = "Creates an image with Stable Diffusion XL given a prompt and a negative prompt, and returns the path of the image file")` on `public String generateImage(String prompt, String negativePrompt)`, which calls the ImageGenerator with `new SdxlPrompts(prompt, negativePrompt)` and returns the path as a `String`
+- `@Tool(description = "Critiques the generated image against the original user request and provides a score and feedback")` on `public Critique critique(String userRequest, String imagePath)`, which calls the VisionCritic with `Path.of(imagePath)`
+- A `@ToolParam(description = ...)` on each parameter, and a log line in each tool to follow the supervisor's decisions
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-73` in your editor and press **Tab** to insert the class annotation, then `spring-74` for the agents injection, and `spring-75` for the three tools.
+
+</details>
+
+---
+
+### 📝 Step 8.3: Create the Supervisor
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/agent/ImageSupervisor.java](src/main/java/com/ovhcloud/ai/spring/chatbot/agent/ImageSupervisor.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The supervisor is a `ChatClient` on the chat model, with the workflow as system message and the `SupervisorTools` as tools. The workflow is an instruction to the model, not code: call `refinePrompt`, then `generateImage` with the prompts it returned, then `critique` with the image path; start again with the critic's feedback while the score is below 0.8, at most 3 times; then write a summary that includes the final score.
+
+📖 **Documentation**:
+- [Spring AI — Building Effective Agents (orchestrator-workers)](https://docs.spring.io/spring-ai/reference/api/effective-agents.html)
+- [Spring AI ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class; the constructor receives the `ChatClient.Builder` and the `SupervisorTools`, and builds the `ChatClient` with `.defaultSystem(...)` (the workflow) and `.defaultTools(supervisorTools)`
+- Method signature: `public String invoke(String request)`, which returns `chatClient.prompt().user(request).call().content()`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-76` in your editor and press **Tab** to insert the class annotation, then `spring-77` for the `ChatClient` with the workflow and the tools, and `spring-78` for the `invoke` method.
+
+</details>
+
+---
+
+### 📝 Step 8.4: Create the Supervisor REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/SupervisorController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/SupervisorController.java)
+
+💡 **REST Endpoint**: `POST http://localhost:8080/chatbot/supervisor`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Same synchronous controller as `AgentController`: it calls the supervisor and returns its summary.
+
+📖 **Documentation**:
+- [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class, and the `ImageSupervisor` injected through the constructor
+- `@PostMapping("supervisor")` on `public String ask(@RequestBody String request)`, which returns `imageSupervisor.invoke(request)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-79` in your editor and press **Tab** to insert the class annotations, then `spring-80` for the supervisor injection, and `spring-81` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 8.5: Test Your Supervisor
+
+Run the test script:
+
+```bash
+./curl-supervisor-chatbot.sh
+```
+
+Follow the decisions of the supervisor in the application logs:
+
+```bash
+🧑‍💼 Supervisor calls refinePrompt
+🧑‍💼 Supervisor calls generateImage
+🏞️ Generating image with prompt: ...
+🖼️  Image generated: generated-image.jpeg
+🧑‍💼 Supervisor calls critique
+🧑‍⚖️ Critic score: 0.9
+```
+
+The answer is the summary written by the supervisor's model, for example:
+
+```bash
+**Process Summary**
+
+1. **Prompt Refinement (Iteration 1)**
+   - Created a detailed, hyper‑realistic prompt describing a red bicycle on a beach at sunset...
+2. **Image Generation**
+3. **Critique**
+   - The critic gave a **score of 0.9** (above the 0.8 threshold).
+
+Since the score meets the required quality level, no further iterations were needed.
+```
+
+✅ **Expected**:
+- The supervisor calls `refinePrompt`, `generateImage` and `critique`, in that order, and starts again while the score is below 0.8
+- The file `generated-image.jpeg` holds the last image
+
+❌ **Common Issues**:
+- The summary says the tool call limit was reached: the supervisor made more than 10 tool calls. It stops there and summarizes what it has: run it again, or raise `max-total-tool-calls` (Step 8.1)
+- The model calls `generateImage` or `critique` with made-up arguments: make the workflow more explicit about passing the prompts and the image path from one tool to the next
+
+---
+
+## 🎓 Workshop Complete! 🎓
+
+Congratulations! You've built a complete AI-powered application with:
+- ✅ Simple synchronous chatbot
+- ✅ Streaming real-time responses
+- ✅ Conversational memory
+- ✅ RAG chatbot answering from a document
+- ✅ Function calling with an image generation tool
+- ✅ MCP server exposing the image generation tool
+- ✅ MCP client calling that tool through the protocol
+- ✅ Agent loop refining an image with a vision critic
+- ✅ Supervisor agent orchestrating the same agents
+
+### 🚀 Next Steps
+
+Want to go further? Try:
+- 🔐 Add user authentication and use real user IDs as session ids for memory
+- 📊 Index several documents and store the embeddings in a persistent vector store (pgvector, Redis…)
+- 🎨 Create additional tools (weather, database queries, etc.)
+- 🌐 Deploy to production with container images
+
+### 📚 Additional Resources
+
+- [Spring AI Documentation](https://docs.spring.io/spring-ai/reference/index.html)
+- [Spring Boot Documentation](https://docs.spring.io/spring-boot/index.html)
+- [OVHcloud AI Endpoints](https://endpoints.ai.cloud.ovh.net/)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Spring AI — Building Effective Agents](https://docs.spring.io/spring-ai/reference/api/effective-agents.html)
+
+### 💬 Need Help?
+
+- Check the solutions in [solutions/chatbot/java/java-spring-ai](../../../../solutions/chatbot/java/java-spring-ai)
+- Ask the workshop facilitator
+- Consult the documentation links provided throughout
+
+---
+
+**Happy coding! 🌱🤖**
