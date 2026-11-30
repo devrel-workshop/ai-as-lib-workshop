@@ -1443,3 +1443,306 @@ Here is the generated image based on your description:
 - A `404` from the MCP server: check the `/mcp/` path, on the server (Step 6.2) and on the client connection (Step 6.6)
 
 ---
+
+## 🔄 Module 7: Agent Loop with Image Generation 🔄
+
+**Goal**: Build an image generator made of agents that cooperate in a loop: one writes the Stable Diffusion XL prompts, one generates the image, and one scores it. The loop stops when the critic is satisfied.
+
+### 🎯 Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant AgentController
+    participant ImageLoopAgent
+    participant PromptRefiner
+    participant ImageGenerator
+    participant VisionCritic
+    participant AI Endpoints LLM
+    participant Vision Model
+    participant SDXL API
+
+    User->>AgentController: POST /chatbot/agent "A lighthouse in a storm"
+    AgentController->>ImageLoopAgent: generate(userRequest)
+
+    Note over ImageLoopAgent: Iteration 1
+
+    ImageLoopAgent->>PromptRefiner: refinePrompt(userRequest, feedback)
+    PromptRefiner->>AI Endpoints LLM: Generate optimized SDXL prompts
+    AI Endpoints LLM-->>PromptRefiner: JSON answer
+    PromptRefiner-->>ImageLoopAgent: SdxlPrompts (prompt + negativePrompt)
+
+    ImageLoopAgent->>ImageGenerator: generateImage(sdxlPrompts)
+    ImageGenerator->>SDXL API: HTTP service client call with prompts
+    SDXL API-->>ImageGenerator: Image bytes
+    ImageGenerator-->>ImageLoopAgent: Path of generated-image.jpeg
+
+    ImageLoopAgent->>VisionCritic: critique(userRequest, imagePath)
+    VisionCritic->>Vision Model: User request + image
+    Vision Model-->>VisionCritic: JSON answer
+    VisionCritic-->>ImageLoopAgent: Critique (score + feedback)
+
+    ImageLoopAgent->>ImageLoopAgent: score >= 0.8?
+
+    alt score < 0.8 and iterations < 3
+        Note over ImageLoopAgent: Loop again with the critic's feedback
+        ImageLoopAgent->>PromptRefiner: refinePrompt(userRequest, critique.feedback)
+        ImageLoopAgent->>ImageGenerator: generateImage(sdxlPrompts)
+        ImageLoopAgent->>VisionCritic: critique(userRequest, imagePath)
+    end
+
+    ImageLoopAgent-->>AgentController: Critique (last score + feedback)
+    AgentController-->>User: "Final score: ..."
+
+    Note over PromptRefiner,VisionCritic: Refine → Generate → Critique → Repeat
+```
+
+### 🎯 What is an Agent Loop?
+
+An **agent** is a component with a single role. An AI agent is a `ChatClient` whose system message gives that role, and whose answer is mapped onto a record; a non-AI agent is plain Java code. A **loop** runs the agents in order, again and again, until an exit condition is met or a maximum number of iterations is reached:
+
+1. 🧠 **PromptRefiner** (AI agent, default model): creates the Stable Diffusion XL prompts from the user request and the critic's feedback
+2. 🎨 **ImageGenerator** (non-AI agent, plain Java): calls Stable Diffusion XL with the HTTP client of Module 5 and returns the path of the image file
+3. 👁️ **VisionCritic** (AI agent, vision model): looks at the image and returns a score and a feedback
+
+The agents exchange two records, already written for you in the `repository` package next to `SDPayload`: [SdxlPrompts](src/main/java/com/ovhcloud/ai/spring/chatbot/repository/SdxlPrompts.java) (`prompt`, `negativePrompt`) and [Critique](src/main/java/com/ovhcloud/ai/spring/chatbot/repository/Critique.java) (`score`, `feedback`). A `ChatClient` call that ends with `entity(...)` maps the JSON answer of the model onto a record: Spring AI adds the expected JSON format to the prompt, and the system messages ask for that same JSON shape.
+
+**Spring AI has no agent API**: no annotation or builder declares a loop, a sequence or a supervisor. Its documentation presents agents as **patterns** you write with `ChatClient`, after Anthropic's [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents): this loop is the *evaluator-optimizer* pattern, a generator and an evaluator that run until the evaluation is good enough. So the loop of this module is a plain `for` loop: the state that the agents share is a few local variables, and the exit condition an `if`.
+
+This is the agent of Module 7 of the [Java LangChain4j module](../java-langchain4j/README.md) and of the [Quarkus module](../java-quarkus/README.md), where `langchain4j-agentic` declares the same loop (`loopBuilder()`, `@LoopAgent`, `@ExitCondition`) and shares the state through an `AgenticScope`. Compare both versions: what the framework does for you there, you write here.
+
+> **Note**: an agent API, **Spring AI Agent**, starts incubating at the end of 2026 as a separate Spring project, planned to join Spring AI 3.0 (see the [Spring AI 2.1.0 announcement](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now)).
+
+### 📝 Step 7.1: Configure the Vision Model
+
+**File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The critic must see the image, so it needs a vision model, whereas the other agents use the chat model of Step 1.1. The vision model is served by AI Endpoints with the same OpenAI-compatible API, the same URL and the same token: only the model name changes, read from the `OVH_AI_ENDPOINTS_VLLM_MODEL` environment variable. Spring AI auto-configures a single chat model, so the vision agent will switch to the vision model in the options of its own `ChatClient` (Step 7.4): here you only declare the model name, as a property of the application.
+
+📖 **Documentation**:
+- [Spring AI OpenAI Chat — runtime options](https://docs.spring.io/spring-ai/reference/api/chat/openai-chat.html)
+- [Spring Boot externalized configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key properties</summary>
+
+- `workshop.vision.model=${OVH_AI_ENDPOINTS_VLLM_MODEL}`: a property of the application, not of Spring AI
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
+
+Type `spring-56` in your editor and press **Tab** to insert the vision model property.
+
+</details>
+
+---
+
+### 📝 Step 7.2: Create the PromptRefiner Agent
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/agent/PromptRefiner.java](src/main/java/com/ovhcloud/ai/spring/chatbot/agent/PromptRefiner.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+An AI agent built like the services of the previous modules: a `ChatClient` with a system message, here the role of a prompt engineer for Stable Diffusion XL. The call ends with `entity(SdxlPrompts.class)` instead of `content()`: Spring AI appends the JSON format of the record to the prompt and maps the JSON answer onto it.
+
+📖 **Documentation**:
+- [Spring AI Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html)
+- [Spring AI ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class, and a `ChatClient` built in the constructor with `.defaultSystem(...)`: you are an expert prompt engineer for Stable Diffusion XL, create or refine a prompt and a negative prompt, use the critic's feedback, answer with ONLY a JSON object with the `prompt` and `negativePrompt` string fields
+- Method signature: `public SdxlPrompts refinePrompt(String userRequest, String feedback)`
+- User message: `User request: "{userRequest}"`, `Previous critic feedback: "{feedback}"`, `Create optimized Stable Diffusion XL prompts for this request.`, with a `.param(...)` for each parameter
+- End the call with `.call().entity(SdxlPrompts.class)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-57` in your editor and press **Tab** to insert the class annotation, then `spring-58` for the `ChatClient`, and `spring-59` for the `refinePrompt` method.
+
+</details>
+
+---
+
+### 📝 Step 7.3: Create the ImageGenerator Agent
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/agent/ImageGenerator.java](src/main/java/com/ovhcloud/ai/spring/chatbot/agent/ImageGenerator.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+A **non-AI agent**: plain Java code, no model call. It does what the tool of Module 5 does, calling Stable Diffusion XL with the HTTP client and writing the image file, but it takes the `SdxlPrompts` of the PromptRefiner and returns the **path** of the file, which the VisionCritic reads next.
+
+📖 **Documentation**:
+- [Spring Framework HTTP Interface](https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-http-interface)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class, and the `StableDiffusionService` of Module 5 injected through the constructor
+- Method signature: `public Path generateImage(SdxlPrompts sdxlPrompts) throws IOException`
+- Inside the method: `stableDiffusionService.generateImage(new SDPayload(sdxlPrompts.prompt(), sdxlPrompts.negativePrompt()))`, then `Files.write(Path.of("generated-image.jpeg"), image)`, which returns the path
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-60` in your editor and press **Tab** to insert the class annotation, then `spring-61` for the HTTP client injection, and `spring-62` for the `generateImage` method.
+
+</details>
+
+---
+
+### 📝 Step 7.4: Create the VisionCritic Agent
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/agent/VisionCritic.java](src/main/java/com/ovhcloud/ai/spring/chatbot/agent/VisionCritic.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+An AI agent on the **vision model**: its `ChatClient` gets default options that replace the model of Step 1.1 by the one of Step 7.1, and a temperature of 0 for a stable judgement. Only this `ChatClient` uses them: the `ChatClient.Builder` Spring injects is a new one for each bean.
+
+The image travels with the user message, as a **media**: Spring AI reads the file and sends its content, encoded in base64, with its MIME type. AI Endpoints cannot read a file on your machine, so the path alone would not be enough. The call ends with `entity(Critique.class)`.
+
+📖 **Documentation**:
+- [Spring AI Multimodality](https://docs.spring.io/spring-ai/reference/api/multimodality.html)
+- [Spring AI Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class; the constructor receives the `ChatClient.Builder` and the model name with `@Value("${workshop.vision.model}") String visionModel`
+- `.defaultOptions(OpenAiChatOptions.builder().model(visionModel).temperature(0.0))` on the builder, then `.defaultSystem(...)`: you are an expert image critic, judge how well the image matches the request, answer with ONLY a JSON object with a `score` between 0.0 and 1.0 and a `feedback` string
+- Method signature: `public Critique critique(String userRequest, Path image)`
+- In the user message: `.text(...)` and `.param("userRequest", userRequest)`, then `.media(MimeTypeUtils.IMAGE_JPEG, new FileSystemResource(image))`
+- End the call with `.call().entity(Critique.class)`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-63` in your editor and press **Tab** to insert the class annotation, then `spring-64` for the `ChatClient` on the vision model, and `spring-65` for the `critique` method.
+
+</details>
+
+---
+
+### 📝 Step 7.5: Create the Agent Loop
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/agent/ImageLoopAgent.java](src/main/java/com/ovhcloud/ai/spring/chatbot/agent/ImageLoopAgent.java)
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+The loop calls the three agents in order, at most 3 times: refine the prompts, generate the image, critique it. It stops as soon as the score reaches 0.8; otherwise the critic's feedback goes to the PromptRefiner of the next iteration. It returns the last critique.
+
+📖 **Documentation**:
+- [Spring AI — Building Effective Agents (evaluator-optimizer)](https://docs.spring.io/spring-ai/reference/api/effective-agents.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@Component` on the class, and the three agents injected through the constructor
+- Method signature: `public Critique generate(String userRequest) throws IOException`
+- Start with `String feedback = "No previous feedback - this is the first iteration."`
+- A `for` loop of 3 iterations: `promptRefiner.refinePrompt(userRequest, feedback)`, `imageGenerator.generateImage(sdxlPrompts)`, `visionCritic.critique(userRequest, image)`; log the score and the feedback; `break` if `critique.score() >= 0.8`, else `feedback = critique.feedback()`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-66` in your editor and press **Tab** to insert the class annotation, then `spring-67` for the agents injection, and `spring-68` for the loop.
+
+</details>
+
+---
+
+### 📝 Step 7.6: Create the Agent REST Controller
+
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/AgentController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/AgentController.java)
+
+💡 **REST Endpoint**: `POST http://localhost:8080/chatbot/agent`
+
+<details>
+<summary>🔎 Hint 1 — What concept to use</summary>
+
+Same synchronous controller as `ImageController`: it calls the loop and returns the last score and feedback of the critic.
+
+📖 **Documentation**:
+- [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
+
+</details>
+
+<details>
+<summary>🧩 Hint 2 — Key annotations & methods</summary>
+
+- `@RestController` and `@RequestMapping("/chatbot")` on the class, and the `ImageLoopAgent` injected through the constructor
+- `@PostMapping("agent")` on `public String ask(@RequestBody String userRequest) throws IOException`
+- Return `"Final score: %s - %s".formatted(critique.score(), critique.feedback())`
+
+</details>
+
+<details>
+<summary>🎁 Hint 3 — VS Code snippets (last resort!)</summary>
+
+Type `spring-69` in your editor and press **Tab** to insert the class annotations, then `spring-70` for the agent injection, and `spring-71` for the POST endpoint method.
+
+</details>
+
+---
+
+### 🧪 Step 7.7: Test Your Agent Loop
+
+Run the test script:
+
+```bash
+./curl-agent-chatbot.sh
+```
+
+The loop can take a few minutes: each iteration calls the model, Stable Diffusion XL and the vision model. Follow it in the application logs:
+
+```bash
+🏞️ Generating image with prompt: ...
+🖼️  Image generated: generated-image.jpeg
+🧑‍⚖️ Critic score: 0.4
+📊 Feedback: ...
+🏞️ Generating image with prompt: ...
+🖼️  Image generated: generated-image.jpeg
+🧑‍⚖️ Critic score: 0.8
+📊 Feedback: ...
+```
+
+The answer is the last score and feedback of the critic, and `generated-image.jpeg` holds the last image.
+
+✅ **Expected**:
+- One to three iterations, each one with a new prompt built from the previous feedback
+- The loop stops as soon as the score reaches 0.8, or after 3 iterations
+
+❌ **Common Issues**:
+- A JSON parsing error on `SdxlPrompts` or `Critique`: the model did not answer with the expected JSON shape; run it again. An `Unexpected end-of-input` means the answer was cut: check that the `max-completion-tokens` line is deleted (Step 4.1)
+- An error about the vision model: check the `workshop.vision.model` property and the `OVH_AI_ENDPOINTS_VLLM_MODEL` environment variable
+
+---

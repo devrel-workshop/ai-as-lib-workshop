@@ -3070,5 +3070,245 @@
     "description": "",
     "prefix": "spring-55",
     "scope": "java"
+  },
+  "spring-56-prop-vision-model": {
+    "body": [
+      "workshop.vision.model=\\${OVH_AI_ENDPOINTS_VLLM_MODEL}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-56",
+    "scope": ""
+  },
+  "spring-57-agent-refiner-annotation": {
+    "body": [
+      "@Component",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-57",
+    "scope": "java"
+  },
+  "spring-58-agent-refiner-chat-client": {
+    "body": [
+      "private final ChatClient chatClient;",
+      "",
+      "public PromptRefiner(ChatClient.Builder chatClientBuilder) {",
+      "  this.chatClient = chatClientBuilder",
+      "      .defaultSystem(\"\"\"",
+      "          You are an expert prompt engineer for Stable Diffusion XL.",
+      "          Your job is to create or refine a detailed prompt and negative prompt for image generation.",
+      "          When given feedback from a critic, incorporate that feedback to improve the prompts.",
+      "          Respond with ONLY a JSON object (no markdown, no code fences) with two string fields:",
+      "          \"prompt\", the detailed SDXL prompt, and \"negativePrompt\", the negative prompt.",
+      "          The prompt should be highly detailed with style, lighting, quality keywords.",
+      "          The negative prompt should exclude common artifacts and unwanted elements.",
+      "          \"\"\")",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-58",
+    "scope": "java"
+  },
+  "spring-59-agent-refiner-method": {
+    "body": [
+      "public SdxlPrompts refinePrompt(String userRequest, String feedback) {",
+      "  return chatClient.prompt()",
+      "      .user(user -\u003e user",
+      "          .text(\"\"\"",
+      "              User request: \"{userRequest}\"",
+      "              Previous critic feedback: \"{feedback}\"",
+      "              Create optimized Stable Diffusion XL prompts for this request.",
+      "              \"\"\")",
+      "          .param(\"userRequest\", userRequest)",
+      "          .param(\"feedback\", feedback))",
+      "      .call()",
+      "      .entity(SdxlPrompts.class);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-59",
+    "scope": "java"
+  },
+  "spring-60-agent-generator-annotation": {
+    "body": [
+      "@Component",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-60",
+    "scope": "java"
+  },
+  "spring-61-agent-generator-injection": {
+    "body": [
+      "private final StableDiffusionService stableDiffusionService;",
+      "",
+      "public ImageGenerator(StableDiffusionService stableDiffusionService) {",
+      "  this.stableDiffusionService = stableDiffusionService;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-61",
+    "scope": "java"
+  },
+  "spring-62-agent-generator-method": {
+    "body": [
+      "public Path generateImage(SdxlPrompts sdxlPrompts) throws IOException {",
+      "  _LOG.info(\"🏞️ Generating image with prompt: {}\", sdxlPrompts.prompt());",
+      "  byte[] image = stableDiffusionService.generateImage(new SDPayload(sdxlPrompts.prompt(), sdxlPrompts.negativePrompt()));",
+      "  Path imagePath = Files.write(Path.of(\"generated-image.jpeg\"), image);",
+      "  _LOG.info(\"🖼️  Image generated: {}\", imagePath);",
+      "  return imagePath;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-62",
+    "scope": "java"
+  },
+  "spring-63-agent-critic-annotation": {
+    "body": [
+      "@Component",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-63",
+    "scope": "java"
+  },
+  "spring-64-agent-critic-chat-client": {
+    "body": [
+      "private final ChatClient chatClient;",
+      "",
+      "public VisionCritic(ChatClient.Builder chatClientBuilder, @Value(\"${workshop.vision.model}\") String visionModel) {",
+      "  this.chatClient = chatClientBuilder",
+      "      .defaultOptions(OpenAiChatOptions.builder()",
+      "          .model(visionModel)",
+      "          .temperature(0.0))",
+      "      .defaultSystem(\"\"\"",
+      "          You are an expert image critic with deep knowledge of visual composition, aesthetics, and prompt adherence.",
+      "          You will receive an image and the original user request.",
+      "          Analyze how well the generated image matches the user's request.",
+      "          Respond with ONLY a JSON object (no markdown, no code fences) with two fields:",
+      "          \"score\", a number between 0.0 (terrible match) and 1.0 (perfect match), and \"feedback\", a string.",
+      "          Be constructive in your feedback - explain what should be improved for the next iteration.",
+      "          \"\"\")",
+      "      .build();",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-64",
+    "scope": "java"
+  },
+  "spring-65-agent-critic-method": {
+    "body": [
+      "public Critique critique(String userRequest, Path image) {",
+      "  return chatClient.prompt()",
+      "      .user(user -\u003e user",
+      "          .text(\"\"\"",
+      "              Original user request: \"{userRequest}\"",
+      "              Please critique this image and provide a score and feedback.",
+      "              \"\"\")",
+      "          .param(\"userRequest\", userRequest)",
+      "          .media(MimeTypeUtils.IMAGE_JPEG, new FileSystemResource(image)))",
+      "      .call()",
+      "      .entity(Critique.class);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-65",
+    "scope": "java"
+  },
+  "spring-66-agent-loop-annotation": {
+    "body": [
+      "@Component",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-66",
+    "scope": "java"
+  },
+  "spring-67-agent-loop-injection": {
+    "body": [
+      "private final PromptRefiner promptRefiner;",
+      "private final ImageGenerator imageGenerator;",
+      "private final VisionCritic visionCritic;",
+      "",
+      "public ImageLoopAgent(PromptRefiner promptRefiner, ImageGenerator imageGenerator, VisionCritic visionCritic) {",
+      "  this.promptRefiner = promptRefiner;",
+      "  this.imageGenerator = imageGenerator;",
+      "  this.visionCritic = visionCritic;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-67",
+    "scope": "java"
+  },
+  "spring-68-agent-loop-method": {
+    "body": [
+      "public Critique generate(String userRequest) throws IOException {",
+      "  String feedback = \"No previous feedback - this is the first iteration.\";",
+      "  Critique critique = null;",
+      "  for (int iteration = 1; iteration \u003c= 3; iteration++) {",
+      "    SdxlPrompts sdxlPrompts = promptRefiner.refinePrompt(userRequest, feedback);",
+      "    Path image = imageGenerator.generateImage(sdxlPrompts);",
+      "    critique = visionCritic.critique(userRequest, image);",
+      "    _LOG.info(\"🧑‍⚖️ Critic score: {}\", critique.score());",
+      "    _LOG.info(\"📊 Feedback: {}\", critique.feedback());",
+      "    if (critique.score() \u003e= 0.8) {",
+      "      break;",
+      "    }",
+      "    feedback = critique.feedback();",
+      "  }",
+      "  return critique;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-68",
+    "scope": "java"
+  },
+  "spring-69-agent-controller-annotations": {
+    "body": [
+      "@RestController",
+      "@RequestMapping(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-69",
+    "scope": "java"
+  },
+  "spring-70-agent-controller-injection": {
+    "body": [
+      "private final ImageLoopAgent imageLoopAgent;",
+      "",
+      "public AgentController(ImageLoopAgent imageLoopAgent) {",
+      "  this.imageLoopAgent = imageLoopAgent;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-70",
+    "scope": "java"
+  },
+  "spring-71-agent-controller-ask": {
+    "body": [
+      "@PostMapping(\"agent\")",
+      "public String ask(@RequestBody String userRequest) throws IOException {",
+      "  // Call the generate method of the ImageLoopAgent agent and return the last critique",
+      "  Critique critique = imageLoopAgent.generate(userRequest);",
+      "  return \"Final score: %s - %s\".formatted(critique.score(), critique.feedback());",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "spring-71",
+    "scope": "java"
   }
 }
