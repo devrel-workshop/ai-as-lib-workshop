@@ -1,9 +1,9 @@
 package com.ovhcloud.ai.quarkus.chatbot;
 
 /**
- * Main entry for the simple chatbot exercise.
+ * Main entry for the streaming chatbot exercise.
  * The goal is to have an endpoint as following :
- * http://localhost:8080/chatbot/simple.
+ * http://localhost:8080/chatbot/advanced.
  * The verb to use is POST.
  * The payload is the question to send to the LLM.
  * The response is the answer given by the LLM.
@@ -17,7 +17,7 @@ public class AdvancedResource {
 
   // Declare a POST method with the "advanced" path and activate the streaming
   // mode
-  // Call the askAQuestion method of the AISimpleService service and stream the
+  // Call the askAQuestion method of the AIAdvancedService service and stream the
   // answer, see https://quarkus.io/guides/getting-started-reactive
   // quarkus-11
   

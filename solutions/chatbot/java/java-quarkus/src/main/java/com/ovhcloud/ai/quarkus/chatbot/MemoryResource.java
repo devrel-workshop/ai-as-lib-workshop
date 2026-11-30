@@ -31,7 +31,7 @@ public class MemoryResource {
   @Path("memory")
   @POST
   public Multi<String> ask(String question) {
-    // Call the askAQuestion method of the AISimpleService service and stream the
+    // Call the askAQuestion method of the AIMemoryService service and stream the
     // answer, see https://quarkus.io/guides/getting-started-reactive
     return aiMemoryService.askAQuestion(question, "user-one");
   }

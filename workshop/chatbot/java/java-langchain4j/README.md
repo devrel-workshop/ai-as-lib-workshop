@@ -1525,9 +1525,9 @@ An MCP client allows:
 ### ⚠️ Prerequisites
 
 Before starting this module:
-1. Complete the [Quarkus workshop Module 4](../java-langchain4j/README.md) or run it from the [solution part](../../../../solutions/chatbot/java/java-quarkus/)
+1. Complete the [Quarkus workshop Module 6](../java-quarkus/README.md) or run it from the [solution part](../../../../solutions/chatbot/java/java-quarkus/)
 2. Have the Quarkus MCP server running
-3. Note the MCP server URL (usually `http://localhost:8080/mcp/sse`)
+3. Note the MCP server URL (usually `http://localhost:8080/mcp/`)
 
 ---
 

@@ -4,7 +4,7 @@
       "@Path(\"advanced\")",
       "@POST",
       "public Multi\u003cString\u003e ask(String question) {",
-      "  // Call the askAQuestion method of the AISimpleService service and stream the",
+      "  // Call the askAQuestion method of the AIAdvancedService service and stream the",
       "  // answer, see https://quarkus.io/guides/getting-started-reactive",
       "  return advancedService.askAQuestion(question);",
       "}",
@@ -1057,7 +1057,7 @@
   "MCP: transport": {
     "body": [
       "McpTransport transport = StreamableHttpMcpTransport.builder()",
-      "        // https://xxxx/mcp/sse",
+      "        // https://xxxx/mcp/",
       "        .url(System.getenv(\"MCP_SERVER_URL\"))",
       "        .logRequests(true)",
       "        .logResponses(true)",
@@ -1148,7 +1148,7 @@
       "@Path(\"memory\")",
       "@POST",
       "public Multi\u003cString\u003e ask(String question) {",
-      "  // Call the askAQuestion method of the AISimpleService service and stream the",
+      "  // Call the askAQuestion method of the AIMemoryService service and stream the",
       "  // answer, see https://quarkus.io/guides/getting-started-reactive",
       "  return aiMemoryService.askAQuestion(question, \"user-one\");",
       "}",
@@ -1789,7 +1789,245 @@
     "prefix": "java-26",
     "scope": "java"
   },
-  "quarkus-17-dep-mcp": {
+  "quarkus-17-prop-embedding": {
+    "body": [
+      "quarkus.langchain4j.openai.embedding-model.model-name=\\${OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-17",
+    "scope": ""
+  },
+  "quarkus-18-rag-supplier": {
+    "body": [
+      "@ApplicationScoped",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-18",
+    "scope": "java"
+  },
+  "quarkus-19-rag-ingest": {
+    "body": [
+      "Document document = ClassPathDocumentLoader.loadDocument(\"rag/conference-information-talk-01.md\", new TextDocumentParser());",
+      "InMemoryEmbeddingStore\u003cTextSegment\u003e embeddingStore = new InMemoryEmbeddingStore\u003c\u003e();",
+      "EmbeddingStoreIngestor.builder()",
+      "    .documentSplitter(DocumentSplitters.recursive(8000, 50))",
+      "    .embeddingModel(embeddingModel)",
+      "    .embeddingStore(embeddingStore)",
+      "    .build()",
+      "    .ingest(document);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-19",
+    "scope": "java"
+  },
+  "quarkus-20-rag-retriever": {
+    "body": [
+      "augmentor = DefaultRetrievalAugmentor.builder()",
+      "    .contentRetriever(EmbeddingStoreContentRetriever.builder()",
+      "        .embeddingStore(embeddingStore)",
+      "        .embeddingModel(embeddingModel)",
+      "        .maxResults(3)",
+      "        .minScore(0.1)",
+      "        .build())",
+      "    .build();",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-20",
+    "scope": "java"
+  },
+  "quarkus-21-rag-service": {
+    "body": [
+      "@RegisterAiService(retrievalAugmentor = RagAugmentorSupplier.class)",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-21",
+    "scope": "java"
+  },
+  "quarkus-22-rag-method": {
+    "body": [
+      "@SystemMessage(\"You are a virtual assistant and your name is Nestor.\")",
+      "@UserMessage(\"Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.\")",
+      "Multi\u003cString\u003e askAQuestion(String question);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-22",
+    "scope": "java"
+  },
+  "quarkus-23-rag-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-23",
+    "scope": "java"
+  },
+  "quarkus-24-rag-inject": {
+    "body": [
+      "@Inject",
+      "AIRagService aiRagService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-24",
+    "scope": "java"
+  },
+  "quarkus-25-rag-ask": {
+    "body": [
+      "@Path(\"rag\")",
+      "@POST",
+      "@Blocking",
+      "public Multi\u003cString\u003e ask(String question) {",
+      "  // Call the askAQuestion method of the AIRagService service and stream the answer",
+      "  return aiRagService.askAQuestion(question);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-25",
+    "scope": "java"
+  },
+  "quarkus-26-prop-sdxl": {
+    "body": [
+      "quarkus.rest-client.\"com.ovhcloud.ai.quarkus.chatbot.service.StableDiffusionService\".url=\\${OVH_AI_ENDPOINTS_SD_URL}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-26",
+    "scope": ""
+  },
+  "quarkus-27-svc-sdxl": {
+    "body": [
+      "@RegisterRestClient",
+      "@ClientHeaderParam(name = \"Content-Type\", value = \"application/json\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-27",
+    "scope": "java"
+  },
+  "quarkus-28-call-sdxl": {
+    "body": [
+      "@POST",
+      "@ClientHeaderParam(name = \"Authorization\", value = \"Bearer ${quarkus.langchain4j.openai.api-key}\")",
+      "byte[] generateImage(SDPayload payload);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-28",
+    "scope": "java"
+  },
+  "quarkus-29-tools-bean": {
+    "body": [
+      "@ApplicationScoped",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-29",
+    "scope": "java"
+  },
+  "quarkus-30-tools-inject-sdxl": {
+    "body": [
+      "@RestClient",
+      "StableDiffusionService stableDiffusionService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-30",
+    "scope": "java"
+  },
+  "quarkus-31-tools-tool": {
+    "body": [
+      "@Tool(\"Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.\")",
+      "public String generateImage(@P(description = \"Prompt that explains the image\") String prompt, @P(description = \"Negative prompt that explains what the image must not contains\") String negativePrompt) throws IOException {",
+      "    _LOG.info(\"Prompt: {}\", prompt);",
+      "    _LOG.info(\"Negative prompt: {}\", negativePrompt);",
+      "",
+      "    // quarkus-32",
+      "    return \"Image generated\";",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-31",
+    "scope": "java"
+  },
+  "quarkus-32-tools-gen-img": {
+    "body": [
+      "byte[] image = stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt));",
+      "",
+      "Files.write(Path.of(\"generated-image.jpeg\"), image);",
+      "_LOG.info(String.format(\"🖼️  Image generated: %s\", Path.of(\"generated-image.jpeg\")));",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-32",
+    "scope": "java"
+  },
+  "quarkus-33-image-service": {
+    "body": [
+      "@RegisterAiService(tools = ImageGenTools.class)",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-33",
+    "scope": "java"
+  },
+  "quarkus-34-image-method": {
+    "body": [
+      "@SystemMessage(\"\"\"",
+      "    Your are an expert of using the Stable Diffusion XL model.",
+      "    You can use the generateImage function that takes as parameter the prompt",
+      "    (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).",
+      "    \"\"\")",
+      "@UserMessage(\"Create an image with stable diffusion XL following this description: {description}\")",
+      "String generate(String description);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-34",
+    "scope": "java"
+  },
+  "quarkus-35-image-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-35",
+    "scope": "java"
+  },
+  "quarkus-36-image-inject": {
+    "body": [
+      "@Inject",
+      "AIImageService aiImageService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-36",
+    "scope": "java"
+  },
+  "quarkus-37-image-ask": {
+    "body": [
+      "@Path(\"image\")",
+      "@POST",
+      "public String ask(String description) {",
+      "  // Call the generate method of the AIImageService service",
+      "  return aiImageService.generate(description);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-37",
+    "scope": "java"
+  },
+  "quarkus-38-dep-mcp": {
     "body": [
       "\u003cdependency\u003e",
       "  \u003cgroupId\u003eio.quarkiverse.mcp\u003c/groupId\u003e",
@@ -1799,78 +2037,337 @@
       ""
     ],
     "description": "",
-    "prefix": "quarkus-17",
+    "prefix": "quarkus-38",
     "scope": "xml"
   },
-  "quarkus-18-prop-mcp": {
+  "quarkus-39-dep-mcp-client": {
     "body": [
-      "# MCP configuration",
-      "quarkus.rest-client.\"com.ovhcloud.ai.quarkus.chatbot.service.StableDiffusionService\".url=\\${OVH_AI_ENDPOINTS_SD_URL}",
+      "\u003cdependency\u003e",
+      "  \u003cgroupId\u003eio.quarkiverse.langchain4j\u003c/groupId\u003e",
+      "  \u003cartifactId\u003equarkus-langchain4j-mcp\u003c/artifactId\u003e",
+      "\u003c/dependency\u003e",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-18",
+    "prefix": "quarkus-39",
+    "scope": "xml"
+  },
+  "quarkus-40-prop-mcp-client": {
+    "body": [
+      "quarkus.langchain4j.mcp.image.transport-type=streamable-http",
+      "quarkus.langchain4j.mcp.image.url=http://localhost:\\${quarkus.http.port}/mcp/",
+      "quarkus.langchain4j.mcp.image.log-requests=true",
+      "quarkus.langchain4j.mcp.image.log-responses=true",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-40",
     "scope": ""
   },
-  "quarkus-19-svc-sdxl": {
+  "quarkus-41-mcp-service": {
     "body": [
-      "@RegisterRestClient",
-      "@ClientHeaderParam(name = \"Content-Type\", value = \"application/json\")",
+      "@RegisterAiService",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-19",
+    "prefix": "quarkus-41",
     "scope": "java"
   },
-  "quarkus-20-call-sdxl": {
+  "quarkus-42-mcp-method": {
     "body": [
+      "@SystemMessage(\"\"\"",
+      "    You are an expert of using the Stable Diffusion XL model.",
+      "    You can use the generateImage function that takes as parameter the prompt",
+      "    (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).",
+      "    \"\"\")",
+      "@UserMessage(\"Create an image with stable diffusion XL following this description: {description}\")",
+      "@McpToolBox(\"image\")",
+      "String generate(String description);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-42",
+    "scope": "java"
+  },
+  "quarkus-43-mcp-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-43",
+    "scope": "java"
+  },
+  "quarkus-44-mcp-inject": {
+    "body": [
+      "@Inject",
+      "AIMcpService aiMcpService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-44",
+    "scope": "java"
+  },
+  "quarkus-45-mcp-ask": {
+    "body": [
+      "@Path(\"mcp\")",
       "@POST",
-      "@ClientHeaderParam(name = \"Authorization\", value = \"Bearer ${quarkus.langchain4j.openai.api-key}\")",
-      "byte[] generateImage(SDPayload payload);",
-      ""
-    ],
-    "description": "",
-    "prefix": "quarkus-20",
-    "scope": "java"
-  },
-  "quarkus-21-inject-sdxl": {
-    "body": [
-      "@RestClient",
-      "StableDiffusionService stableDiffusionService;",
-      ""
-    ],
-    "description": "",
-    "prefix": "quarkus-21",
-    "scope": "java"
-  },
-  "quarkus-22-tool": {
-    "body": [
-      "// Define the tool using the @Tool annotation",
-      "@Tool(description = \"Tool to create an image with Stable Diffusion XL given a prompt and a negative prompt.\")",
-      "String generateImage(@ToolArg(description = \"Prompt that explains the image\") String prompt, @ToolArg(description = \"Negative prompt that explains what the image must not contains\") String negativePrompt) throws IOException {",
-      "    _LOG.info(\"Prompt: {}\", prompt);",
-      "    _LOG.info(\"Negative prompt: {}\", negativePrompt);",
-      "",
-      "    // quarkus-23",
-      "    return \"Image generated\";",
+      "public String ask(String description) {",
+      "  // Call the generate method of the AIMcpService service",
+      "  return aiMcpService.generate(description);",
       "}",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-22",
+    "prefix": "quarkus-45",
     "scope": "java"
   },
-  "quarkus-23-gen-img": {
+  "quarkus-46-dep-agentic": {
     "body": [
-      "byte[] image = stableDiffusionService.generateImage(new SDPayload(prompt, negativePrompt));",
-      "",
-      "Files.write(Path.of(\"generated-image.jpeg\"), image);",
-      "",
-      "_LOG.info(String.format(\"🖼️  Image generated: %s\", Path.of(\"generated-image.jpeg\")));",
+      "\u003cdependency\u003e",
+      "  \u003cgroupId\u003eio.quarkiverse.langchain4j\u003c/groupId\u003e",
+      "  \u003cartifactId\u003equarkus-langchain4j-agentic\u003c/artifactId\u003e",
+      "\u003c/dependency\u003e",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-23",
+    "prefix": "quarkus-46",
+    "scope": "xml"
+  },
+  "quarkus-47-prop-vision-model": {
+    "body": [
+      "quarkus.langchain4j.vision.chat-model.provider=openai",
+      "quarkus.langchain4j.openai.vision.base-url=\\${OVH_AI_ENDPOINTS_MODEL_URL}",
+      "quarkus.langchain4j.openai.vision.api-key=\\${OVH_AI_ENDPOINTS_ACCESS_TOKEN}",
+      "quarkus.langchain4j.openai.vision.timeout=300",
+      "quarkus.langchain4j.openai.vision.chat-model.model-name=\\${OVH_AI_ENDPOINTS_VLLM_MODEL}",
+      "quarkus.langchain4j.openai.vision.chat-model.temperature=0.0",
+      "quarkus.langchain4j.openai.vision.log-requests=false",
+      "quarkus.langchain4j.openai.vision.log-responses=false",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-47",
+    "scope": ""
+  },
+  "quarkus-48-agent-prompt-refiner": {
+    "body": [
+      "@SystemMessage(\"\"\"",
+      "    You are an expert prompt engineer for Stable Diffusion XL.",
+      "    Your job is to create or refine a detailed prompt and negative prompt for image generation.",
+      "    When given feedback from a critic, incorporate that feedback to improve the prompts.",
+      "    Respond with ONLY a JSON object (no markdown, no code fences) in this exact format:",
+      "    {\"prompt\": \"detailed SDXL prompt here\", \"negativePrompt\": \"negative prompt here\"}",
+      "    The prompt should be highly detailed with style, lighting, quality keywords.",
+      "    The negative prompt should exclude common artifacts and unwanted elements.",
+      "    \"\"\")",
+      "@UserMessage(\"\"\"",
+      "    User request: \"{{userRequest}}\"",
+      "    Previous critic feedback: \"{{feedback}}\"",
+      "    Create optimized Stable Diffusion XL prompts for this request.",
+      "    \"\"\")",
+      "@Agent(description = \"Creates or refines Stable Diffusion XL prompts from a user request and optional critic feedback\", outputKey = \"sdxlPrompts\")",
+      "SdxlPrompts refinePrompt(@V(\"userRequest\") String userRequest, @V(\"feedback\") String feedback);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-48",
+    "scope": "java"
+  },
+  "quarkus-49-agent-image-generator": {
+    "body": [
+      "@Agent(description = \"Creates an image with Stable Diffusion XL given a prompt and a negative prompt\", outputKey = \"imagePath\")",
+      "public static String generateImage(@V(\"sdxlPrompts\") SdxlPrompts sdxlPrompts) throws IOException {",
+      "  _LOG.info(\"🏞️ Generating image with prompt: {}\", sdxlPrompts.prompt());",
+      "  StableDiffusionService stableDiffusionService = CDI.current().select(StableDiffusionService.class, RestClient.LITERAL).get();",
+      "  byte[] image = stableDiffusionService.generateImage(new SDPayload(sdxlPrompts.prompt(), sdxlPrompts.negativePrompt()));",
+      "  Files.write(Path.of(\"generated-image.jpeg\"), image);",
+      "  _LOG.info(\"🖼️  Image generated: generated-image.jpeg\");",
+      "  return \"generated-image.jpeg\";",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-49",
+    "scope": "java"
+  },
+  "quarkus-50-agent-vision-critic": {
+    "body": [
+      "@SystemMessage(\"\"\"",
+      "    You are an expert image critic with deep knowledge of visual composition, aesthetics, and prompt adherence.",
+      "    You will receive a base64-encoded image and the original user request.",
+      "    Analyze how well the generated image matches the user's request.",
+      "    Respond with ONLY a JSON object (no markdown, no code fences) in this exact format (value are examples, not fixed):",
+      "    {\"score\": \"\", \"feedback\": \"\"}",
+      "    The score must be between 0.0 (terrible match) and 1.0 (perfect match).",
+      "    Be constructive in your feedback - explain what should be improved for the next iteration.",
+      "    \"\"\")",
+      "@UserMessage(\"\"\"",
+      "    Original user request: \"{{userRequest}}\"",
+      "    Please critique this image and provide a score and feedback.",
+      "    \"\"\")",
+      "@Agent(description = \"Critiques a generated image against the original user request and provides a score and feedback\", outputKey = \"critique\")",
+      "@ModelName(\"vision\")",
+      "Critique critique(@V(\"userRequest\") String userRequest, @V(\"imageBase64\") ImageContent imageBase64);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-50",
+    "scope": "java"
+  },
+  "quarkus-51-agent-image-loader": {
+    "body": [
+      "@Agent(description = \"Loads the generated image so that the critic can see it\", outputKey = \"imageBase64\")",
+      "public static ImageContent loadImage(@V(\"imagePath\") String imagePath) throws IOException {",
+      "  _LOG.info(\"📂 Loading image: {}\", imagePath);",
+      "  byte[] image = Files.readAllBytes(Path.of(imagePath));",
+      "  return ImageContent.from(Base64.getEncoder().encodeToString(image), \"image/jpeg\");",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-51",
+    "scope": "java"
+  },
+  "quarkus-52-agent-critique-sequence": {
+    "body": [
+      "@SequenceAgent(name = \"critique\", outputKey = \"critique\", description = \"\"\"",
+      "    Critiques the generated image against the original user request and provides a score and feedback.",
+      "    Takes no argument: it reads the image and the request from the shared context.",
+      "    Must be called after generateImage.\"\"\",",
+      "    subAgents = { ImageLoader.class, VisionCritic.class })",
+      "Critique critique();",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-52",
+    "scope": "java"
+  },
+  "quarkus-53-agent-loop": {
+    "body": [
+      "@LoopAgent(description = \"Generates an image and refines it until the critic is satisfied\", outputKey = \"critique\", maxIterations = 3,",
+      "    subAgents = { PromptRefiner.class, ImageGenerator.class, CritiqueSequence.class })",
+      "Critique generate(@V(\"userRequest\") String userRequest, @V(\"feedback\") String feedback);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-53",
+    "scope": "java"
+  },
+  "quarkus-54-agent-loop-exit": {
+    "body": [
+      "@ExitCondition(testExitAtLoopEnd = true)",
+      "static boolean exit(AgenticScope scope) {",
+      "  Critique critique = (Critique) scope.readState(\"critique\");",
+      "  if (critique == null) {",
+      "    return false;",
+      "  }",
+      "  Logger log = LoggerFactory.getLogger(ImageLoopAgent.class);",
+      "  log.info(\"🧑‍⚖️ Critic score: {}\", critique.score());",
+      "  log.info(\"📊 Feedback: {}\", critique.feedback());",
+      "  scope.writeState(\"feedback\", critique.feedback());",
+      "  return critique.score() \u003e= 0.8;",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-54",
+    "scope": "java"
+  },
+  "quarkus-55-agent-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-55",
+    "scope": "java"
+  },
+  "quarkus-56-agent-inject": {
+    "body": [
+      "@Inject",
+      "ImageLoopAgent imageLoopAgent;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-56",
+    "scope": "java"
+  },
+  "quarkus-57-agent-ask": {
+    "body": [
+      "@Path(\"agent\")",
+      "@POST",
+      "public String ask(String userRequest) {",
+      "  // Call the generate method of the ImageLoopAgent agent, with no feedback for the first iteration",
+      "  Critique critique = imageLoopAgent.generate(userRequest, \"No previous feedback - this is the first iteration.\");",
+      "  return \"Final score: %s - %s\".formatted(critique.score(), critique.feedback());",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-57",
+    "scope": "java"
+  },
+  "quarkus-58-supervisor-context": {
+    "body": [
+      "String WORKFLOW = \"\"\"",
+      "    You are an image generation supervisor. Your goal is to produce the best possible image matching the user's request.",
+      "    Follow this workflow:",
+      "    1. First, call refinePrompt to create optimized SDXL prompts from the user's request. Use \"No previous feedback - this is the first iteration.\" as initial feedback.",
+      "    2. Then, call generateImage (no argument needed) to generate the image.",
+      "    3. Then, call critique to evaluate how well the image matches the user's request.",
+      "    4. If the critic's score is below 0.8, call refinePrompt again incorporating the critic's feedback, then call generateImage again, then critique again.",
+      "    5. Repeat until the critic's score is \u003e= 0.8 or you have completed 3 full iterations (refine + generate + critique).",
+      "    6. When satisfied or after 3 iterations, stop and provide a summary of the process including the final score.",
+      "    \"\"\";",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-58",
+    "scope": "java"
+  },
+  "quarkus-59-supervisor": {
+    "body": [
+      "@SupervisorAgent(outputKey = \"summary\", responseStrategy = SupervisorResponseStrategy.SUMMARY, maxAgentsInvocations = 10,",
+      "    subAgents = { PromptRefiner.class, ImageGenerator.class, CritiqueSequence.class })",
+      "String invoke(@V(\"request\") String request, @V(\"supervisorContext\") String supervisorContext);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-59",
+    "scope": "java"
+  },
+  "quarkus-60-supervisor-path": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-60",
+    "scope": "java"
+  },
+  "quarkus-61-supervisor-inject": {
+    "body": [
+      "@Inject",
+      "ImageSupervisor imageSupervisor;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-61",
+    "scope": "java"
+  },
+  "quarkus-62-supervisor-ask": {
+    "body": [
+      "@Path(\"supervisor\")",
+      "@POST",
+      "public String ask(String request) {",
+      "  // Call the invoke method of the ImageSupervisor agent, with the workflow as supervisor context",
+      "  return imageSupervisor.invoke(request, ImageSupervisor.WORKFLOW);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-62",
     "scope": "java"
   }
 }

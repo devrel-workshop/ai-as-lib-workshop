@@ -26,8 +26,8 @@
 #   bin/e2e.sh                     # chatbot + image + quarkus + mcp
 #   bin/e2e.sh --only chatbot      # simple, streaming, memory, rag
 #   bin/e2e.sh --only image        # image generation via tool calling
-#   bin/e2e.sh --only quarkus      # the three REST endpoints
-#   bin/e2e.sh --only mcp          # Quarkus MCP server + JBang MCP client
+#   bin/e2e.sh --only quarkus      # the REST endpoints
+#   bin/e2e.sh --only mcp          # Quarkus MCP server + Quarkus and JBang MCP clients
 #   bin/e2e.sh --with-agentic      # also the agent loop and supervisor (slow, costly)
 #   bin/e2e.sh --dry-run           # list what would run, call nothing
 #   bin/e2e.sh --verbose           # show each script's output
@@ -116,9 +116,11 @@ answer_chars() {
 # The facts are extracted from the markdown at run time, so the check follows
 # the document when it is rewritten for another event or language: the talk
 # subject (section "Subject" / "Sujet"), each speaker's full name, surname and
-# company (section "Speakers" / "Intervenants"), and the room ("room X" /
-# "salle X"). A model cannot invent those, so one of them in the answer proves
-# retrieval happened. Only the answer (after the robot marker) is searched, and
+# company (section "Speakers" / "Intervenants", one per line or several on a
+# line separated by " - ", "," or ";"). A model cannot invent those, so one of
+# them in the answer proves retrieval happened. The room is deliberately not a
+# fact: a room name can be a common phrase ("Hands-on labs") that the model
+# writes without the document, which made the check pass with retrieval off. Only the answer (after the robot marker) is searched, and
 # both sides are compared case-insensitively with punctuation and emoji folded
 # to spaces, so "Subject: Title" and "**Subject – Title**" both match.
 #
@@ -135,16 +137,17 @@ rag_facts_in_answer() {
       chomp $line;
       if ($line =~ /^#+\s*(.+?)\s*$/) { $section = fc($1); next }
       next unless $line =~ /\S/;
-      push @facts, $1 while $line =~ /\b(?:room|salle)\s+([\p{L}\p{N}-]{3,})/gi;
       next unless defined $section;
       if ($section =~ /^(subject|sujet)\b/) {
         (my $subject = $line) =~ s/^[^\p{L}\p{N}]+|[^\p{L}\p{N}?!.]+$//g;
         push @facts, $subject if length $subject >= 10;
       } elsif ($section =~ /^(speakers?|intervenant|orateur|speakeur)/) {
-        my ($name, $company) = $line =~ /^\s*[-*]?\s*([^(]+?)\s*(?:\(([^)]+)\))?\s*$/ or next;
-        push @facts, $name;
-        push @facts, (split /\s+/, $name)[-1] if $name =~ /\s/;
-        push @facts, $company if defined $company;
+        for my $speaker (split /\s+[-–]\s+|\s*[,;]\s*/, $line) {
+          my ($name, $company) = $speaker =~ /^\s*[-*]?\s*([^(]+?)\s*(?:\(([^)]+)\))?\s*$/ or next;
+          push @facts, $name;
+          push @facts, (split /\s+/, $name)[-1] if $name =~ /\s/;
+          push @facts, $company if defined $company;
+        }
       }
     }
     exit 2 unless @facts;
@@ -295,14 +298,14 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "chatbot" ]; then
   esac
 
   # The expected facts are read from the indexed document itself (subject,
-  # speakers, room), so the check survives a rewrite of that document.
+  # speakers), so the check survives a rewrite of that document.
   RAG_DOC="$L4J_DIR/resources/rag-files/conference-information-talk-01.md"
   run_script "RAGChatbot" 240 "" "RAGChatbot.java"
   case $? in
     0) fact="$(rag_facts_in_answer "$RAG_DOC" "$LAST_LOG")"
        case $? in
          0) pass "answered from the indexed document (\"$fact\")" ;;
-         2) fail "RAGChatbot" "no subject, speaker or room found in $RAG_DOC — check its headings" ;;
+         2) fail "RAGChatbot" "no subject or speaker found in $RAG_DOC — check its headings" ;;
          *) fail "RAGChatbot" "no fact from the RAG file in the answer — retrieval may be broken" "$LAST_LOG" ;;
        esac ;;
     3) ;;
@@ -390,7 +393,11 @@ stop_quarkus() {
 if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
   echo "${C_B}Quarkus${C_0} ${C_DIM}(REST endpoints and MCP server, live model)${C_0}"
   if [ "$DRY_RUN" -eq 1 ]; then
-    for e in simple advanced memory; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+    for e in simple advanced memory rag image mcp; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+    if [ "$WITH_AGENTIC" -eq 1 ]; then
+      announce "POST /chatbot/agent"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+      announce "POST /chatbot/supervisor"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+    fi
     announce "MCP tools/list + tool call"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
     echo
   elif start_quarkus; then
@@ -406,9 +413,96 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ] || [ "$ONLY" = "mcp" ]; then
         elif [ "$(wc -c <"$body" | tr -d ' ')" -lt 20 ]; then fail "POST /chatbot/$e" "empty answer (check max-completion-tokens for a reasoning model)" "$body"
         else pass "HTTP 200, $(wc -c <"$body" | tr -d ' ') bytes"; fi
       done
+
+      # RAG: the same uninventable-fact assertion as RAGChatbot, read from the
+      # document the Quarkus module indexes. The robot marker is prepended
+      # because rag_facts_in_answer only searches what follows it.
+      announce "POST /chatbot/rag"
+      body="$LOG_DIR/ep-rag.txt"
+      code=$(with_timeout 240 curl -s -o "$body.raw" -w '%{http_code}' -X POST \
+               "http://localhost:8080/chatbot/rag" \
+               -H 'Content-Type: text/plain' \
+               -d 'What is J-Fall 2026 program?')
+      { echo "🤖"; cat "$body.raw" 2>/dev/null; } > "$body"
+      if [ "$code" != "200" ]; then fail "POST /chatbot/rag" "HTTP $code" "$body"
+      else
+        fact="$(rag_facts_in_answer "$QK_DIR/src/main/resources/rag/conference-information-talk-01.md" "$body")"
+        case $? in
+          0) pass "answered from the indexed document (\"$fact\")" ;;
+          2) fail "POST /chatbot/rag" "no subject or speaker found in the Quarkus RAG document — check its headings" ;;
+          *) fail "POST /chatbot/rag" "no fact from the RAG file in the answer — retrieval may be broken" "$body" ;;
+        esac
+      fi
+
+      # Function calling: the image on disk is the proof the model called the
+      # local @Tool (the Quarkus app runs from $QK_DIR, where the tool writes).
+      announce "POST /chatbot/image"
+      img="$QK_DIR/generated-image.jpeg"
+      rm -f "$img"
+      body="$LOG_DIR/ep-image.txt"
+      code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
+               "http://localhost:8080/chatbot/image" \
+               -H 'Content-Type: text/plain' \
+               -d 'a red bicycle on a beach')
+      if [ "$code" != "200" ]; then fail "POST /chatbot/image" "HTTP $code" "$body"
+      elif is_image "$img"; then pass "tool call produced an image"
+      else fail "POST /chatbot/image" "no image — the model did not call the tool" "$body"; fi
+
+      # Agent loop: the image on disk proves the ImageGenerator agent ran, and a
+      # numeric score in the answer proves the VisionCritic answered with a
+      # Critique the exit condition could read.
+      if [ "$WITH_AGENTIC" -eq 1 ]; then
+        announce "POST /chatbot/agent"
+        img="$QK_DIR/generated-image.jpeg"
+        rm -f "$img"
+        body="$LOG_DIR/ep-agent.txt"
+        code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
+                 "http://localhost:8080/chatbot/agent" \
+                 -H 'Content-Type: text/plain' \
+                 -d 'a red bicycle on a beach')
+        if [ "$code" != "200" ]; then fail "POST /chatbot/agent" "HTTP $code" "$body"
+        elif ! is_image "$img"; then fail "POST /chatbot/agent" "no image — the ImageGenerator agent did not run" "$body"
+        elif score=$(grep -oE 'Final score: [0-9.]+' "$body"); then pass "agent loop produced an image (${score#Final })"
+        else fail "POST /chatbot/agent" "no critic score in the answer — the VisionCritic did not answer" "$body"; fi
+
+        # Supervisor: the answer is prose written by the model, so assert on side
+        # effects instead — the image on disk proves the supervisor called
+        # generateImage, and the planner's "Agent Invocation" log lines prove it
+        # then called the critique sequence.
+        announce "POST /chatbot/supervisor"
+        rm -f "$img"
+        body="$LOG_DIR/ep-supervisor.txt"
+        code=$(with_timeout 900 curl -s -o "$body" -w '%{http_code}' -X POST \
+                 "http://localhost:8080/chatbot/supervisor" \
+                 -H 'Content-Type: text/plain' \
+                 -d 'a red bicycle on a beach')
+        critiques=$(grep -c "agentName='critique" "$LOG_DIR/quarkus-server.log")
+        if [ "$code" != "200" ]; then fail "POST /chatbot/supervisor" "HTTP $code" "$body"
+        elif ! is_image "$img"; then fail "POST /chatbot/supervisor" "no image — the supervisor did not call generateImage" "$body"
+        elif [ "$critiques" -gt 0 ]; then pass "supervisor produced an image ($critiques critique call(s))"
+        else fail "POST /chatbot/supervisor" "no critique call in the server log — the supervisor never called the critic" "$body"; fi
+      else
+        announce "POST /chatbot/agent"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+        announce "POST /chatbot/supervisor"; printf '%sskipped (--with-agentic)%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
+      fi
     fi
 
     if [ "$ONLY" = "all" ] || [ "$ONLY" = "mcp" ]; then
+      # Quarkus MCP client: the AI service gets generateImage from the MCP
+      # server of the same application (@McpToolBox), not from ImageGenTools.
+      # The image on disk is the proof the call went through the protocol.
+      announce "POST /chatbot/mcp"
+      img="$QK_DIR/generated-image.jpeg"
+      rm -f "$img"
+      body="$LOG_DIR/ep-mcp.txt"
+      code=$(with_timeout 420 curl -s -o "$body" -w '%{http_code}' -X POST \
+               "http://localhost:8080/chatbot/mcp" \
+               -H 'Content-Type: text/plain' \
+               -d 'a red bicycle on a beach')
+      if [ "$code" != "200" ]; then fail "POST /chatbot/mcp" "HTTP $code" "$body"
+      elif is_image "$img"; then pass "MCP client tool call produced an image"
+      else fail "POST /chatbot/mcp" "no image via the Quarkus MCP client — check @McpToolBox and the client URL" "$body"; fi
+
       # Exercises the full chain: JBang MCP client -> Quarkus MCP server -> tool
       # -> Stable Diffusion. The image on disk is the proof it went through.
       export MCP_SERVER_URL="${MCP_SERVER_URL:-http://localhost:8080/mcp/}"

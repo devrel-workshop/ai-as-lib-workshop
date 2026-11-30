@@ -48,7 +48,15 @@
         
         <!-- Add quarkus MCP extension, see: https://docs.quarkiverse.io/quarkus-mcp-server/dev/
              Use the Streamable HTTP version (quarkus-mcp-server-http). -->
-        <!-- quarkus-17 -->
+        <!-- quarkus-38 -->
+
+        <!-- Add the Quarkus LangChain4j MCP client extension, see: https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html
+             Its version is managed by the Quarkus platform BOM. -->
+        <!-- quarkus-39 -->
+
+        <!-- Add the Quarkus LangChain4j agentic extension (preview), see: https://docs.quarkiverse.io/quarkus-langchain4j/dev/agentic.html
+             Its version is managed by the Quarkus platform BOM. -->
+        <!-- quarkus-46 -->
 
         <dependency>
             <groupId>io.quarkus</groupId>

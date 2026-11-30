@@ -8,7 +8,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 
 /**
- * Main entry for the simple chatbot exercise.
+ * Main entry for the streaming chatbot exercise.
  * The goal is to have an endpoint as following :
  * http://localhost:8080/chatbot/advanced.
  * The verb to use is POST.
@@ -31,7 +31,7 @@ public class AdvancedResource {
   @Path("advanced")
   @POST
   public Multi<String> ask(String question) {
-    // Call the askAQuestion method of the AISimpleService service and stream the
+    // Call the askAQuestion method of the AIAdvancedService service and stream the
     // answer, see https://quarkus.io/guides/getting-started-reactive
     return advancedService.askAQuestion(question);
   }
