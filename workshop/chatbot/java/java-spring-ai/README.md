@@ -49,9 +49,11 @@ curl https://start.spring.io/starter.zip \
 
 👉 The project is created in [workshop/chatbot/java/java-spring-ai](./)
 
-The connection to AI Endpoints is already in [src/main/resources/application.properties](src/main/resources/application.properties): every OpenAI-compatible model of the application shares the same base URL and access token, read from environment variables. The same file turns off the OpenAI model types the workshop does not use (speech, transcription, image, moderation, decision): the OpenAI starter would otherwise create all of them at startup.
+[src/main/resources/application.properties](src/main/resources/application.properties) already turns off the OpenAI model types the workshop does not use (speech, transcription, image, moderation, decision): the OpenAI starter would otherwise create all of them at startup.
 
 ### ▶️ Start the Application
+
+⚠️ The application starts only once the connection to AI Endpoints is configured, in [Step 1.1](#-step-11-configure-ai-endpoints-connection): the OpenAI starter needs the access token to create its chat and embedding models. Until then, it stops with `At least one credential source must be specified`. Do Step 1.1 first, then come back here.
 
 In a dedicated terminal, go to [workshop/chatbot/java/java-spring-ai](./).
 
@@ -129,21 +131,21 @@ AISimpleService (Spring service with a ChatClient)
 OVHcloud AI Endpoints (OpenAI compatible Model)
 ```
 
-### 📝 Step 1.1: Configure the Chat Model
+### 📝 Step 1.1: Configure AI Endpoints Connection
 
 **File to edit**: [src/main/resources/application.properties](src/main/resources/application.properties)
 
-The connection to AI Endpoints (base URL and access token) is already configured, see [Step 0](#-step-0-project-setup). Configure the chat model that the application uses.
+Configure the connection to OVHcloud AI Endpoints with OpenAI compatible model, then [start the application](#️-start-the-application).
 
 💡 **Hints**:
-- Use the environment variable `${OVH_AI_ENDPOINTS_MODEL_NAME}` for the model name
+- Use environment variables: `${OVH_AI_ENDPOINTS_MODEL_URL}`, `${OVH_AI_ENDPOINTS_ACCESS_TOKEN}`, `${OVH_AI_ENDPOINTS_MODEL_NAME}`
 - Set `max-completion-tokens` to 512
 - Set `temperature` to 0.2 for more deterministic responses
 
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-The Spring AI OpenAI starter auto-configures a `ChatModel` bean from **application.properties**: AI Endpoints exposes an OpenAI-compatible API, so the OpenAI starter works with it. The chat model properties live under `spring.ai.openai.chat`: model name, temperature, max tokens. The timeout is shared by every model, under `spring.ai.openai`.
+The Spring AI OpenAI starter auto-configures a `ChatModel` bean from **application.properties**: AI Endpoints exposes an OpenAI-compatible API, so the OpenAI starter works with it. The connection lives under `spring.ai.openai` and is shared by every OpenAI-compatible model of the application (chat now, embedding and vision later): the base URL, which must end with `/v1` because the OpenAI SDK appends the API path to it, the access token, and the timeout. The chat model properties live under `spring.ai.openai.chat`: model name, temperature, max tokens.
 
 📖 **Documentation**:
 - [Spring AI OpenAI Chat](https://docs.spring.io/spring-ai/reference/api/chat/openai-chat.html)
@@ -154,6 +156,8 @@ The Spring AI OpenAI starter auto-configures a `ChatModel` bean from **applicati
 <details>
 <summary>🧩 Hint 2 — Key properties</summary>
 
+- `spring.ai.openai.base-url`: the AI Endpoints URL
+- `spring.ai.openai.api-key`: the access token
 - `spring.ai.openai.chat.model`: the model name
 - `spring.ai.openai.chat.temperature`: temperature (0.2)
 - `spring.ai.openai.chat.max-completion-tokens`: max completion tokens (512)
@@ -164,7 +168,7 @@ The Spring AI OpenAI starter auto-configures a `ChatModel` bean from **applicati
 <details>
 <summary>🎁 Hint 3 — VS Code snippet (last resort!)</summary>
 
-Type `spring-01` in your editor and press **Tab** to insert the chat model configuration.
+Type `spring-01` in your editor and press **Tab** to insert the full configuration block.
 
 </details>
 

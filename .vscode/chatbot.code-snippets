@@ -2370,8 +2370,10 @@
     "prefix": "quarkus-62",
     "scope": "java"
   },
-  "spring-01-prop-chat-model": {
+  "spring-01-prop-connection-chat-model": {
     "body": [
+      "spring.ai.openai.base-url=\\${OVH_AI_ENDPOINTS_MODEL_URL}",
+      "spring.ai.openai.api-key=\\${OVH_AI_ENDPOINTS_ACCESS_TOKEN}",
       "spring.ai.openai.chat.model=\\${OVH_AI_ENDPOINTS_MODEL_NAME}",
       "spring.ai.openai.chat.temperature=0.2",
       "spring.ai.openai.chat.max-completion-tokens=512",
