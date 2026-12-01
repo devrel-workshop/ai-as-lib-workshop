@@ -1,6 +1,6 @@
 package com.ovhcloud.ai.quarkus.chatbot;
 
-import com.ovhcloud.ai.quarkus.chatbot.service.AIAdvancedService;
+import com.ovhcloud.ai.quarkus.chatbot.service.AIStreamingService;
 
 import io.smallrye.mutiny.Multi;
 import jakarta.inject.Inject;
@@ -10,7 +10,7 @@ import jakarta.ws.rs.Path;
 /**
  * Main entry for the streaming chatbot exercise.
  * The goal is to have an endpoint as following :
- * http://localhost:8080/chatbot/advanced.
+ * http://localhost:8080/chatbot/streaming.
  * The verb to use is POST.
  * The payload is the question to send to the LLM.
  * The response is the answer given by the LLM.
@@ -19,20 +19,20 @@ import jakarta.ws.rs.Path;
 // quarkus-09
 // Declare a base path for the resource. call it "chatbot"
 @Path("/chatbot")
-public class AdvancedResource {
+public class StreamingResource {
   // quarkus-10
-  // Inject the AIAdvancedService service
+  // Inject the AIStreamingService service
   @Inject
-  AIAdvancedService advancedService;
+  AIStreamingService streamingService;
 
   // quarkus-11
-  // Declare a POST method with the "advanced" path and activate the streaming
+  // Declare a POST method with the "streaming" path and activate the streaming
   // mode
-  @Path("advanced")
+  @Path("streaming")
   @POST
   public Multi<String> ask(String question) {
-    // Call the askAQuestion method of the AIAdvancedService service and stream the
+    // Call the askAQuestion method of the AIStreamingService service and stream the
     // answer, see https://quarkus.io/guides/getting-started-reactive
-    return advancedService.askAQuestion(question);
+    return streamingService.askAQuestion(question);
   }
 }

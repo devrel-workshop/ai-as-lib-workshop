@@ -86,8 +86,10 @@ public class ImageGenerationMCPChatbot {
                 McpTransport transport = StreamableHttpMcpTransport.builder()
                                 // https://xxxx/mcp/
                                 .url(System.getenv("MCP_SERVER_URL"))
-                                .logRequests(true)
-                                .logResponses(true)
+                                // true prints every MCP exchange, keep-alives and health checks included,
+                                // over the "Enter your message:" prompt
+                                .logRequests(false)
+                                .logResponses(false)
                                 .build();
 
                 // java-36

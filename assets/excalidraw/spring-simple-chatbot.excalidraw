@@ -1,0 +1,920 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "spring-simple-chatbot-0",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#a5d8ff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 8412622,
+      "version": 1,
+      "versionNonce": 548809743,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-1"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-8"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-10"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "spring-simple-chatbot-1",
+      "type": "text",
+      "x": 77.6,
+      "y": 37.5,
+      "width": 44.800000000000004,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 537943042,
+      "version": 1,
+      "versionNonce": 1078274663,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "User",
+      "originalText": "User",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-0",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-2",
+      "type": "rectangle",
+      "x": 330,
+      "y": 0,
+      "width": 240,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#b2f2bb",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a2",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 2051958198,
+      "version": 1,
+      "versionNonce": 414006016,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-3"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-8"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-10"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-12"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-14"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "spring-simple-chatbot-3",
+      "type": "text",
+      "x": 354.8,
+      "y": 25.0,
+      "width": 190.4,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 1828906206,
+      "version": 2,
+      "versionNonce": 489936970,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "SimpleController\n(@RestController)",
+      "originalText": "SimpleController\n(@RestController)",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-2",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-4",
+      "type": "rectangle",
+      "x": 700,
+      "y": 0,
+      "width": 240,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#b2f2bb",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a4",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 323917254,
+      "version": 1,
+      "versionNonce": 340871637,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-5"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-12"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-14"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-16"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-18"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "spring-simple-chatbot-5",
+      "type": "text",
+      "x": 736.0,
+      "y": 25.0,
+      "width": 168.00000000000003,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 587558940,
+      "version": 2,
+      "versionNonce": 792078764,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "AISimpleService\n(ChatClient)",
+      "originalText": "AISimpleService\n(ChatClient)",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-4",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-6",
+      "type": "rectangle",
+      "x": 1070,
+      "y": 0,
+      "width": 220,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#ffd8a8",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a6",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 880263429,
+      "version": 1,
+      "versionNonce": 267541650,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-7"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-16"
+        },
+        {
+          "type": "arrow",
+          "id": "spring-simple-chatbot-18"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "spring-simple-chatbot-7",
+      "type": "text",
+      "x": 1101.6,
+      "y": 25.0,
+      "width": 156.8,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 2066526169,
+      "version": 1,
+      "versionNonce": 1542865088,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "LLM\n(AI Endpoints)",
+      "originalText": "LLM\n(AI Endpoints)",
+      "fontSize": 20,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-6",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-8",
+      "type": "arrow",
+      "x": 206,
+      "y": 25.0,
+      "width": 118,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a8",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1095975679,
+      "version": 1,
+      "versionNonce": 2028597542,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-9"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          118,
+          0.0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "spring-simple-chatbot-0",
+        "focus": 0,
+        "gap": 6
+      },
+      "endBinding": {
+        "elementId": "spring-simple-chatbot-2",
+        "focus": 0,
+        "gap": 6
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "spring-simple-chatbot-9",
+      "type": "text",
+      "x": 238.12,
+      "y": 15.0,
+      "width": 53.760000000000005,
+      "height": 20.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 1716138125,
+      "version": 1,
+      "versionNonce": 398511499,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "prompt",
+      "originalText": "prompt",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-8",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-10",
+      "type": "arrow",
+      "x": 324,
+      "y": 70.0,
+      "width": 118,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aA",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1222170892,
+      "version": 1,
+      "versionNonce": 163886934,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-11"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -118,
+          0.0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "spring-simple-chatbot-2",
+        "focus": 0,
+        "gap": 6
+      },
+      "endBinding": {
+        "elementId": "spring-simple-chatbot-0",
+        "focus": 0,
+        "gap": 6
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "spring-simple-chatbot-11",
+      "type": "text",
+      "x": 229.16,
+      "y": 50.0,
+      "width": 71.68,
+      "height": 40.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 499992959,
+      "version": 1,
+      "versionNonce": 666887062,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "complete\nresponse",
+      "originalText": "complete\nresponse",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-10",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-12",
+      "type": "arrow",
+      "x": 576,
+      "y": 25.0,
+      "width": 118,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aC",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1868716437,
+      "version": 1,
+      "versionNonce": 103616854,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-13"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          118,
+          0.0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "spring-simple-chatbot-2",
+        "focus": 0,
+        "gap": 6
+      },
+      "endBinding": {
+        "elementId": "spring-simple-chatbot-4",
+        "focus": 0,
+        "gap": 6
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "spring-simple-chatbot-13",
+      "type": "text",
+      "x": 608.12,
+      "y": 15.0,
+      "width": 53.760000000000005,
+      "height": 20.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1335836843,
+      "version": 1,
+      "versionNonce": 1288929988,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "prompt",
+      "originalText": "prompt",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-12",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-14",
+      "type": "arrow",
+      "x": 694,
+      "y": 70.0,
+      "width": 118,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aE",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 876842493,
+      "version": 1,
+      "versionNonce": 633712832,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-15"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -118,
+          0.0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "spring-simple-chatbot-4",
+        "focus": 0,
+        "gap": 6
+      },
+      "endBinding": {
+        "elementId": "spring-simple-chatbot-2",
+        "focus": 0,
+        "gap": 6
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "spring-simple-chatbot-15",
+      "type": "text",
+      "x": 599.16,
+      "y": 50.0,
+      "width": 71.68,
+      "height": 40.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 1079628781,
+      "version": 1,
+      "versionNonce": 822209109,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "complete\nresponse",
+      "originalText": "complete\nresponse",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-14",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-16",
+      "type": "arrow",
+      "x": 946,
+      "y": 25.0,
+      "width": 118,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aG",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1881506154,
+      "version": 1,
+      "versionNonce": 2002082514,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-17"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          118,
+          0.0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "spring-simple-chatbot-4",
+        "focus": 0,
+        "gap": 6
+      },
+      "endBinding": {
+        "elementId": "spring-simple-chatbot-6",
+        "focus": 0,
+        "gap": 6
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "spring-simple-chatbot-17",
+      "type": "text",
+      "x": 978.12,
+      "y": 15.0,
+      "width": 53.760000000000005,
+      "height": 20.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 174167594,
+      "version": 1,
+      "versionNonce": 783174829,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "prompt",
+      "originalText": "prompt",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-16",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "spring-simple-chatbot-18",
+      "type": "arrow",
+      "x": 1064,
+      "y": 70.0,
+      "width": 118,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aI",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1290412080,
+      "version": 1,
+      "versionNonce": 333546819,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "spring-simple-chatbot-19"
+        }
+      ],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -118,
+          0.0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "spring-simple-chatbot-6",
+        "focus": 0,
+        "gap": 6
+      },
+      "endBinding": {
+        "elementId": "spring-simple-chatbot-4",
+        "focus": 0,
+        "gap": 6
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "spring-simple-chatbot-19",
+      "type": "text",
+      "x": 969.16,
+      "y": 50.0,
+      "width": 71.68,
+      "height": 40.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 766605749,
+      "version": 1,
+      "versionNonce": 1863876456,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1764500000000,
+      "link": null,
+      "locked": false,
+      "text": "complete\nresponse",
+      "originalText": "complete\nresponse",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "spring-simple-chatbot-18",
+      "autoResize": true,
+      "lineHeight": 1.25
+    }
+  ],
+  "appState": {
+    "gridSize": 20,
+    "gridStep": 5,
+    "gridModeEnabled": false,
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

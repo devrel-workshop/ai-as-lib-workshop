@@ -1609,7 +1609,7 @@ Create an HTTP transport to connect to the MCP server.
 💡 **MCP Transport**:
 - `StreamableHttpMcpTransport` for HTTP/SSE connection
 - Point to your Quarkus MCP server
-- Enable logging to see MCP communication
+- Keep the logging of the MCP exchanges off: while the chatbot waits for your message, the server's keep-alives and the client's health checks would print over the `Enter your message:` prompt. Turn it on to look at the protocol
 
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
@@ -1625,7 +1625,7 @@ MCP (Model Context Protocol) allows AI to use **remote tools** exposed by an MCP
 <details>
 <summary>🧩 Hint 2 — Key classes & methods</summary>
 
-- Use `StreamableHttpMcpTransport.builder()` with `.url(System.getenv("MCP_SERVER_URL"))`, `.logRequests(true)`, `.logResponses(true)`, `.build()`
+- Use `StreamableHttpMcpTransport.builder()` with `.url(System.getenv("MCP_SERVER_URL"))`, `.logRequests(false)`, `.logResponses(false)`, `.build()`
 - Assign to a `McpTransport` variable
 
 </details>

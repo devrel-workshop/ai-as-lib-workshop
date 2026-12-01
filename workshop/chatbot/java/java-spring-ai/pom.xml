@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.ovhcloud.ai.spring.chatbot</groupId>
+    <artifactId>java-spring-ai-workshop</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <properties>
+        <java.version>25</java.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+        <!-- Add the Spring AI Session API (spring-ai-session-advisor), the conversation memory of Spring AI,
+             see: https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html -->
+        <!-- spring-14 -->
+
+        <!-- Add Spring AI RAG (spring-ai-rag): retrieval augmentation advisor and in-memory vector store,
+             see: https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html -->
+        <!-- spring-22 -->
+
+        <!-- Add the Spring AI MCP server, Streamable HTTP on Spring MVC (spring-ai-starter-mcp-server-webmvc),
+             see: https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html -->
+        <!-- spring-45 -->
+
+        <!-- Add the Spring AI MCP client (spring-ai-starter-mcp-client),
+             see: https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html -->
+        <!-- spring-48 -->
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

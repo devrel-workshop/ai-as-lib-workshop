@@ -22,7 +22,7 @@ on:
         description: 'What to run'
         type: choice
         default: all
-        options: [all, chatbot, image, quarkus, mcp]
+        options: [all, chatbot, image, quarkus, mcp, spring]
       with_agentic:
         description: 'Also the agent loop and supervisor (slow and costly)'
         type: boolean
@@ -104,5 +104,6 @@ jobs:
           path: |
             solutions/chatbot/java/java-langchain4j/generated-image.jpeg
             solutions/chatbot/java/java-quarkus/generated-image.jpeg
+            solutions/chatbot/java/java-spring-ai/generated-image.jpeg
           if-no-files-found: ignore
           retention-days: 7
