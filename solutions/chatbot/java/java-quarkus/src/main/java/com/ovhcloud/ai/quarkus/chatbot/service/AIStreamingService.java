@@ -16,7 +16,7 @@ import io.smallrye.mutiny.Multi;
 // add class annotation here
 // quarkus-07
 @RegisterAiService
-public interface AIAdvancedService {
+public interface AIStreamingService {
   // quarkus-08
   // Set the System and User message and activate the streaming mode
   @SystemMessage("You are a virtual assistant and your name is Nestor.")

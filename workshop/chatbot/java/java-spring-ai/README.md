@@ -301,7 +301,7 @@ Streaming responses provide:
 
 ### 📝 Step 2.1: Create the Streaming AI Service
 
-**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIAdvancedService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIAdvancedService.java)
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIStreamingService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIStreamingService.java)
 
 Create a service similar to `AISimpleService`, but with streaming support.
 
@@ -339,7 +339,7 @@ Type `spring-08` in your editor and press **Tab** to insert the class annotation
 
 ### 📝 Step 2.2: Create the Streaming REST Controller
 
-**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/AdvancedController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/AdvancedController.java)
+**File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/StreamingController.java](src/main/java/com/ovhcloud/ai/spring/chatbot/StreamingController.java)
 
 Create a streaming endpoint
 
@@ -360,10 +360,10 @@ This is very similar to `SimpleController`, but the endpoint returns a **reactiv
 <summary>🧩 Hint 2 — Key annotations & methods</summary>
 
 - `@RestController` and `@RequestMapping("/chatbot")` on the class: same base path as `SimpleController`
-- A `private final AIAdvancedService aiAdvancedService` field, set by the constructor
-- `@PostMapping("advanced")` on the method: defines a `POST /chatbot/advanced` endpoint
+- A `private final AIStreamingService aiStreamingService` field, set by the constructor
+- `@PostMapping("streaming")` on the method: defines a `POST /chatbot/streaming` endpoint
 - Method signature: `public Flux<String> ask(@RequestBody String question)`: returns `Flux<String>` instead of `String`
-- Inside the method, call `aiAdvancedService.askAQuestion(question)` and return the `Flux<String>` result directly
+- Inside the method, call `aiStreamingService.askAQuestion(question)` and return the `Flux<String>` result directly
 
 </details>
 
@@ -398,7 +398,7 @@ Absolutely! I’d be happy to give you a quick rundown of OVHcloud and the range
 Or manually:
 
 ```bash
-curl -N -X POST http://localhost:8080/chatbot/advanced \
+curl -N -X POST http://localhost:8080/chatbot/streaming \
   -H "Content-Type: text/plain" \
   -d "Tell me a story about a cat"
 ```
@@ -462,7 +462,7 @@ Type `spring-14` in your editor and press **Tab** to insert the Maven dependency
 
 **File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIMemoryService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIMemoryService.java)
 
-Create a streaming service, like `AIAdvancedService`, with memory support.
+Create a streaming service, like `AIStreamingService`, with memory support.
 
 💡 **Key Concepts**:
 - `SessionService`: stores the sessions and their messages, here in memory (`InMemorySessionRepository`)
@@ -483,7 +483,7 @@ An **advisor** intercepts every call of a `ChatClient`, before and after the mod
 <details>
 <summary>🧩 Hint 2 — Key annotations & methods</summary>
 
-- `@Service` on the class, and a `private final ChatClient chatClient` field set in the constructor, as in `AIAdvancedService`
+- `@Service` on the class, and a `private final ChatClient chatClient` field set in the constructor, as in `AIStreamingService`
 - In the constructor, build the session service: `DefaultSessionService.builder().sessionRepository(InMemorySessionRepository.builder().build()).build()`
 - Register the advisors on the builder, next to the system message: `.defaultAdvisors(SessionAdvisors.builder(sessionService).build())`
 - Method signature: `public Flux<String> askAQuestion(String question, String sessionId)`
@@ -511,7 +511,7 @@ Create a streaming endpoint that always talks in the same session.
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-This is very similar to `AdvancedController`. The only difference is the session id passed to the service: to keep it simple, every request uses the same one, `user-one`. In a real application, it would come from the authenticated user or from a conversation id sent by the client.
+This is very similar to `StreamingController`. The only difference is the session id passed to the service: to keep it simple, every request uses the same one, `user-one`. In a real application, it would come from the authenticated user or from a conversation id sent by the client.
 
 📖 **Documentation**:
 - [Spring MVC Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html)
@@ -573,7 +573,7 @@ curl -N -X POST http://localhost:8080/chatbot/memory \
   -d "Where do I live?"
 ```
 
-✅ **Expected**: The AI remembers information from previous messages! Ask the same question to `/chatbot/advanced`: without a session, it cannot know.
+✅ **Expected**: The AI remembers information from previous messages! Ask the same question to `/chatbot/streaming`: without a session, it cannot know.
 
 ❌ **Common Issues**: The sessions live in memory: a restart of the application, including a DevTools restart after a change, starts again from an empty conversation.
 
@@ -749,12 +749,12 @@ Type `spring-23` in your editor and press **Tab** to insert the class annotation
 
 **File to edit**: [src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIRagService.java](src/main/java/com/ovhcloud/ai/spring/chatbot/service/AIRagService.java)
 
-Create a streaming service, like `AIAdvancedService`, that uses the advisor of Step 4.3.
+Create a streaming service, like `AIStreamingService`, that uses the advisor of Step 4.3.
 
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-This is `AIAdvancedService` with one more advisor on each call. The advisor is added to the call, with `.advisors(...)`, rather than to the `ChatClient` builder: its supplier builds it on the first question only, and only this chatbot uses it, so the other chatbots of the application keep answering without the document.
+This is `AIStreamingService` with one more advisor on each call. The advisor is added to the call, with `.advisors(...)`, rather than to the `ChatClient` builder: its supplier builds it on the first question only, and only this chatbot uses it, so the other chatbots of the application keep answering without the document.
 
 📖 **Documentation**:
 - [Spring AI Retrieval Augmented Generation](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
@@ -790,7 +790,7 @@ Type `spring-26` in your editor and press **Tab** to insert the class annotation
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-Same streaming controller as `AdvancedController`, with the `rag` path. The first question also indexes the document: it is a blocking call to the embedding model, which Spring MVC runs on the request thread, before the answer starts streaming.
+Same streaming controller as `StreamingController`, with the `rag` path. The first question also indexes the document: it is a blocking call to the embedding model, which Spring MVC runs on the request thread, before the answer starts streaming.
 
 📖 **Documentation**:
 - [Spring MVC — reactive types](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html#mvc-ann-async-reactive-types)

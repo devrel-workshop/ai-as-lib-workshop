@@ -9,7 +9,7 @@ package com.ovhcloud.ai.spring.chatbot.service;
  */
 // Declare the class as a Spring service
 // spring-08
-public class AIAdvancedService {
+public class AIStreamingService {
 
   // Build the ChatClient from the auto-configured builder, with the system message
   // spring-09

@@ -9,7 +9,7 @@ package com.ovhcloud.ai.quarkus.chatbot.service;
  */
 // add class annotation here
 // quarkus-07
-public interface AIAdvancedService {
+public interface AIStreamingService {
   // Set the System and User message and activate the streaming mode
   // quarkus-08
 }

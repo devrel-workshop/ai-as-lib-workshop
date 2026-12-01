@@ -303,7 +303,7 @@ Streaming responses provide:
 
 ### 📝 Step 2.1: Create the Streaming AI Service
 
-**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIAdvancedService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIAdvancedService.java)
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIStreamingService.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/service/AIStreamingService.java)
 
 Create a service similar to `AISimpleService`, but with streaming support.
 
@@ -342,7 +342,7 @@ Type `quarkus-07` in your editor and press **Tab** to insert the class annotatio
 
 ### 📝 Step 2.2: Create the Streaming REST Resource
 
-**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/AdvancedResource.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/AdvancedResource.java)
+**File to edit**: [src/main/java/com/ovhcloud/ai/quarkus/chatbot/StreamingResource.java](src/main/java/com/ovhcloud/ai/quarkus/chatbot/StreamingResource.java)
 
 Create a streaming endpoint
 
@@ -363,10 +363,10 @@ This is very similar to `SimpleResource`, but the endpoint returns a **reactive 
 <summary>🧩 Hint 2  —  Key annotations & methods</summary>
 
 - `@Path("/chatbot")` on the class: same base path as `SimpleResource`
-- `@Inject AIAdvancedService advancedService`: injects the streaming AI service
-- `@Path("advanced")` + `@POST` on the method: defines a `POST /chatbot/advanced` endpoint
+- `@Inject AIStreamingService streamingService`: injects the streaming AI service
+- `@Path("streaming")` + `@POST` on the method: defines a `POST /chatbot/streaming` endpoint
 - Method signature: `public Multi<String> ask(String question)`: returns `Multi<String>` instead of `String`
-- Inside the method, call `advancedService.askAQuestion(question)` and return the `Multi<String>` result directly
+- Inside the method, call `streamingService.askAQuestion(question)` and return the `Multi<String>` result directly
 
 </details>
 
@@ -402,7 +402,7 @@ OVHcloud is a global cloud computing provider headquartered in France. Founded i
 Or manually:
 
 ```bash
-curl -X POST http://localhost:8080/chatbot/advanced \
+curl -X POST http://localhost:8080/chatbot/streaming \
   -H "Content-Type: text/plain" \
   -d "Tell me a story about a cat"
 ```
@@ -476,7 +476,7 @@ Create an endpoint with memory.
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-This is very similar to `AdvancedResource`: a REST endpoint returning `Multi<String>`. The key difference is that you inject `AIMemoryService` instead, and when calling its method you pass a **memory ID** string to identify the user/session.
+This is very similar to `StreamingResource`: a REST endpoint returning `Multi<String>`. The key difference is that you inject `AIMemoryService` instead, and when calling its method you pass a **memory ID** string to identify the user/session.
 
 📖 **Documentation**:
 - [Quarkus REST Guide](https://quarkus.io/guides/rest)

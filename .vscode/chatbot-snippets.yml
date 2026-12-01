@@ -948,14 +948,14 @@ snippet quarkus-06:
     }
 
 snippet quarkus-07:
-  name: "Class annotation advanced"
+  name: "Class annotation streaming"
   prefix: "quarkus-07"
   scope: "java"
   body: |
     @RegisterAiService
 
 snippet quarkus-08:
-  name: "Entry point to llm advanced"
+  name: "Entry point to llm streaming"
   prefix: "quarkus-08"
   scope: "java"
   body: |
@@ -964,31 +964,31 @@ snippet quarkus-08:
     Multi<String> askAQuestion(String question);
 
 snippet quarkus-09:
-  name: "Class annotation advanced resource"
+  name: "Class annotation streaming resource"
   prefix: "quarkus-09"
   scope: "java"
   body: |
     @Path("/chatbot")
 
 snippet quarkus-10:
-  name: "Injection advanced resource"
+  name: "Injection streaming resource"
   prefix: "quarkus-10"
   scope: "java"
   body: |
     @Inject
-    AIAdvancedService advancedService;
+    AIStreamingService streamingService;
 
 snippet quarkus-11:
-  name: "Advanced resource ask method"
+  name: "Streaming resource ask method"
   prefix: "quarkus-11"
   scope: "java"
   body: |
-    @Path("advanced")
+    @Path("streaming")
     @POST
     public Multi<String> ask(String question) {
-      // Call the askAQuestion method of the AIAdvancedService service and stream the
+      // Call the askAQuestion method of the AIStreamingService service and stream the
       // answer, see https://quarkus.io/guides/getting-started-reactive
-      return advancedService.askAQuestion(question);
+      return streamingService.askAQuestion(question);
     }
 
 snippet quarkus-12:
@@ -1599,27 +1599,27 @@ snippet spring-07:
     }
 
 snippet spring-08:
-  name: "spring-08-advanced-service-annotation"
+  name: "spring-08-streaming-service-annotation"
   prefix: "spring-08"
   scope: "java"
   body: |
     @Service
 
 snippet spring-09:
-  name: "spring-09-advanced-chat-client"
+  name: "spring-09-streaming-chat-client"
   prefix: "spring-09"
   scope: "java"
   body: |
     private final ChatClient chatClient;
 
-    public AIAdvancedService(ChatClient.Builder chatClientBuilder) {
+    public AIStreamingService(ChatClient.Builder chatClientBuilder) {
       this.chatClient = chatClientBuilder
           .defaultSystem("You are a virtual assistant and your name is Nestor.")
           .build();
     }
 
 snippet spring-10:
-  name: "spring-10-advanced-ask-stream"
+  name: "spring-10-streaming-ask-stream"
   prefix: "spring-10"
   scope: "java"
   body: |
@@ -1633,7 +1633,7 @@ snippet spring-10:
     }
 
 snippet spring-11:
-  name: "spring-11-advanced-controller-annotations"
+  name: "spring-11-streaming-controller-annotations"
   prefix: "spring-11"
   scope: "java"
   body: |
@@ -1641,25 +1641,25 @@ snippet spring-11:
     @RequestMapping("/chatbot")
 
 snippet spring-12:
-  name: "spring-12-advanced-controller-injection"
+  name: "spring-12-streaming-controller-injection"
   prefix: "spring-12"
   scope: "java"
   body: |
-    private final AIAdvancedService aiAdvancedService;
+    private final AIStreamingService aiStreamingService;
 
-    public AdvancedController(AIAdvancedService aiAdvancedService) {
-      this.aiAdvancedService = aiAdvancedService;
+    public StreamingController(AIStreamingService aiStreamingService) {
+      this.aiStreamingService = aiStreamingService;
     }
 
 snippet spring-13:
-  name: "spring-13-advanced-controller-ask"
+  name: "spring-13-streaming-controller-ask"
   prefix: "spring-13"
   scope: "java"
   body: |
-    @PostMapping("advanced")
+    @PostMapping("streaming")
     public Flux<String> ask(@RequestBody String question) {
-      // Call the askAQuestion method of the AIAdvancedService service and return the stream
-      return aiAdvancedService.askAQuestion(question);
+      // Call the askAQuestion method of the AIStreamingService service and return the stream
+      return aiStreamingService.askAQuestion(question);
     }
 
 snippet spring-14:

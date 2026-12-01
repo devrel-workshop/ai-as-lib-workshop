@@ -15,13 +15,13 @@ import reactor.core.publisher.Flux;
 // spring-08
 // Declare the class as a Spring service
 @Service
-public class AIAdvancedService {
+public class AIStreamingService {
 
   // spring-09
   // Build the ChatClient from the auto-configured builder, with the system message
   private final ChatClient chatClient;
 
-  public AIAdvancedService(ChatClient.Builder chatClientBuilder) {
+  public AIStreamingService(ChatClient.Builder chatClientBuilder) {
     this.chatClient = chatClientBuilder
         .defaultSystem("You are a virtual assistant and your name is Nestor.")
         .build();

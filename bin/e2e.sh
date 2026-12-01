@@ -411,7 +411,7 @@ stop_app() {
 dry_run_app() {
   local e
   if [ "$1" -eq 1 ]; then
-    for e in simple advanced memory rag image; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
+    for e in simple streaming memory rag image; do announce "POST /chatbot/$e"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1)); done
     if [ "$WITH_AGENTIC" -eq 1 ]; then
       announce "POST /chatbot/agent"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
       announce "POST /chatbot/supervisor"; printf '%swould run%s\n' "$C_DIM" "$C_0"; SKIPPED=$((SKIPPED+1))
@@ -429,7 +429,7 @@ dry_run_app() {
 check_app_rest() {
   local dir="$1" rag_doc="$2" critique_pattern="$3"
   local e body code img fact score critiques
-  for e in simple advanced memory; do
+  for e in simple streaming memory; do
     announce "POST /chatbot/$e"
     body="$LOG_DIR/ep-$e.txt"
     code=$(with_timeout 180 curl -s -o "$body" -w '%{http_code}' -X POST \

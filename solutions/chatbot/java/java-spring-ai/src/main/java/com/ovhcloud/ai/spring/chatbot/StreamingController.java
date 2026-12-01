@@ -5,13 +5,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ovhcloud.ai.spring.chatbot.service.AIAdvancedService;
+import com.ovhcloud.ai.spring.chatbot.service.AIStreamingService;
 
 import reactor.core.publisher.Flux;
 
 /**
  * Main entry for the streaming chatbot exercise.
- * The goal is to have an endpoint as following : http://localhost:8080/chatbot/advanced.
+ * The goal is to have an endpoint as following : http://localhost:8080/chatbot/streaming.
  * The verb to use is POST.
  * The payload is the question to send to the LLM.
  * The response is the answer given by the LLM, streamed.
@@ -21,21 +21,21 @@ import reactor.core.publisher.Flux;
 // Declare a REST controller with a base path for the endpoints. call it "chatbot"
 @RestController
 @RequestMapping("/chatbot")
-public class AdvancedController {
+public class StreamingController {
 
   // spring-12
-  // Inject the AIAdvancedService service through the constructor
-  private final AIAdvancedService aiAdvancedService;
+  // Inject the AIStreamingService service through the constructor
+  private final AIStreamingService aiStreamingService;
 
-  public AdvancedController(AIAdvancedService aiAdvancedService) {
-    this.aiAdvancedService = aiAdvancedService;
+  public StreamingController(AIStreamingService aiStreamingService) {
+    this.aiStreamingService = aiStreamingService;
   }
 
   // spring-13
-  // Declare a POST method with the "advanced" path that streams the answer
-  @PostMapping("advanced")
+  // Declare a POST method with the "streaming" path that streams the answer
+  @PostMapping("streaming")
   public Flux<String> ask(@RequestBody String question) {
-    // Call the askAQuestion method of the AIAdvancedService service and return the stream
-    return aiAdvancedService.askAQuestion(question);
+    // Call the askAQuestion method of the AIStreamingService service and return the stream
+    return aiStreamingService.askAQuestion(question);
   }
 }

@@ -1,19 +1,4 @@
 {
-  "Advanced resource ask method": {
-    "body": [
-      "@Path(\"advanced\")",
-      "@POST",
-      "public Multi\u003cString\u003e ask(String question) {",
-      "  // Call the askAQuestion method of the AIAdvancedService service and stream the",
-      "  // answer, see https://quarkus.io/guides/getting-started-reactive",
-      "  return advancedService.askAQuestion(question);",
-      "}",
-      ""
-    ],
-    "description": "",
-    "prefix": "quarkus-11",
-    "scope": "java"
-  },
   "Agent: ChatModel creation": {
     "body": [
       "ChatModel chatModel = OpenAiChatModel.builder()",
@@ -528,24 +513,6 @@
     "prefix": "py-40",
     "scope": "python"
   },
-  "Class annotation advanced": {
-    "body": [
-      "@RegisterAiService",
-      ""
-    ],
-    "description": "",
-    "prefix": "quarkus-07",
-    "scope": "java"
-  },
-  "Class annotation advanced resource": {
-    "body": [
-      "@Path(\"/chatbot\")",
-      ""
-    ],
-    "description": "",
-    "prefix": "quarkus-09",
-    "scope": "java"
-  },
   "Class annotation memory": {
     "body": [
       "@ApplicationScoped",
@@ -583,15 +550,22 @@
     "prefix": "quarkus-04",
     "scope": "java"
   },
-  "Entry point to llm advanced": {
+  "Class annotation streaming": {
     "body": [
-      "@SystemMessage(\"You are a virtual assistant and your name is Nestor.\")",
-      "@UserMessage(\"Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.\")",
-      "Multi\u003cString\u003e askAQuestion(String question);",
+      "@RegisterAiService",
       ""
     ],
     "description": "",
-    "prefix": "quarkus-08",
+    "prefix": "quarkus-07",
+    "scope": "java"
+  },
+  "Class annotation streaming resource": {
+    "body": [
+      "@Path(\"/chatbot\")",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-09",
     "scope": "java"
   },
   "Entry point to llm memory": {
@@ -614,6 +588,17 @@
     ],
     "description": "",
     "prefix": "quarkus-03",
+    "scope": "java"
+  },
+  "Entry point to llm streaming": {
+    "body": [
+      "@SystemMessage(\"You are a virtual assistant and your name is Nestor.\")",
+      "@UserMessage(\"Answer as best possible to the following question: {question}. The answer must be in a style of a virtual assistant.\")",
+      "Multi\u003cString\u003e askAQuestion(String question);",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-08",
     "scope": "java"
   },
   "Image gen final model call": {
@@ -780,16 +765,6 @@
     "prefix": "py-60",
     "scope": "python"
   },
-  "Injection advanced resource": {
-    "body": [
-      "@Inject",
-      "AIAdvancedService advancedService;",
-      ""
-    ],
-    "description": "",
-    "prefix": "quarkus-10",
-    "scope": "java"
-  },
   "Injection memory resource": {
     "body": [
       "@Inject",
@@ -808,6 +783,16 @@
     ],
     "description": "",
     "prefix": "quarkus-05",
+    "scope": "java"
+  },
+  "Injection streaming resource": {
+    "body": [
+      "@Inject",
+      "AIStreamingService streamingService;",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-10",
     "scope": "java"
   },
   "MCP client client": {
@@ -1409,6 +1394,21 @@
     ],
     "description": "",
     "prefix": "java-07",
+    "scope": "java"
+  },
+  "Streaming resource ask method": {
+    "body": [
+      "@Path(\"streaming\")",
+      "@POST",
+      "public Multi\u003cString\u003e ask(String question) {",
+      "  // Call the askAQuestion method of the AIStreamingService service and stream the",
+      "  // answer, see https://quarkus.io/guides/getting-started-reactive",
+      "  return streamingService.askAQuestion(question);",
+      "}",
+      ""
+    ],
+    "description": "",
+    "prefix": "quarkus-11",
     "scope": "java"
   },
   "Supervisor: ChatModel creation": {
@@ -2460,7 +2460,7 @@
     "prefix": "spring-07",
     "scope": "java"
   },
-  "spring-08-advanced-service-annotation": {
+  "spring-08-streaming-service-annotation": {
     "body": [
       "@Service",
       ""
@@ -2469,11 +2469,11 @@
     "prefix": "spring-08",
     "scope": "java"
   },
-  "spring-09-advanced-chat-client": {
+  "spring-09-streaming-chat-client": {
     "body": [
       "private final ChatClient chatClient;",
       "",
-      "public AIAdvancedService(ChatClient.Builder chatClientBuilder) {",
+      "public AIStreamingService(ChatClient.Builder chatClientBuilder) {",
       "  this.chatClient = chatClientBuilder",
       "      .defaultSystem(\"You are a virtual assistant and your name is Nestor.\")",
       "      .build();",
@@ -2484,7 +2484,7 @@
     "prefix": "spring-09",
     "scope": "java"
   },
-  "spring-10-advanced-ask-stream": {
+  "spring-10-streaming-ask-stream": {
     "body": [
       "public Flux\u003cString\u003e askAQuestion(String question) {",
       "  return chatClient.prompt()",
@@ -2500,7 +2500,7 @@
     "prefix": "spring-10",
     "scope": "java"
   },
-  "spring-11-advanced-controller-annotations": {
+  "spring-11-streaming-controller-annotations": {
     "body": [
       "@RestController",
       "@RequestMapping(\"/chatbot\")",
@@ -2510,12 +2510,12 @@
     "prefix": "spring-11",
     "scope": "java"
   },
-  "spring-12-advanced-controller-injection": {
+  "spring-12-streaming-controller-injection": {
     "body": [
-      "private final AIAdvancedService aiAdvancedService;",
+      "private final AIStreamingService aiStreamingService;",
       "",
-      "public AdvancedController(AIAdvancedService aiAdvancedService) {",
-      "  this.aiAdvancedService = aiAdvancedService;",
+      "public StreamingController(AIStreamingService aiStreamingService) {",
+      "  this.aiStreamingService = aiStreamingService;",
       "}",
       ""
     ],
@@ -2523,12 +2523,12 @@
     "prefix": "spring-12",
     "scope": "java"
   },
-  "spring-13-advanced-controller-ask": {
+  "spring-13-streaming-controller-ask": {
     "body": [
-      "@PostMapping(\"advanced\")",
+      "@PostMapping(\"streaming\")",
       "public Flux\u003cString\u003e ask(@RequestBody String question) {",
-      "  // Call the askAQuestion method of the AIAdvancedService service and return the stream",
-      "  return aiAdvancedService.askAQuestion(question);",
+      "  // Call the askAQuestion method of the AIStreamingService service and return the stream",
+      "  return aiStreamingService.askAQuestion(question);",
       "}",
       ""
     ],
