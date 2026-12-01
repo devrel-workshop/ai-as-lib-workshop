@@ -28,7 +28,7 @@ public class AIMcpService {
             You can use the generateImage function that takes as parameter the prompt
             (you can optimize it) and the negative prompt (you need to create it from the optimized user prompt).
             """)
-        .defaultToolCallbacks(mcpTools)
+        .defaultTools(mcpTools)
         .build();
   }
 

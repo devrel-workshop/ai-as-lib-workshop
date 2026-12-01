@@ -1376,7 +1376,7 @@ Create an AI service, like `AIImageService`, whose tools come from the MCP clien
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-This is `AIImageService` with one difference: instead of the `ImageGenTools` object, the `ChatClient` receives the tool callbacks of the MCP client, with `defaultToolCallbacks(...)`. Inject the `SyncMcpToolCallbackProvider` by its type: the application now has two `ToolCallbackProvider` beans, the one of Step 6.3 for the server and the one of the client. Only this `ChatClient` gets the MCP tools: the other chatbots of the application are not affected.
+This is `AIImageService` with one difference: instead of the `ImageGenTools` object, the `ChatClient` receives the tool callbacks of the MCP client, still with `defaultTools(...)`: it also accepts a `ToolCallbackProvider`, whose tools it lists on each request. Inject the `SyncMcpToolCallbackProvider` by its type: the application now has two `ToolCallbackProvider` beans, the one of Step 6.3 for the server and the one of the client. Only this `ChatClient` gets the MCP tools: the other chatbots of the application are not affected.
 
 📖 **Documentation**:
 - [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html)
@@ -1388,7 +1388,7 @@ This is `AIImageService` with one difference: instead of the `ImageGenTools` obj
 <summary>🧩 Hint 2 — Key annotations & methods</summary>
 
 - `@Service` on the class
-- The constructor receives the `ChatClient.Builder` and the `SyncMcpToolCallbackProvider` (`org.springframework.ai.mcp`), and builds the `ChatClient` with the system message of `AIImageService` and `.defaultToolCallbacks(mcpTools)`
+- The constructor receives the `ChatClient.Builder` and the `SyncMcpToolCallbackProvider` (`org.springframework.ai.mcp`), and builds the `ChatClient` with the system message of `AIImageService` and `.defaultTools(mcpTools)`
 - Method signature: `public String generate(String description)`, with the same user message as `AIImageService`
 
 </details>
