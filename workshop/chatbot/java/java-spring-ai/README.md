@@ -1376,7 +1376,7 @@ Create an AI service, like `AIImageService`, whose tools come from the MCP clien
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-This is `AIImageService` with one difference: instead of the `ImageGenTools` object, the `ChatClient` receives the tool callbacks of the MCP client, still with `defaultTools(...)`: it also accepts a `ToolCallbackProvider`, whose tools it lists on each request. Inject the `SyncMcpToolCallbackProvider` by its type: the application now has two `ToolCallbackProvider` beans, the one of Step 6.3 for the server and the one of the client. Only this `ChatClient` gets the MCP tools: the other chatbots of the application are not affected.
+This is `AIImageService` with one difference: instead of the `ImageGenTools` object, the `ChatClient` receives the tool callbacks of the MCP client, still with `defaultTools(...)`, which also accepts a `ToolCallbackProvider`. Inject the `SyncMcpToolCallbackProvider` that the MCP client starter builds from the connection of Step 6.6: you write no code for it, and each of its tool callbacks sends a `tools/call` request over HTTP to the URL of that connection, here this same application, in real life a remote MCP server. Inject it by its type, `SyncMcpToolCallbackProvider`, and not by `ToolCallbackProvider`: the `ToolCallbackProvider` bean of Step 6.3 is the server side, it publishes `ImageGenTools` and calls nothing. Only this `ChatClient` gets the MCP tools: the other chatbots of the application are not affected.
 
 📖 **Documentation**:
 - [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html)
