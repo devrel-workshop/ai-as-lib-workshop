@@ -449,7 +449,7 @@ check_app_rest() {
   code=$(with_timeout 240 curl -s -o "$body.raw" -w '%{http_code}' -X POST \
            "$BASE_URL/chatbot/rag" \
            -H 'Content-Type: text/plain' \
-           -d 'What is J-Fall 2026 program?')
+           -d 'What is SnowCamp 2027 program?')
   { echo "🤖"; cat "$body.raw" 2>/dev/null; } > "$body"
   if [ "$code" != "200" ]; then fail "POST /chatbot/rag" "HTTP $code" "$body"
   else

@@ -62,9 +62,9 @@ rag_chain = (
 
 # py-55
 # Invoke the chatbot
-print("👤: What is the program at AI Summit Barcelona?")
+print("👤: What is the program at SnowCamp 2027?")
 print("🤖:")
-for r in rag_chain.stream({"question", "What is the program at AI Summit Barcelona?"}):
+for r in rag_chain.stream({"question", "What is the program at SnowCamp 2027?"}):
   print(r.content, end="", flush=True)
   time.sleep(0.150)
 
@@ -93,6 +93,6 @@ for r in rag_chain.stream({"question", "What is the program at AI Summit Barcelo
 # graph_builder.add_edge(START, "retrieve")
 # graph = graph_builder.compile()
 
-# print("👤: What is the program at AI Summit Barcelona?")
-# response = graph.invoke({"question": "What is the program at AI Summit Barcelona?"})
+# print("👤: What is the program at SnowCamp 2027?")
+# response = graph.invoke({"question": "What is the program at SnowCamp 2027?"})
 # print(f"🤖:{response['answer']}")

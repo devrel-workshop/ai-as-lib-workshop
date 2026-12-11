@@ -1,23 +1,42 @@
-# Name and information about the conference
-AI is no longer just a concept — it's everywhere. AI Summit Barcelona is designed to go beyond discussions and show artificial intelligence in action.
-We're bringing together the key players in the AI ecosystem: innovative startups building the future, strategic investors funding the next wave, forward-thinking companies implementing AI today, and technical experts solving the hardest problems.
+# Name and information about the conference SnowCamp 2027.
 
+Grenoble's conference on software technologies and innovation. Over 2 days, nearly 700 people come together to share knowledge and learn about software development.
+
+🎙️ Conference
+    2 days of conferences
+🏔️ Unconference
+    1 day of socialising in the snow in the mountains 
 ## Agenda and venue
 
-### AI workshop on 15th, October at 10h AM.
-The workshop will be in the discover room.
+Thursday, Jan 14, 2027 - 13:45 to 15:45
+
+### Lab - 2h.
+☕️ Java, la stack ultime pour faire de l'IA 🤖
 
 #### Subject
-Developing with AI: what if it's as simple as adding a library?
+☕️ Java, la stack ultime pour faire de l'IA 🤖
 
 #### Speakers 
-Mathieu Busquet and Stéphane Philippart
+Matthieu Vincent (Sopra Steria) - Stéphane Philippart (OVHcloud)
 
 #### Abstract
-Artificial intelligence and LLM are beginning to be part of our personal and professional lives.
-We are used to using them regularly, but our developments are different.
-Integrating them can seem more complex than using them in our daily lives.
-Do I need to learn a new language or a new stack?
-During this workshop, we will give you everything you need to start your journey through AI without leaving your preferred language: Java, JavaScript or Python.
-You will learn how to use the Frameworks of the moment (LangChain, LangChain4j, ...) but also the tools that make your life easier so that as soon as you return to your favorite application, integrating AI within it is no longer a fear but an action as simple as adding a third library.
-And to make your life easier, just bring your computer and a web browser, and we'll take care of the rest to build you a small-scale development environment using CDE.
+Si nous vous demandions quel langage est le plus approprié pour faire de l'intelligence artificielle, que me répondriez-vous ?
+
+Python, probablement 😅.
+
+Et si je vous disais que Java est un choix bien plus pertinent qu'on ne le croit ? C'est un langage massivement présent en entreprise, dont le rythme de mise à jour s'est nettement accéléré ces dernières années, et dont l'écosystème IA est aujourd'hui l'un des plus actifs.
+Encore faut-il savoir par où commencer.
+Le choix est vaste : requêtes HTTP en Java, SDK officiels, LangChain4j, Quarkus + extension LangChain4j, Spring AI...
+
+Souvent ces choix techniques sont opposés, ce n'est pas notre but. Notre objectif est de vous aider à choisir selon votre contexte, pas d'élire un vainqueur.
+Après quelques rappels essentiels sur l'IA (LLM, tokens, contexte, streaming), nous allons construire, en direct, les mêmes cas d'usage dans plusieurs de ces technologies :
+  - un chatbot avec mémoire
+  - l'ajout du RAG
+  - du function calling et MCP, avec validation humaine de l'appel d'outil (guardrails)
+  - des agents autonomes
+
+Nous verrons, selon les cas d'usage, si tous les choix techniques restent pertinents : chaque cas d'usage sera implémenté dans les technologies où cela a du sens.
+
+À la sortie, que vous soyez débutantes / débutants ou expertes / experts Java vous saurez quoi choisir et comment l'utiliser dans vos applications.
+
+Et tout ça en Java, bien sûr ☕️.

@@ -597,7 +597,7 @@ sequenceDiagram
     participant AI Endpoints
 
     Note over User,AI Endpoints: 📥 Ingestion Phase (first question only)
-    User->>RagController: POST /chatbot/rag "What is J-Fall 2026 program?"
+    User->>RagController: POST /chatbot/rag "What is SnowCamp 2027 program?"
     RagController->>AIRagService: askAQuestion(question)
     AIRagService->>RagAdvisorSupplier: get()
     RagAdvisorSupplier->>RagAdvisorSupplier: Load document, split into chunks
@@ -825,14 +825,14 @@ Run the test script:
 ```
 You should see:
 ```bash
-💬: What is J-Fall 2026 program?
+💬: What is SnowCamp 2027 program?
 🤖: 
-Sure! Here’s a quick overview of the J‑Fall 2026 program as it stands:
+Sure! Here’s a quick overview of the SnowCamp 2027 program as it stands:
 ...
-**Key session (hands‑on lab)**  
-- **When:** Tuesday, 12 Nov 2026 – 10:35 AM (115 minutes)  
-- **Where:** Room “Hands‑on labs”  
-- **Title:** *Developing with AI: What if it were as simple as adding a library?*  
+**Key session (lab)**  
+- **When:** Thursday, 14 Jan 2027 – 13:45 to 15:45 (2 hours)  
+- **Speakers:** Matthieu Vincent (Sopra Steria) and Stéphane Philippart (OVHcloud)  
+- **Title:** *☕️ Java, la stack ultime pour faire de l'IA 🤖*  
 ...
 ```
 
@@ -841,10 +841,10 @@ Or manually:
 ```bash
 curl -N -X POST http://localhost:8080/chatbot/rag \
   -H "Content-Type: text/plain" \
-  -d "Who are the speakers of the hands-on lab at J-Fall 2026?"
+  -d "Who are the speakers of the lab at SnowCamp 2027?"
 ```
 
-✅ **Expected**: The answer quotes facts from the document (room, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
+✅ **Expected**: The answer quotes facts from the document (date, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
 
 ❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An answer that stops in the middle means the `max-completion-tokens` line is still there (Step 4.1). An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-spring.sh`).
 
