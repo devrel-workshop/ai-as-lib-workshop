@@ -7,7 +7,7 @@
 If you use [Easylab CDE](https://docs.easylab.yodamad.fr/) to open this project, all prerequisites are managed for you.  
 In the other case you need: 
  - Java 25 
- - [Maven 3.9.x](https://maven.apache.org/download.cgi)
+ - [Maven 3.10.x](https://maven.apache.org/download.cgi)
  - [Quarkus CLI](https://quarkus.io/guides/cli-tooling)
 
 > Note: This module uses these libraries to make development simpler: 
