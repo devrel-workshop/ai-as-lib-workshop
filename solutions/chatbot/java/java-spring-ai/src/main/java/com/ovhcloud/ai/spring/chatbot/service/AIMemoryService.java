@@ -16,7 +16,7 @@ import reactor.core.publisher.Flux;
  * Set a user message to answer to questions.
  * The response must be in a streaming mode.
  * The chatbot must remember previous messages: each conversation is a session of the Spring AI Session API,
- * see https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html
+ * see https://docs.spring.io/spring-ai/reference/api/session.html
  */
 // spring-15
 // Declare the class as a Spring service
