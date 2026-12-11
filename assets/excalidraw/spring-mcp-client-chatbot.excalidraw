@@ -6,8 +6,8 @@
     {
       "id": "spring-mcp-client-chatbot-0",
       "type": "rectangle",
-      "x": 0,
-      "y": 40,
+      "x": -51.30372170096388,
+      "y": 40.5180049695868,
       "width": 200,
       "height": 100,
       "angle": 0,
@@ -25,8 +25,8 @@
         "type": 3
       },
       "seed": 1232262427,
-      "version": 1,
-      "versionNonce": 1956608582,
+      "version": 25,
+      "versionNonce": 2084843413,
       "isDeleted": false,
       "boundElements": [
         {
@@ -42,15 +42,15 @@
           "id": "spring-mcp-client-chatbot-16"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797001525047,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-mcp-client-chatbot-1",
       "type": "text",
-      "x": 77.6,
-      "y": 77.5,
+      "x": 26.296278299036118,
+      "y": 78.0180049695868,
       "width": 44.800000000000004,
       "height": 25,
       "angle": 0,
@@ -66,11 +66,11 @@
       "index": "a1",
       "roundness": null,
       "seed": 166242892,
-      "version": 1,
-      "versionNonce": 1756071677,
+      "version": 25,
+      "versionNonce": 933459189,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797001525047,
       "link": null,
       "locked": false,
       "text": "User",
@@ -317,10 +317,10 @@
     {
       "id": "spring-mcp-client-chatbot-7",
       "type": "text",
-      "x": 295.58,
-      "y": 323.69140625,
-      "width": 259.84000000000003,
-      "height": 60,
+      "x": 384.4280242919922,
+      "y": 343.69140625,
+      "width": 82.14395141601562,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -334,15 +334,15 @@
       "index": "a7",
       "roundness": null,
       "seed": 133526281,
-      "version": 30,
-      "versionNonce": 843181304,
+      "version": 35,
+      "versionNonce": 1345788597,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1796053058305,
+      "updated": 1797001508558,
       "link": null,
       "locked": false,
-      "text": "MCP client\n(SyncMcpToolCallbackProvider,\nconnection \"image\")",
-      "originalText": "MCP client\n(SyncMcpToolCallbackProvider,\nconnection \"image\")",
+      "text": "MCP client",
+      "originalText": "MCP client",
       "fontSize": 16,
       "fontFamily": 1,
       "textAlign": "center",
@@ -477,10 +477,10 @@
     {
       "id": "spring-mcp-client-chatbot-11",
       "type": "text",
-      "x": 354.23,
-      "y": 813.140625,
-      "width": 131.04000000000002,
-      "height": 45,
+      "x": 353.02403259277344,
+      "y": 824.390625,
+      "width": 133.45193481445312,
+      "height": 22.5,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -494,15 +494,15 @@
       "index": "aB",
       "roundness": null,
       "seed": 1424229918,
-      "version": 62,
-      "versionNonce": 1131197176,
+      "version": 66,
+      "versionNonce": 1879232245,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1796053062105,
+      "updated": 1797001515861,
       "link": null,
       "locked": false,
-      "text": "ImageGenTools\n(@Tool)",
-      "originalText": "ImageGenTools\n(@Tool)",
+      "text": "ImageGenTools",
+      "originalText": "ImageGenTools",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "center",
@@ -590,10 +590,10 @@
     {
       "id": "spring-mcp-client-chatbot-14",
       "type": "arrow",
-      "x": 206,
-      "y": 70,
-      "width": 88,
-      "height": 0,
+      "x": 154.00143860347845,
+      "y": 86.6885765367723,
+      "width": 140.760900503698,
+      "height": 41.824757717031275,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -609,8 +609,8 @@
         "type": 2
       },
       "seed": 1304525677,
-      "version": 1,
-      "versionNonce": 139122508,
+      "version": 89,
+      "versionNonce": 850691093,
       "isDeleted": false,
       "boundElements": [
         {
@@ -618,7 +618,7 @@
           "id": "spring-mcp-client-chatbot-15"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797001528429,
       "link": null,
       "locked": false,
       "points": [
@@ -627,19 +627,23 @@
           0
         ],
         [
-          88,
-          0
+          72.96760503540787,
+          -41.824757717031275
+        ],
+        [
+          140.760900503698,
+          -15.96161048970643
         ]
       ],
       "startBinding": {
         "elementId": "spring-mcp-client-chatbot-0",
-        "focus": 0,
-        "gap": 6
+        "focus": 0.5267544930368642,
+        "gap": 5.305160304442325
       },
       "endBinding": {
         "elementId": "spring-mcp-client-chatbot-2",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.27024659116134714,
+        "gap": 5.2376608928235555
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -650,7 +654,7 @@
       "type": "text",
       "x": 223.12,
       "y": 60,
-      "width": 53.760000000000005,
+      "width": 50.68794250488281,
       "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -665,11 +669,11 @@
       "index": "aF",
       "roundness": null,
       "seed": 704097431,
-      "version": 1,
-      "versionNonce": 738023989,
+      "version": 2,
+      "versionNonce": 1085920725,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797001521047,
       "link": null,
       "locked": false,
       "text": "prompt",
@@ -685,10 +689,10 @@
     {
       "id": "spring-mcp-client-chatbot-16",
       "type": "arrow",
-      "x": 294,
-      "y": 115,
-      "width": 88,
-      "height": 0,
+      "x": 294.7623391071764,
+      "y": 114.45003329876569,
+      "width": 149.3631797527381,
+      "height": 19.724955515211803,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -704,8 +708,8 @@
         "type": 2
       },
       "seed": 1791797460,
-      "version": 1,
-      "versionNonce": 863686355,
+      "version": 110,
+      "versionNonce": 976064923,
       "isDeleted": false,
       "boundElements": [
         {
@@ -713,7 +717,7 @@
           "id": "spring-mcp-client-chatbot-17"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797001532626,
       "link": null,
       "locked": false,
       "points": [
@@ -722,19 +726,23 @@
           0
         ],
         [
-          -88,
-          0
+          -72.8587047200694,
+          14.517412058481952
+        ],
+        [
+          -149.3631797527381,
+          -5.2075434567298515
         ]
       ],
       "startBinding": {
         "elementId": "spring-mcp-client-chatbot-2",
-        "focus": 0,
-        "gap": 6
+        "focus": 0.0260331164732327,
+        "gap": 5.237660892823612
       },
       "endBinding": {
         "elementId": "spring-mcp-client-chatbot-0",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.08192068583388276,
+        "gap": 3.297118944597827
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -745,7 +753,7 @@
       "type": "text",
       "x": 214.16,
       "y": 105,
-      "width": 71.68,
+      "width": 65.98394775390625,
       "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -760,11 +768,11 @@
       "index": "aH",
       "roundness": null,
       "seed": 175307816,
-      "version": 1,
-      "versionNonce": 2038353798,
+      "version": 2,
+      "versionNonce": 1667807989,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797001522997,
       "link": null,
       "locked": false,
       "text": "response",
@@ -1068,7 +1076,7 @@
       "x": 940,
       "y": 156,
       "width": 374,
-      "height": 90,
+      "height": 89.87262172879014,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1084,8 +1092,8 @@
         "type": 2
       },
       "seed": 2114867026,
-      "version": 1,
-      "versionNonce": 1298988314,
+      "version": 38,
+      "versionNonce": 70113947,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1093,7 +1101,7 @@
           "id": "spring-mcp-client-chatbot-25"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797001538488,
       "link": null,
       "locked": false,
       "points": [
@@ -1102,8 +1110,8 @@
           0
         ],
         [
-          0,
-          74
+          -181.49705270457707,
+          73.87262172879014
         ],
         [
           -374,
@@ -1112,13 +1120,13 @@
       ],
       "startBinding": {
         "elementId": "spring-mcp-client-chatbot-4",
-        "focus": 0,
+        "focus": -0.6063824736439876,
         "gap": 6
       },
       "endBinding": {
         "elementId": "spring-mcp-client-chatbot-2",
-        "focus": 0,
-        "gap": 6
+        "focus": -0.10324598045206884,
+        "gap": 7.198378846658423
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -1129,7 +1137,7 @@
       "type": "text",
       "x": 904.16,
       "y": 220,
-      "width": 71.68,
+      "width": 65.98394775390625,
       "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1144,11 +1152,11 @@
       "index": "aP",
       "roundness": null,
       "seed": 489656376,
-      "version": 1,
-      "versionNonce": 1036069750,
+      "version": 2,
+      "versionNonce": 11580853,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797001537698,
       "link": null,
       "locked": false,
       "text": "response",
