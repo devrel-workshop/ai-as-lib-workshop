@@ -32,7 +32,7 @@ jobs:
       # Report every failing combination, not just the first.
       fail-fast: false
       matrix:
-        # 25 is what the workshop requires and what Coder CDE provides;
+        # 25 is what the workshop requires and what the Easylab CDE provides;
         # 26 is what the maintainer runs locally. Both must stay green.
         java: ['25', '26']
 

@@ -117,7 +117,7 @@ bin/preflight.sh --verbose       # full build output instead of the failure exce
 
 It needs **no AI Endpoints token**: the Quarkus and Spring configs are resolved with dummy values and nothing calls a model. It builds both the `workshop` skeletons and the `solutions`, uses `jbang build --fresh` so a stale cache cannot mask a break, and runs `mvn package` rather than `compile` because Quarkus augmentation happens at package time — that is where an incompatible extension surfaces. On the Spring AI side, `package` runs the `@SpringBootTest` `contextLoads` test of the solution, which plays the same role: a missing bean or an unresolvable property fails there. The skeleton only compiles: it cannot start before the attendee configures the connection (see the deliberate divergences). Keep every Spring AI bean free of model calls at startup (lazy RAG ingestion, lazy MCP client), or this test would need a token. Exit code 0 or 1, so it drops straight into CI.
 
-`.github/workflows/preflight.yml` runs that same script on every push and pull request, on Java 25 (what the workshop requires and coder-server CDE provides) and Java 26 (what the maintainer runs locally). **Put new checks in the script, never in the workflow** — the workflow only provides the toolchain, which is what keeps local and CI results from drifting apart.
+`.github/workflows/preflight.yml` runs that same script on every push and pull request, on Java 25 (what the workshop requires and the Easylab CDE provides) and Java 26 (what the maintainer runs locally). **Put new checks in the script, never in the workflow** — the workflow only provides the toolchain, which is what keeps local and CI results from drifting apart.
 
 When touching a run script's environment, `source bin/set-env-variables.sh` first — that is what the `run-*.sh` scripts do.
 
@@ -200,7 +200,7 @@ Past upgrade reports live in `docs/upgrades/` and record what was verified and w
 
 Not bugs to fix silently; raise them rather than assuming they are oversights:
 
-- Since Quarkus 3.38, `Host` header validation is auto-enabled when the app binds to localhost. The documented `localhost:8080` flow is fine; the **code-server CDE proxied path** is the one to re-test.
+- Since Quarkus 3.38, `Host` header validation is auto-enabled when the app binds to localhost. The documented `localhost:8080` flow is fine; the **Easylab CDE proxied path** (code-server) is the one to re-test.
 
 ## Language
 

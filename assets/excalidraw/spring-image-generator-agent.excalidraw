@@ -1,45 +1,8 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "https://excalidraw.com",
+  "source": "https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor",
   "elements": [
-    {
-      "id": "spring-image-generator-agent-0",
-      "type": "text",
-      "x": 240,
-      "y": -90,
-      "width": 887.0400000000001,
-      "height": 30.0,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "index": "a0",
-      "roundness": null,
-      "seed": 704926288,
-      "version": 1,
-      "versionNonce": 1664913122,
-      "isDeleted": false,
-      "boundElements": [],
-      "updated": 1764500000000,
-      "link": null,
-      "locked": false,
-      "text": "Module 7: Spring AI Agent Loop — evaluator-optimizer in plain Java",
-      "originalText": "Module 7: Spring AI Agent Loop — evaluator-optimizer in plain Java",
-      "fontSize": 24,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "middle",
-      "containerId": null,
-      "autoResize": true,
-      "lineHeight": 1.25
-    },
     {
       "id": "spring-image-generator-agent-1",
       "type": "rectangle",
@@ -83,9 +46,9 @@
       "id": "spring-image-generator-agent-2",
       "type": "text",
       "x": 50.8,
-      "y": 325.0,
+      "y": 325,
       "width": 78.4,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -195,8 +158,8 @@
     {
       "id": "spring-image-generator-agent-5",
       "type": "rectangle",
-      "x": 300,
-      "y": 70,
+      "x": 302.515625,
+      "y": 68.87109375,
       "width": 280,
       "height": 100,
       "angle": 0,
@@ -214,8 +177,8 @@
         "type": 3
       },
       "seed": 1849333748,
-      "version": 1,
-      "versionNonce": 1311973066,
+      "version": 9,
+      "versionNonce": 1215644390,
       "isDeleted": false,
       "boundElements": [
         {
@@ -235,17 +198,17 @@
           "id": "spring-image-generator-agent-24"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797002442569,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-image-generator-agent-6",
       "type": "text",
-      "x": 329.12,
-      "y": 86.25,
-      "width": 221.76000000000002,
-      "height": 67.5,
+      "x": 367.12567138671875,
+      "y": 96.37109375,
+      "width": 150.7799072265625,
+      "height": 45,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -259,15 +222,15 @@
       "index": "a6",
       "roundness": null,
       "seed": 1490258533,
-      "version": 1,
-      "versionNonce": 1151833012,
+      "version": 18,
+      "versionNonce": 540956154,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002445912,
       "link": null,
       "locked": false,
-      "text": "🧠 PromptRefiner\n(AI agent, ChatClient)\n.entity(SdxlPrompts)",
-      "originalText": "🧠 PromptRefiner\n(AI agent, ChatClient)\n.entity(SdxlPrompts)",
+      "text": "🧠 PromptRefiner\n(AI agent)",
+      "originalText": "🧠 PromptRefiner\n(AI agent)",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "center",
@@ -279,8 +242,8 @@
     {
       "id": "spring-image-generator-agent-7",
       "type": "rectangle",
-      "x": 300,
-      "y": 220,
+      "x": 300.23046875,
+      "y": 220.0078125,
       "width": 280,
       "height": 100,
       "angle": 0,
@@ -298,8 +261,8 @@
         "type": 3
       },
       "seed": 645461419,
-      "version": 1,
-      "versionNonce": 130633916,
+      "version": 2,
+      "versionNonce": 2001392038,
       "isDeleted": false,
       "boundElements": [
         {
@@ -319,16 +282,16 @@
           "id": "spring-image-generator-agent-22"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797002418437,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-image-generator-agent-8",
       "type": "text",
-      "x": 329.12,
-      "y": 236.25,
-      "width": 221.76000000000002,
+      "x": 335.02052307128906,
+      "y": 236.2578125,
+      "width": 210.41989135742188,
       "height": 67.5,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -343,11 +306,11 @@
       "index": "a8",
       "roundness": null,
       "seed": 1917686124,
-      "version": 1,
-      "versionNonce": 1114392405,
+      "version": 3,
+      "versionNonce": 515332346,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002418464,
       "link": null,
       "locked": false,
       "text": "🎨 ImageGenerator\n(non-AI agent)\nReturns the image path",
@@ -410,9 +373,9 @@
     {
       "id": "spring-image-generator-agent-10",
       "type": "text",
-      "x": 329.12,
+      "x": 340.7030563354492,
       "y": 386.25,
-      "width": 221.76000000000002,
+      "width": 198.59388732910156,
       "height": 67.5,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -427,11 +390,11 @@
       "index": "aA",
       "roundness": null,
       "seed": 775738932,
-      "version": 1,
-      "versionNonce": 1968997887,
+      "version": 2,
+      "versionNonce": 2086567098,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002436984,
       "link": null,
       "locked": false,
       "text": "👁️ VisionCritic\n(AI agent, ChatClient)\nreads the image file",
@@ -675,10 +638,10 @@
     {
       "id": "spring-image-generator-agent-17",
       "type": "arrow",
-      "x": 586,
-      "y": 120.0,
-      "width": 68,
-      "height": 0,
+      "x": 588.1176741214878,
+      "y": 119.5343392104687,
+      "width": 66.47901606032474,
+      "height": 0.23437012317427275,
       "angle": 0,
       "strokeColor": "#868e96",
       "backgroundColor": "transparent",
@@ -694,11 +657,11 @@
         "type": 2
       },
       "seed": 795088261,
-      "version": 1,
-      "versionNonce": 39216066,
+      "version": 9,
+      "versionNonce": 520241510,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002442569,
       "link": null,
       "locked": false,
       "points": [
@@ -707,8 +670,8 @@
           0
         ],
         [
-          68,
-          0.0
+          66.47901606032474,
+          0.23437012317427275
         ]
       ],
       "startBinding": {
@@ -728,10 +691,10 @@
     {
       "id": "spring-image-generator-agent-18",
       "type": "arrow",
-      "x": 586,
-      "y": 270.0,
-      "width": 68,
-      "height": 0,
+      "x": 585.8325178714878,
+      "y": 270.00249127390146,
+      "width": 68.76417231032474,
+      "height": 0.0024912739014553154,
       "angle": 0,
       "strokeColor": "#868e96",
       "backgroundColor": "transparent",
@@ -747,11 +710,11 @@
         "type": 2
       },
       "seed": 554309962,
-      "version": 1,
-      "versionNonce": 1850419174,
+      "version": 2,
+      "versionNonce": 1465065510,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002418439,
       "link": null,
       "locked": false,
       "points": [
@@ -760,8 +723,8 @@
           0
         ],
         [
-          68,
-          0.0
+          68.76417231032474,
+          -0.0024912739014553154
         ]
       ],
       "startBinding": {
@@ -782,7 +745,7 @@
       "id": "spring-image-generator-agent-19",
       "type": "arrow",
       "x": 586,
-      "y": 420.0,
+      "y": 420,
       "width": 68,
       "height": 0,
       "angle": 0,
@@ -814,7 +777,7 @@
         ],
         [
           68,
-          0.0
+          0
         ]
       ],
       "startBinding": {
@@ -834,10 +797,10 @@
     {
       "id": "spring-image-generator-agent-20",
       "type": "arrow",
-      "x": 440.0,
-      "y": 176,
-      "width": 0,
-      "height": 38,
+      "x": 441.58671317352224,
+      "y": 171.0198249198857,
+      "width": 0.6643336102890771,
+      "height": 46.839256410228586,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -853,8 +816,8 @@
         "type": 2
       },
       "seed": 507778336,
-      "version": 1,
-      "versionNonce": 2028287228,
+      "version": 10,
+      "versionNonce": 1027679398,
       "isDeleted": false,
       "boundElements": [
         {
@@ -862,7 +825,7 @@
           "id": "spring-image-generator-agent-21"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797002442569,
       "link": null,
       "locked": false,
       "points": [
@@ -871,8 +834,8 @@
           0
         ],
         [
-          0.0,
-          38
+          -0.6643336102890771,
+          46.839256410228586
         ]
       ],
       "startBinding": {
@@ -893,9 +856,9 @@
       "id": "spring-image-generator-agent-21",
       "type": "text",
       "x": 435.52,
-      "y": 185.0,
-      "width": 8.96,
-      "height": 20.0,
+      "y": 185,
+      "width": 16,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -909,11 +872,11 @@
       "index": "aL",
       "roundness": null,
       "seed": 780762034,
-      "version": 1,
-      "versionNonce": 1351897735,
+      "version": 2,
+      "versionNonce": 1199165094,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002418440,
       "link": null,
       "locked": false,
       "text": "①",
@@ -929,10 +892,10 @@
     {
       "id": "spring-image-generator-agent-22",
       "type": "arrow",
-      "x": 440.0,
-      "y": 326,
-      "width": 0,
-      "height": 38,
+      "x": 440.1026001131858,
+      "y": 322.1565436698857,
+      "width": 0.10260011318575835,
+      "height": 45.69472516022864,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -948,8 +911,8 @@
         "type": 2
       },
       "seed": 545813574,
-      "version": 1,
-      "versionNonce": 1952124919,
+      "version": 2,
+      "versionNonce": 567609830,
       "isDeleted": false,
       "boundElements": [
         {
@@ -957,7 +920,7 @@
           "id": "spring-image-generator-agent-23"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797002418441,
       "link": null,
       "locked": false,
       "points": [
@@ -966,8 +929,8 @@
           0
         ],
         [
-          0.0,
-          38
+          -0.10260011318575835,
+          45.69472516022864
         ]
       ],
       "startBinding": {
@@ -988,9 +951,9 @@
       "id": "spring-image-generator-agent-23",
       "type": "text",
       "x": 435.52,
-      "y": 335.0,
-      "width": 8.96,
-      "height": 20.0,
+      "y": 335,
+      "width": 16,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1004,11 +967,11 @@
       "index": "aN",
       "roundness": null,
       "seed": 1437117812,
-      "version": 1,
-      "versionNonce": 1669327127,
+      "version": 2,
+      "versionNonce": 1537662246,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002418441,
       "link": null,
       "locked": false,
       "text": "②",
@@ -1024,10 +987,10 @@
     {
       "id": "spring-image-generator-agent-24",
       "type": "arrow",
-      "x": 294,
-      "y": 420.0,
-      "width": 24,
-      "height": 300.0,
+      "x": 294.39795087851223,
+      "y": 420,
+      "width": 26.913575878512233,
+      "height": 300.1761168243114,
       "angle": 0,
       "strokeColor": "#e03131",
       "backgroundColor": "transparent",
@@ -1043,8 +1006,8 @@
         "type": 2
       },
       "seed": 1873206196,
-      "version": 1,
-      "versionNonce": 1446191886,
+      "version": 9,
+      "versionNonce": 1346478054,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1052,7 +1015,7 @@
           "id": "spring-image-generator-agent-25"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797002442569,
       "link": null,
       "locked": false,
       "points": [
@@ -1061,16 +1024,16 @@
           0
         ],
         [
-          -24,
-          0.0
+          -24.397950878512233,
+          0
         ],
         [
-          -24,
-          -300.0
+          -24.397950878512233,
+          -300
         ],
         [
-          0,
-          -300.0
+          2.515625,
+          -300.1761168243114
         ]
       ],
       "startBinding": {
@@ -1092,7 +1055,7 @@
       "type": "text",
       "x": 238.64,
       "y": 93.75,
-      "width": 62.720000000000006,
+      "width": 60.38194274902344,
       "height": 52.5,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1107,11 +1070,11 @@
       "index": "aP",
       "roundness": null,
       "seed": 464593077,
-      "version": 1,
-      "versionNonce": 2129216358,
+      "version": 2,
+      "versionNonce": 1575416314,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002440227,
       "link": null,
       "locked": false,
       "text": "loop\nwith\nfeedback",
@@ -1128,9 +1091,9 @@
       "id": "spring-image-generator-agent-26",
       "type": "arrow",
       "x": 186,
-      "y": 350.0,
+      "y": 350,
       "width": 48,
-      "height": 10.0,
+      "height": 10,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1160,7 +1123,7 @@
         ],
         [
           48,
-          10.0
+          10
         ]
       ],
       "startBinding": {
@@ -1180,8 +1143,8 @@
     {
       "id": "spring-image-generator-agent-27",
       "type": "rectangle",
-      "x": 1000,
-      "y": 300,
+      "x": 1080.68359375,
+      "y": 298.796875,
       "width": 200,
       "height": 100,
       "angle": 0,
@@ -1199,8 +1162,8 @@
         "type": 3
       },
       "seed": 504391941,
-      "version": 1,
-      "versionNonce": 1193617434,
+      "version": 24,
+      "versionNonce": 599361254,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1212,17 +1175,17 @@
           "id": "spring-image-generator-agent-29"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797002451852,
       "link": null,
       "locked": false
     },
     {
       "id": "spring-image-generator-agent-28",
       "type": "text",
-      "x": 1055.2,
-      "y": 325.0,
+      "x": 1135.88359375,
+      "y": 323.796875,
       "width": 89.60000000000001,
-      "height": 50.0,
+      "height": 50,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1236,11 +1199,11 @@
       "index": "aS",
       "roundness": null,
       "seed": 1998689331,
-      "version": 1,
-      "versionNonce": 291062642,
+      "version": 24,
+      "versionNonce": 99858982,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002451852,
       "link": null,
       "locked": false,
       "text": "🖼️ Final\nImage",
@@ -1256,10 +1219,10 @@
     {
       "id": "spring-image-generator-agent-29",
       "type": "arrow",
-      "x": 926,
-      "y": 360.0,
-      "width": 68,
-      "height": 10.0,
+      "x": 924.8233180079385,
+      "y": 306.8531279007711,
+      "width": 150.55511543761918,
+      "height": 24.712326626654487,
       "angle": 0,
       "strokeColor": "#2f9e44",
       "backgroundColor": "transparent",
@@ -1275,8 +1238,8 @@
         "type": 2
       },
       "seed": 1125516046,
-      "version": 1,
-      "versionNonce": 710939919,
+      "version": 24,
+      "versionNonce": 1627751782,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1284,7 +1247,7 @@
           "id": "spring-image-generator-agent-30"
         }
       ],
-      "updated": 1764500000000,
+      "updated": 1797002451853,
       "link": null,
       "locked": false,
       "points": [
@@ -1293,8 +1256,8 @@
           0
         ],
         [
-          68,
-          -10.0
+          150.55511543761918,
+          24.712326626654487
         ]
       ],
       "startBinding": {
@@ -1316,7 +1279,7 @@
       "type": "text",
       "x": 916.88,
       "y": 346.25,
-      "width": 86.24000000000001,
+      "width": 81.925537109375,
       "height": 17.5,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1331,11 +1294,11 @@
       "index": "aU",
       "roundness": null,
       "seed": 785414109,
-      "version": 1,
-      "versionNonce": 753237253,
+      "version": 2,
+      "versionNonce": 253736678,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1764500000000,
+      "updated": 1797002451488,
       "link": null,
       "locked": false,
       "text": "score ≥ 0.8",
@@ -1387,9 +1350,9 @@
       "id": "spring-image-generator-agent-32",
       "type": "text",
       "x": 1001.44,
-      "y": 480.0,
+      "y": 480,
       "width": 197.12,
-      "height": 20.0,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1459,9 +1422,9 @@
       "id": "spring-image-generator-agent-34",
       "type": "text",
       "x": 378.4,
-      "y": 580.0,
+      "y": 580,
       "width": 403.20000000000005,
-      "height": 40.0,
+      "height": 40,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",

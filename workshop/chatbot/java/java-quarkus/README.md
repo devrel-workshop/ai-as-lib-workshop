@@ -4,10 +4,10 @@
 
 ### ⚠️ Prerequisites ⚠️
 
-If you use [Coder CDE](https://coder.com/) to open this project, all prerequisites are managed for you.  
+If you use [Easylab CDE](https://docs.easylab.yodamad.fr/) to open this project, all prerequisites are managed for you.  
 In the other case you need: 
  - Java 25 
- - [Maven 3.9.x](https://maven.apache.org/download.cgi)
+ - [Maven 3.10.x](https://maven.apache.org/download.cgi)
  - [Quarkus CLI](https://quarkus.io/guides/cli-tooling)
 
 > Note: This module uses these libraries to make development simpler: 
@@ -562,7 +562,7 @@ sequenceDiagram
     participant AI Endpoints
 
     Note over User,AI Endpoints: 📥 Ingestion Phase (first question only)
-    User->>RagResource: POST /chatbot/rag "What is J-Fall 2026 program?"
+    User->>RagResource: POST /chatbot/rag "What is SnowCamp 2027 program?"
     RagResource->>AIRagService: askAQuestion(question)
     AIRagService->>RagAugmentorSupplier: get()
     RagAugmentorSupplier->>RagAugmentorSupplier: Load document, split into segments
@@ -754,13 +754,13 @@ Run the test script:
 ```
 You should see:
 ```bash
-💬: What is J-Fall 2026 program?
+💬: What is SnowCamp 2027 program?
 🤖: 
-Hello! I’m Nestor, your virtual assistant. Here’s a quick rundown of the J‑Fall 2026 program:
+Hello! I’m Nestor, your virtual assistant. Here’s a quick rundown of the SnowCamp 2027 program:
 ...
-🎓 Hands‑On Lab – 115 minutes
-- When: Tuesday, November 12 – 10:35 AM
-- Where: Room Hands‑on labs
+🎓 Lab – 2 hours
+- When: Thursday, January 14, 2027 – 13:45 to 15:45
+- Speakers: Matthieu Vincent (Sopra Steria) and Stéphane Philippart (OVHcloud)
 ...
 ```
 
@@ -769,10 +769,10 @@ Or manually:
 ```bash
 curl -N -X POST http://localhost:8080/chatbot/rag \
   -H "Content-Type: text/plain" \
-  -d "Who are the speakers of the hands-on lab at J-Fall 2026?"
+  -d "Who are the speakers of the lab at SnowCamp 2027?"
 ```
 
-✅ **Expected**: The answer quotes facts from the document (room, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
+✅ **Expected**: The answer quotes facts from the document (date, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
 
 ❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An answer that stops in the middle means the `max-completion-tokens` line is still there (Step 4.1). An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-quarkus.sh`).
 

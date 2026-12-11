@@ -29,10 +29,9 @@ Here are all the needed stuff to use it on your device without Easylab or Dev Co
 
  - [Bat](https://github.com/sharkdp/bat) utility
  - Java 25
- - [Maven 3.9.x](https://maven.apache.org/download.cgi)
+ - [Maven 3.10.x](https://maven.apache.org/download.cgi)
  - [Quarkus CLI](https://quarkus.io/guides/cli-tooling)
  - [JBang](https://www.jbang.dev/)
- - Python 3.x
  - NodeJS 20.x
 
 ### ⚡️ Workshop initialisation ⚡️

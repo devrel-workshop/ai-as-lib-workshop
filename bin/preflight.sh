@@ -159,7 +159,7 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "jbang" ]; then
 fi
 
 if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ]; then
-  require mvn "install Maven 3.9.x from https://maven.apache.org/download.cgi"
+  require mvn "install Maven 3.10.x from https://maven.apache.org/download.cgi"
   echo "${C_B}Quarkus modules${C_0} ${C_DIM}(package: runs augmentation + tests)${C_0}"
   for dir in "${QUARKUS_DIRS[@]}"; do
     run "$dir" "mvn-$(echo "$dir" | tr '/' '-')" \
@@ -169,7 +169,7 @@ if [ "$ONLY" = "all" ] || [ "$ONLY" = "quarkus" ]; then
 fi
 
 if [ "$ONLY" = "all" ] || [ "$ONLY" = "spring" ]; then
-  require mvn "install Maven 3.9.x from https://maven.apache.org/download.cgi"
+  require mvn "install Maven 3.10.x from https://maven.apache.org/download.cgi"
   echo "${C_B}Spring AI modules${C_0} ${C_DIM}(package: runs the context-loading test)${C_0}"
   for dir in "${SPRING_DIRS[@]}"; do
     run "$dir" "mvn-$(echo "$dir" | tr '/' '-')" \

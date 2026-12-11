@@ -7,7 +7,6 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "ms-python.python",
         "redhat.java@1.57.0",        
         "vscjava.vscode-java-pack@0.31.1",
         "jbangdev.jbang-vscode@0.12.0",

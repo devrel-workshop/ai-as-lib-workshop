@@ -38,10 +38,6 @@ else
   echo
 fi
 
-# create and activate a python venv
-#python3 -m venv .venv
-#source .venv/bin/activate
-
 # ⬇️ Get last sources version
 git pull
 

@@ -26,10 +26,6 @@ replay_pid*
 # IDE
 .idea/
 
-# Python
-venv/
-.venv/
-
 # Mac Os
 .DS_Store
 

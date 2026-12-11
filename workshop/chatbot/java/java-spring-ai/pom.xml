@@ -40,7 +40,7 @@
             <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
         <!-- Add the Spring AI Session API (spring-ai-session-advisor), the conversation memory of Spring AI,
-             see: https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html -->
+             see: https://docs.spring.io/spring-ai/reference/api/session.html -->
         <!-- spring-14 -->
 
         <!-- Add Spring AI RAG (spring-ai-rag): retrieval augmentation advisor and in-memory vector store,
@@ -48,11 +48,11 @@
         <!-- spring-22 -->
 
         <!-- Add the Spring AI MCP server, Streamable HTTP on Spring MVC (spring-ai-starter-mcp-server-webmvc),
-             see: https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html -->
+             see: https://docs.spring.io/spring-ai/reference/api/mcp/mcp-modern-server-boot-starter-docs.html -->
         <!-- spring-45 -->
 
         <!-- Add the Spring AI MCP client (spring-ai-starter-mcp-client),
-             see: https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html -->
+             see: https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html -->
         <!-- spring-48 -->
 
         <dependency>

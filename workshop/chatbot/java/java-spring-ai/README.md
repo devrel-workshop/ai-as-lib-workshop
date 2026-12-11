@@ -4,10 +4,10 @@
 
 ### ⚠️ Prerequisites ⚠️
 
-If you use [Coder CDE](https://coder.com/) to open this project, all prerequisites are managed for you.  
+If you use [Easylab CDE](https://docs.easylab.yodamad.fr/) to open this project, all prerequisites are managed for you.  
 In the other case you need: 
  - Java 25 
- - [Maven 3.9.x](https://maven.apache.org/download.cgi)
+ - [Maven 3.10.x](https://maven.apache.org/download.cgi)
 
 > Note: This module uses these libraries to make development simpler: 
 >  - [Spring Boot](https://docs.spring.io/spring-boot/index.html)
@@ -436,7 +436,7 @@ The Session API is a separate module of Spring AI: add it to the dependencies of
 The **Session API** is the conversation memory of Spring AI since 2.1: it replaces `ChatMemory` and its advisors, deprecated for removal in Spring AI 3.0. Its advisors module brings the session service, an in-memory session store, and the advisors that plug them into a `ChatClient`. Restart the application after the change: DevTools does not reload a new dependency.
 
 📖 **Documentation**:
-- [Spring AI Session API](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html)
+- [Spring AI Session API](https://docs.spring.io/spring-ai/reference/api/session.html)
 - [Spring AI 2.1.0 release announcement](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now)
 
 </details>
@@ -475,7 +475,7 @@ Create a streaming service, like `AIStreamingService`, with memory support.
 An **advisor** intercepts every call of a `ChatClient`, before and after the model. To add memory, you build a `SessionService` backed by an in-memory store, and you register the session advisors as default advisors of the `ChatClient`. Then each call says which session it belongs to: the advisors find the session, or create it on its first use, add its previous messages to the prompt, and save the question and the answer once the model has answered, also in streaming mode. There is no default session: a call without a session id fails, so two users never share a conversation by mistake.
 
 📖 **Documentation**:
-- [Spring AI Session API](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html)
+- [Spring AI Session API](https://docs.spring.io/spring-ai/reference/api/session.html)
 - [Spring AI Advisors](https://docs.spring.io/spring-ai/reference/api/advisors.html)
 
 </details>
@@ -597,7 +597,7 @@ sequenceDiagram
     participant AI Endpoints
 
     Note over User,AI Endpoints: 📥 Ingestion Phase (first question only)
-    User->>RagController: POST /chatbot/rag "What is J-Fall 2026 program?"
+    User->>RagController: POST /chatbot/rag "What is SnowCamp 2027 program?"
     RagController->>AIRagService: askAQuestion(question)
     AIRagService->>RagAdvisorSupplier: get()
     RagAdvisorSupplier->>RagAdvisorSupplier: Load document, split into chunks
@@ -825,14 +825,14 @@ Run the test script:
 ```
 You should see:
 ```bash
-💬: What is J-Fall 2026 program?
+💬: What is SnowCamp 2027 program?
 🤖: 
-Sure! Here’s a quick overview of the J‑Fall 2026 program as it stands:
+Sure! Here’s a quick overview of the SnowCamp 2027 program as it stands:
 ...
-**Key session (hands‑on lab)**  
-- **When:** Tuesday, 12 Nov 2026 – 10:35 AM (115 minutes)  
-- **Where:** Room “Hands‑on labs”  
-- **Title:** *Developing with AI: What if it were as simple as adding a library?*  
+**Key session (lab)**  
+- **When:** Thursday, 14 Jan 2027 – 13:45 to 15:45 (2 hours)  
+- **Speakers:** Matthieu Vincent (Sopra Steria) and Stéphane Philippart (OVHcloud)  
+- **Title:** *☕️ Java, la stack ultime pour faire de l'IA 🤖*  
 ...
 ```
 
@@ -841,10 +841,10 @@ Or manually:
 ```bash
 curl -N -X POST http://localhost:8080/chatbot/rag \
   -H "Content-Type: text/plain" \
-  -d "Who are the speakers of the hands-on lab at J-Fall 2026?"
+  -d "Who are the speakers of the lab at SnowCamp 2027?"
 ```
 
-✅ **Expected**: The answer quotes facts from the document (room, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
+✅ **Expected**: The answer quotes facts from the document (date, subject, speakers). Ask the same question to `/chatbot/simple`: without the document, the model can only guess.
 
 ❌ **Common Issues**: The first question takes a few more seconds: it indexes the document. An answer that stops in the middle means the `max-completion-tokens` line is still there (Step 4.1). An error mentioning the embedding model means `OVH_AI_ENDPOINTS_EMBEDDING_MODEL_NAME` is not set (run the application with `./run-spring.sh`).
 
@@ -1143,7 +1143,7 @@ The server and the client speak the **2026-07-28 revision** of the protocol, whi
 To expose tools via the **Model Context Protocol**, you add the Spring AI MCP server starter. Its Spring MVC flavour serves MCP over Streamable HTTP, on the same port as the REST endpoints of the application.
 
 📖 **Documentation**:
-- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html)
+- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-modern-server-boot-starter-docs.html)
 - [Model Context Protocol Specification](https://modelcontextprotocol.io/)
 
 </details>
@@ -1175,7 +1175,7 @@ Type `spring-45` in your editor and press **Tab** to insert the Maven dependency
 The MCP server is configured under `spring.ai.mcp.server`: the protocol revision it speaks (`MODERN`, the stateless 2026-07-28 revision), the name it announces to the clients, and the path of its endpoint. Use `/mcp/`, the path of the Quarkus MCP server of the other track: the MCP clients of the workshop, such as the LangChain4j track's, then reach either server with the same URL. The annotation scanner looks for Spring AI's MCP-specific annotations (`@McpTool`, ...), which this application does not use: turn it off.
 
 📖 **Documentation**:
-- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html)
+- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-modern-server-boot-starter-docs.html)
 
 </details>
 
@@ -1208,7 +1208,7 @@ Type `spring-46` in your editor and press **Tab** to insert the MCP server confi
 The MCP server publishes every **`ToolCallbackProvider`** bean of the application. A `MethodToolCallbackProvider` turns the `@Tool` methods of an object into tool callbacks: give it the `ImageGenTools` bean of Module 5, and `generateImage` becomes an MCP tool, with its description and the descriptions of its parameters.
 
 📖 **Documentation**:
-- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/server/modern.html)
+- [Spring AI MCP Server (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-modern-server-boot-starter-docs.html)
 - [Spring AI Tool Calling — methods as tools](https://docs.spring.io/spring-ai/reference/api/tools.html#_methods_as_tools)
 
 </details>
@@ -1313,7 +1313,7 @@ sequenceDiagram
 The Spring AI MCP client starter creates the clients of the MCP connections declared in the configuration, and a `SyncMcpToolCallbackProvider` bean that turns the tools of their servers into tool callbacks for a `ChatClient`.
 
 📖 **Documentation**:
-- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html)
+- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html)
 
 </details>
 
@@ -1344,7 +1344,7 @@ Type `spring-48` in your editor and press **Tab** to insert the Maven dependency
 Each MCP connection is declared under a name of your choice, here `image`: the URL of the server, the path of its endpoint, and the protocol revision. The server is the one of Step 6.2, in this same application. A `MODERN` client does not contact the server at startup: it lists the tools on the first question that needs them, once the application is up.
 
 📖 **Documentation**:
-- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html)
+- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html)
 
 </details>
 
@@ -1376,10 +1376,10 @@ Create an AI service, like `AIImageService`, whose tools come from the MCP clien
 <details>
 <summary>🔎 Hint 1 — What concept to use</summary>
 
-This is `AIImageService` with one difference: instead of the `ImageGenTools` object, the `ChatClient` receives the tool callbacks of the MCP client, still with `defaultTools(...)`: it also accepts a `ToolCallbackProvider`, whose tools it lists on each request. Inject the `SyncMcpToolCallbackProvider` by its type: the application now has two `ToolCallbackProvider` beans, the one of Step 6.3 for the server and the one of the client. Only this `ChatClient` gets the MCP tools: the other chatbots of the application are not affected.
+This is `AIImageService` with one difference: instead of the `ImageGenTools` object, the `ChatClient` receives the tool callbacks of the MCP client, still with `defaultTools(...)`, which also accepts a `ToolCallbackProvider`. Inject the `SyncMcpToolCallbackProvider` that the MCP client starter builds from the connection of Step 6.6: you write no code for it, and each of its tool callbacks sends a `tools/call` request over HTTP to the URL of that connection, here this same application, in real life a remote MCP server. Inject it by its type, `SyncMcpToolCallbackProvider`, and not by `ToolCallbackProvider`: the `ToolCallbackProvider` bean of Step 6.3 is the server side, it publishes `ImageGenTools` and calls nothing. Only this `ChatClient` gets the MCP tools: the other chatbots of the application are not affected.
 
 📖 **Documentation**:
-- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/mcp/client/modern.html)
+- [Spring AI MCP Client (2026-07-28 revision)](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html)
 - [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
 
 </details>

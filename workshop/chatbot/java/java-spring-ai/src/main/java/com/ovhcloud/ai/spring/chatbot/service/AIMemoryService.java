@@ -7,7 +7,7 @@ package com.ovhcloud.ai.spring.chatbot.service;
  * Set a user message to answer to questions.
  * The response must be in a streaming mode.
  * The chatbot must remember previous messages: each conversation is a session of the Spring AI Session API,
- * see https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/memory/session/index.html
+ * see https://docs.spring.io/spring-ai/reference/api/session.html
  */
 // Declare the class as a Spring service
 // spring-15
