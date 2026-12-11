@@ -11,7 +11,7 @@ echo ""
 
 export JDK_JAVA_OPTIONS='--add-opens java.base/java.lang=ALL-UNNAMED --enable-native-access=ALL-UNNAMED'
 
-# code-server (Coder): the Dev UI only accepts localhost, allow the workspace proxy host too,
+# code-server (Easylab): the Dev UI only accepts localhost, allow the workspace proxy host too,
 # and serve /q under code-server's path-preserving /absproxy/8080 so the Dev UI assets resolve
 if [ -n "$VSCODE_PROXY_URI" ]; then
   WORKSPACE_HOST=$(echo "$VSCODE_PROXY_URI" | sed -E 's#^https?://([^/:]+).*#\1#')
