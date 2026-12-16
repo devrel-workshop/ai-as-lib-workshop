@@ -16,6 +16,7 @@
         "-GitHub.copilot-chat"
       ],
       "settings": {
+        "workbench.editor.enablePreview": false,
         "chat.commandCenter.enabled": false,
         "chat.disableAIFeatures": true,
         "extensions.autoUpdate": false,
